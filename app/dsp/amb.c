@@ -1768,20 +1768,19 @@ static void render_bass(uint32_t n)
     int bowed = sanmun() && par[P_BOW];
     int changed = bowed != temple.bowed;
     temple.bowed = bowed;
+    if (changed && !bowed) temple.gesture_length = temple.bend_cents = 0;
     if (bowed) {
         float dt = (float)n / EN_SR;
         temple.drift += dt * .137f;
         if (temple.drift >= 1) temple.drift -= 1;
-        temple.stroke += dt * (.24f + .038f * sine(temple.drift));
+        temple.stroke += dt * (.203f + .041f * sine(temple.drift) + .017f * sine(3 * temple.drift));
         if (temple.stroke >= 1) temple.stroke -= 1;
         float arc = sine(temple.stroke * .5f);
-        float reversal = 1 - smooth01(arc * 5);
-        float hand = sine(temple.drift * 27 + .15f * (1 + sine(temple.drift * 4)));
-        float push = smooth01(temple.stroke * 6) * (1 - smooth01((temple.stroke - .36f) * 4));
-        float pressure = .62f + .32f * arc - .32f * reversal + .05f * hand;
-        inc *= 1 + .00037f * (float)par[P_SIGIMSAE] *
-                (hand * arc * (.45f + push) + 1.36f * push - reversal);
-        float width = .024f + 2 * inc + .075f * (1 - pressure) + .011f * hand;
+        float reversal = 1 - smooth01(arc * 10);
+        float pressure = .765f + .112f * arc - .080f * reversal;
+        float cents = ajaeng_bend(dt);
+        if (cents) inc *= fm_exp2f(cents / 1200);
+        float width = .024f + 2 * inc + .075f * (1 - pressure) + .003f * sine(2 * temple.drift);
         float slope = 2 / width, back = 2 / (1 - width);
         for (j = 0; j < n; ++j) {
             float x = ajaeng_sample(ph, slope, back, pressure, reversal);

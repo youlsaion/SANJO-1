@@ -367,6 +367,49 @@ static void check_instruments(void)
     quiet();
 }
 
+static void check_bow_phrasing(void)
+{
+    temple_reset();
+    apply(P_MODE, MODE_PYEONGJO);
+    apply(P_BOW, 1);
+    apply(P_SIGIMSAE, 65);
+    play_start(1);
+    temple.stage = SAN_BREATH;
+    temple.wait = 64;
+    ajaeng_cue(0);
+    assert(temple.gesture_length > 1);
+    float peak = 0;
+    for (int k = 0; k < 6000; ++k) {
+        float bend = fabsf(ajaeng_bend(.001f));
+        if (k < 2100 || k > 4500) assert(bend == 0);
+        peak = fm_maxf(peak, bend);
+    }
+    assert(peak > 10 && peak < 24);
+    apply(P_SIGIMSAE, 0);
+    ajaeng_cue(0);
+    for (int k = 0; k < 6000; ++k) assert(ajaeng_bend(.001f) == 0);
+    apply(P_SIGIMSAE, 100);
+    ajaeng_cue(0);
+    temple.gesture_time = .64f;
+    assert(ajaeng_bend(.004f) != 0);
+    en_frozen = 1;
+    for (int k = 0; k < 100; ++k) ajaeng_bend(.004f);
+    assert(!temple.gesture_length && !temple.bend_cents);
+    en_frozen = 0;
+    temple.wait = 1;
+    ajaeng_cue(0);
+    assert(!temple.gesture_length);
+    temple.wait = 64;
+    temple.phrase = 1;
+    ajaeng_cue(1);
+    assert(temple.gesture_length > 0);
+    temple.flute.gate = 1;
+    ajaeng_bend(.001f);
+    assert(!temple.gesture_length);
+    play_stop();
+    quiet();
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -411,6 +454,7 @@ int main(void)
     check_breath();
     check_space();
     check_instruments();
+    check_bow_phrasing();
     puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

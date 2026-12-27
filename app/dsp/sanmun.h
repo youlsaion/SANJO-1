@@ -12,7 +12,7 @@ typedef struct {
     float finger, bridge, prev, lag_step;
     float dispersion, damping, contact, rate;
     unsigned w, age, gesture, stick;
-    float knock, fret, bamboo[2];
+    float knock, fret, bamboo[2], board[2], wood_f, pick_speed, contact_at;
     float depth, hand, output, carry;
     int note;
 } silk_t;
@@ -20,7 +20,7 @@ typedef struct {
     float ph, pitch, target, amp, pressure, vib, slow, air_bp, air_lp;
     float inc, cutoff, gate, duration, age, bow, depth, chiff, flutter;
     float breath, membrane, membrane_bp, membrane_f, warmth, slur;
-    float bore, bore_bp, dc;
+    float bore, bore_bp, dc, lip, bite, bore_f, reed_f, tongue;
     int note, piri, role;
 } flute_t;
 
@@ -42,6 +42,7 @@ static struct {
     unsigned room_pos, room_valid;
     uint32_t seed, rosin;
     float bow[7], stroke, drift;
+    float gesture_time, gesture_length, gesture_weight, bend_cents;
     int chime, bowed;
     float previous_low, offset;
 } temple;
@@ -248,10 +249,14 @@ static void silk_pluck(int note, float velocity, int flick)
     if (s->stick) {
         /* Suldae hits nearer the bridge. A heavier string damps highs
          * sooner and the short downward stroke briefly rattles the fret. */
-        pos = .038f + .033f * r;
-        s->attack = .55f + .14f * btone;
-        s->damping = .38f + .28f * btone;
-        s->loss = fm_expf(-6.9f * s->period / (EN_SR * (1.7f + .75f * btone)));
+        pos = (flick ? .043f : .076f) + .054f * r;
+        s->board[0] = s->board[1] = 0;
+        s->wood_f = .176f + .13f * r;
+        s->contact_at = 95 + 160 * r;
+        s->pick_speed = flick ? .9975f : .9983f;
+        s->attack = .45f + .14f * btone;
+        s->damping = .30f + .22f * btone;
+        s->loss = fm_expf(-6.9f * s->period / (EN_SR * (1.65f + .85f * btone)));
     }
     s->depth = (mode == MODE_PYEONGJO ? 0.52f : 1.0f) * (0.88f + 0.12f * r)
              * (0.65f + 0.35f * velocity);
@@ -271,7 +276,7 @@ static void silk_pluck(int note, float velocity, int flick)
         float pulse = t < pos ? t / pos : (t < 2 * pos ? 2 - t / pos : 0);
         rub += 0.42f * (noise - rub);
         s->line[(1024 - k) & 1023] = s->stick
-            ? 1.17f * (tri - .5f) + 1.23f * (pulse - pos) + .22f * rub
+            ? 1.04f * (tri - .5f) + .94f * (pulse - pos) + .29f * rub
             : 1.03f * (tri - 0.5f)
             + (0.68f + 0.38f * btone) * (pulse - pos) + 0.13f * rub;
     }
@@ -312,7 +317,7 @@ static inline float silk_sample(silk_t *s, float hiss)
     s->finger += 0.42f * (hiss - s->finger);
     s->bridge += 0.16f * (x - s->prev - s->bridge);
     s->prev = x;
-    s->attack *= 0.9972f;
+    s->attack *= s->stick ? s->pick_speed : 0.9972f;
     s->age++;
     s->dc += 0.005f * (x - s->dc);
     /* The pluck already peaks near the reed on the FM-1. Bring up
@@ -321,17 +326,26 @@ static inline float silk_sample(silk_t *s, float hiss)
     float out;
     if (s->stick) {
         s->knock += .14f * (s->finger - s->knock);
-        float buzz = fm_maxf(0, x - .4f);
+        float buzz = fm_maxf(0, x - .48f + .31f * s->attack);
         s->fret += .25f * (buzz - s->fret);
         /* A brief resonant knock followed by a lighter fret contact. */
         float knock = 0;
-        if (s->age < 2300) {
-            s->bamboo[0] += .235f * s->bamboo[1];
-            s->bamboo[1] += .235f * (s->finger - s->bamboo[0] - .21f * s->bamboo[1]);
-            knock = s->attack * (1.54f * s->bamboo[1] + 1.4f * s->knock);
+        if (s->age < 3700) {
+            /* The tip clears the string a few ms before striking the
+             * board. Let low and high wood modes ring after contact. */
+            float gap = ((float)s->age - s->contact_at) * .065f;
+            float hit = s->finger - s->knock + 1.6f * fm_maxf(0, 1 - gap * gap);
+            s->bamboo[0] += s->wood_f * s->bamboo[1];
+            s->bamboo[1] += s->wood_f * (hit - s->bamboo[0] - .15f * s->bamboo[1]);
+            /* A short impact, then a second, lower resonance driven by the string. */
+            float tap = s->age < 156 ? 1 - (float)s->age / 156 : 0;
+            s->board[0] += .066f * s->board[1];
+            s->board[1] += .066f * (s->knock + .26f * tap - s->board[0] - .17f * s->board[1]);
+            knock = s->attack * (1.56f * s->bamboo[1] + 2.10f * s->board[1] + .25f * (hiss - s->finger));
         }
-        out = s->strength * ((1.08f + .36f * sustain) * (x - s->dc) + .70f * s->bridge
-            + 1.53f * (buzz - s->fret) + knock);
+        float release = 1.06f - .43f * s->attack;
+        out = s->strength * (release * (1.38f * (x - s->dc) + .57f * s->bridge)
+            + 1.38f * (buzz - s->fret) + knock);
     } else {
         out = sustain * s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
     }
@@ -362,6 +376,7 @@ static void daegeum_note(int note, int length)
     f->slur = f->amp > 0.08f ? 1.0f : 0.0f;
     f->chiff = f->amp < 0.08f ? 1.0f : 0.22f;
     f->gate = 0.79f + 0.21f * frand();
+    f->tongue = f->piri ? f->chiff * f->gate : 0;
     f->note = note;
     midi(0x90, note, (uint32_t)(100.0f * f->gate));
 }
@@ -393,7 +408,16 @@ static void flute_control(flute_t *f, float dt)
     f->pressure = f->gate * (0.66f + 0.35f * arc - 0.21f * rise + 0.075f * yo + 0.06f * sine(f->slow));
     f->flutter = 1.0f - 0.30f * motion * (1.0f - sine(3.11f * f->slow));
     f->bow = 1.0f / (EN_SR * (0.028f + 0.00085f * swell));
-    if (f->piri) f->bow *= 1.85f;
+    if (f->piri) {
+        /* A separated onset takes pressure before the reed opens. */
+        float opening = smooth01(t * 26);
+        float tongued = (1 - f->slur) * (1 - opening);
+        f->pressure *= 1 - .53f * tongued;
+        f->bow *= 1.92f + .57f * opening;
+        f->bite = .52f + .62f * f->pressure + .17f * tongued;
+        f->reed_f = fm_clampf(.101f + 6.8f * f->inc + .019f * f->pressure, .13f, .225f);
+        f->bore_f = fm_clampf(.256f + 6.6f * f->inc + .020f * yo, .26f, .42f);
+    }
     f->age += dt;
 }
 
@@ -544,6 +568,7 @@ static void temple_tick(void)
         temple.stage = SAN_BREATH;
         temple.pos = 0;
         temple.wait = 11 + (space * 4) / 5;
+        ajaeng_cue(0);
         break;
     case SAN_BREATH: {
         int i = temple.pos, style = temple.rhythm;
@@ -584,6 +609,7 @@ static void temple_tick(void)
         temple.row = frand() < evolve ? irand(4) : (int)((temple.phrase + (unsigned)deg) % 4);
         temple.stage = SAN_JING;
         temple.wait = 5 + space / 2 + irand(5);
+        ajaeng_cue(1);
         break;
     }
 }
