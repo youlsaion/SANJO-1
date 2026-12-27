@@ -1,4 +1,30 @@
-# AMB-1
+# SANJO-1 사용 안내 · Quick start and AMB-1 reference
+
+**한국어** · SANJO-1을 처음 쓰신다면 아래 산문 조작표부터 확인하세요. 그 뒤의 1~12장은 원작 AMB-1의 설명서입니다. 원작 설치 링크와 파일은 AMB-1용입니다. SANJO-1 설치는 저장소의 [빌드 안내](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md)를 참고하세요.
+
+**EN** · Start with the Sanmun controls below. Chapters 1–12 document the original AMB-1 firmware. Their installer and packages install AMB-1. For SANJO-1 builds and installation, see the [build guide](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md).
+
+## 산문 빠른 시작 · Sanmun quick start
+
+산문에서 징이 울리면 다음 악기까지 잠시 기다리세요. HOME의 여백을 줄이면 응답이 빨라집니다. PRESETS로 Sanmun을 고르고 ALGORITHM으로 선법을 바꾸세요.
+
+**EN** · Give the opening gong time to decay. Reduce Yeobaek for shorter waits. Use PRESETS to select Sanmun and ALGORITHM to change modes. The landscape names the foreground instrument. A gold dot means there are unsaved changes.
+
+| 조작 · Control | 기능 | English |
+|---|---|---|
+| HOME K1–K4 | 시김새, 여백, 장단, 울림 | Ornament depth, space, rhythmic feel, reverb |
+| ENV / ENV ×2 | 관악기 / 네 파트의 악기 선택 | Wind / Timbre for all four parts |
+| LFO / LFO ×2 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / Eaves, Stream, Leaves, master ambience |
+| ARP / SEQ / FX / GLO | 현, 타악, 공간, 설정 | Plucked strings, percussion, effects, setup |
+| SEL / HOME + SELECT | SEL 0.9초 누르기 / HOME 누르고 SELECT 회전 | Hold SEL for 0.9 s for shortcuts / hold HOME and turn SELECT for tempo |
+| PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
+| SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
+
+![산문 화면 · Sanmun display](img/v071/gong.png)
+
+## 원작 안내 · Original AMB-1
+
+원작에서는 서로 길이가 다른 테이프 루프, 패드, 벨, 저음과 타악기가 자동으로 연주됩니다. 아래 그림은 원작의 조작 배치입니다.
 
 AMB-1 turns your M-VAVE FM-1 into a generative ambient machine, inspired by Brian Eno's
 *Music for Airports*. Switch it on and it starts playing by itself. You'll hear breathing voices,
@@ -11,6 +37,8 @@ it: pick a piece and a scale, take notes out, put them back, and let it grow.
 ---
 
 ## Contents
+
+**한국어** · 원작 차례는 설치, 첫 연주, 조작, 화면, 생성 원리, 프리셋, 페이지, MIDI, 저장, 문제 해결, 파라미터, 제작진 순입니다.
 
 1. Install
 2. Getting started
@@ -28,6 +56,8 @@ it: pick a piece and a scale, take notes out, put them back, and let it grow.
 ---
 
 ## 1. Install
+
+**한국어** · 원작 AMB-1은 브라우저에서 먼저 시험할 수 있습니다. 원작을 설치하려면 Chrome 또는 Edge에서 아래 웹 설치 페이지를 열고 USB 데이터 케이블을 연결하세요. 기록 중에는 분리하지 마세요. 순정 복원과 명령줄 설치 방법도 이 절에서 안내합니다.
 
 To try AMB-1 first, open the [AMB-1 emulator](https://charlesvestal.github.io/fm1-amb/emu/). It runs
 the same code in your browser, with sound, and you can play it with a mouse, a touch screen or the
@@ -61,6 +91,8 @@ python3 base/tools/fm1_install.py amb-1.0.fwsc
 
 ## 2. Getting started
 
+**한국어** · 전원을 켜면 연주가 시작됩니다. PRESETS로 곡을 고르고 건반으로 음을 빼거나 더해 보세요. PLAY로 쉬었다가 다시 시작하고 SELECT를 돌려 조절할 페이지를 찾습니다.
+
 AMB-1 starts playing as soon as you switch it on. Try this:
 
 1. **Listen.** The first piece, Garden, is playing in D Dorian, with the pad, bells, bass and a
@@ -87,7 +119,9 @@ To find out what a button does, hold it for a second to see a card. Let go and n
 
 ## 3. Controls
 
-The drawing at the top shows every control. Here they are in more detail.
+**한국어** · 건반은 허용음을 편집합니다. 중심음과 최소 세 음은 유지됩니다. PLAY는 재생과 정지, REC는 화음 고정과 해제, EDIT는 다음 마디의 화음 전환을 담당합니다. MASTER는 전체 음량입니다. SAVE는 짧게 눌러 저장하세요.
+
+The AMB-1 drawing above shows every control. Here they are in more detail.
 
 | Control | What it does |
 |---|---|
@@ -114,6 +148,8 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 ---
 
 ## 4. The screen
+
+**한국어** · 상단에서 곡과 조성, 템포, 배터리, 미저장 표시를 봅니다. 중앙의 원은 음계와 루프, 양옆은 음량과 리듬을 보여 줍니다. 아래 네 값은 왼쪽부터 노브 순서입니다.
 
 ![The screen on the Garden page: Garden, D Dorian, tempo 72; the ring with the chord Dm7 in the middle, the four level bars on the left, the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page (HOME)")
 ![The screen on the Pad page of the piece Voices: F Aeolian, tempo 56, the chord Fm7; LEVEL 85, SWELL 70, BRIGHT 67, COLOUR Voices](img/screen-voices.png "Voices, a piece with only the sung pad and a bass")
@@ -144,6 +180,8 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 ---
 
 ## 5. The garden
+
+**한국어** · 음계 안에서 화음이 이동하고 패드가 성부마다 다른 속도로 호흡합니다. 네 벨 루프는 길이가 달라 음이 만나는 시점도 달라집니다. 에코와 리버브는 이전 소리의 여운을 이어 줍니다.
 
 AMB-1 grows four layers from one scale and one chord.
 
@@ -182,6 +220,8 @@ Two things move over it all:
 
 ## 6. The pieces
 
+**한국어** · PRESETS로 여덟 곡을 전환합니다. 곡마다 음색과 템포 등 마지막 설정을 기억합니다. Tune, MIDI out, Lights는 모든 곡에 공통입니다. SAVE를 1.5초 누르면 현재 곡이 초기 상태로 돌아갑니다.
+
 Turn PRESETS to choose one of eight pieces. Each piece is a recipe for the whole garden: the
 layers, the sounds, the tempo, key and mode, how busy it is and how far it moves. Each one
 remembers how you left it. To put the piece you're on back to its recipe, hold SAVE for 1.5 s.
@@ -202,10 +242,14 @@ Tune, MIDI out and Lights are shared by all the pieces.
 
 ## 7. The pages
 
+**한국어** · 전용 버튼이나 SELECT로 페이지를 바꿉니다. 아래 항목은 각 페이지의 왼쪽 노브부터 나열한 원작 기능입니다.
+
 Each layer has its own page and its own button, with four values on KNOB 1–4. KNOB 1 is always
 the layer's level. Turn SELECT to step through the pages in this order.
 
 ### HOME: Garden
+
+**한국어** · 템포는 30~120 BPM입니다. Evolve는 반복의 변화량, Motion은 음높이·좌우 위치·에코의 움직임, Drift는 화음 유지 시간(약 20초~5분)을 조절합니다.
 
 ![The Garden page: TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page")
 
@@ -220,6 +264,8 @@ the layer's level. Turn SELECT to step through the pages in this order.
 
 ### ENV: Pad
 
+**한국어** · 패드의 음량, 호흡 길이, 밝기, 음색을 조절합니다. Colour에서 전자피아노 계열 Rhodes와 합창 계열 Voices를 고릅니다.
+
 ![The Pad page: LEVEL 60, SWELL 60, BRIGHT 40, COLOUR Rhodes](img/screen-pad.png "The Pad page")
 
 - **Level** sets the pad's volume.
@@ -229,6 +275,8 @@ the layer's level. Turn SELECT to step through the pages in this order.
 - **Colour** picks Rhodes or Voices. Each piece keeps its own.
 
 ### ARP: Bells
+
+**한국어** · 벨 음량, 루프당 음 수(0~5개), 금속성, 옥타브를 조절합니다. 밀도 변경은 루프가 돌아올 때 반영됩니다.
 
 ![The Bells page: LEVEL 65, DENSITY 40, TONE 50, OCTAVE 0](img/screen-bells.png "The Bells page")
 
@@ -240,6 +288,8 @@ the layer's level. Turn SELECT to step through the pages in this order.
 
 ### LFO: Bass
 
+**한국어** · 저음의 음량과 옥타브, 다음 음까지 미끄러지는 속도, 화음 중간에 5도로 옮겨 갈 빈도를 정합니다.
+
 ![The Bass page: LEVEL 45, OCTAVE 0, GLIDE 20, FIFTH 35](img/screen-bass.png "The Bass page")
 
 - **Level** sets the bass's volume.
@@ -249,6 +299,8 @@ the layer's level. Turn SELECT to step through the pages in this order.
 
 ### SEQ: Pulse
 
+**한국어** · 타악기 음량, 타격 수, 스윙(50~75%), 하이햇의 밝기와 길이를 조절합니다. Hits가 0이면 타악기가 멈춥니다.
+
 ![The Pulse page: LEVEL 40, HITS 35, SWING 50%, HATS 50](img/screen-pulse.png "The Pulse page")
 
 - **Level** sets the pulse's volume.
@@ -257,6 +309,8 @@ the layer's level. Turn SELECT to step through the pages in this order.
 - **Hats** goes from dark and long to bright and crisp.
 
 ### FX: Space
+
+**한국어** · 에코의 양과 반복 간격, 리버브의 양과 공간 크기를 정합니다. 잔향이 겹치면 에코와 리버브를 각각 낮춰 보세요.
 
 ![The Space page: ECHO 45, ECHO TIME 1 bar, REVERB 65, SIZE 80](img/screen-space.png "The Space page")
 
@@ -270,6 +324,8 @@ the layer's level. Turn SELECT to step through the pages in this order.
   comes back.
 
 ### GLO: Setup
+
+**한국어** · 중심음, 전체 조율, MIDI 출력, 조명을 설정합니다. 설정 화면 위쪽에서 CPU 사용률도 볼 수 있습니다.
 
 ![The Setup page: ROOT D, TUNE 0, MIDI OUT On, LIGHTS On](img/screen-setup.png "The Setup page")
 
@@ -286,6 +342,8 @@ The top right of this page shows how much of the FM-1's time the sound takes (CP
 
 ## 8. MIDI
 
+**한국어** · USB와 TRS로 입력하고 USB로 출력합니다. 1번 채널 입력은 음계를 편집합니다. 외부 클록에 동기화되면 EXT가 표시됩니다. 출력 채널은 패드 1, 벨 2, 저음 3, 타악 10입니다.
+
 MIDI comes in over USB and the TRS jack, and goes out over USB.
 
 - A note on channel 1 adds its note to the scale or takes it out, like a key.
@@ -296,6 +354,8 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
   out off sends all notes off.
 
 ### Screen reader
+
+**한국어** · USB로 연결한 뒤 Chrome 또는 Edge에서 아래 스크린 리더를 열고 Connect를 누릅니다. 현재 페이지, 노브 값, 음계 변경, 도움말과 알림을 읽습니다. W를 누르면 화면 전체를 다시 읽습니다.
 
 AMB-1 can tell a screen reader what its screen shows. Connect the FM-1 by USB, open
 [FM-1 Screen Reader](https://charlesvestal.github.io/fm1-reader/) in Chrome or Edge, and click
@@ -313,6 +373,8 @@ never sees it.
 
 ## 9. Saving
 
+**한국어** · 정지한 뒤 소리가 잦아들고 몇 초간 조작이 없으면 자동 저장합니다. SAVE를 짧게 누르면 즉시 저장하며 소리가 잠시 끊길 수 있습니다. 1.5초 길게 누르면 현재 곡을 초기화합니다.
+
 AMB-1 keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale,
 the tempo, the pad's sound and the bells' octave, plus Tune, MIDI out and Lights.
 
@@ -326,6 +388,8 @@ the tempo, the pad's sound and the bells' octave, plus Tune, MIDI out and Lights
 ---
 
 ## 10. Troubleshooting
+
+**한국어** · 전원을 켤 때 REC를 누르면 업데이트 모드로, OCT−와 OCT+를 함께 누르면 패널 보정으로 들어갑니다. 충돌 후 표시되는 PC 주소와 직전 동작을 기록하세요. 연속 부팅 실패 시 안전 모드에서는 USB를 사용할 수 있습니다.
 
 To put the FM-1 in update mode, hold REC while you switch it on. If you installed m-bootloader
 with the web installer, the installer can reach the FM-1 from there, and holding PLAY instead
@@ -345,6 +409,8 @@ from the same page. Press PLAY to try starting AMB-1 normally again. If even saf
 the FM-1 drops into the chip's own update mode, and only the rescue below can reach it.
 
 ### Recovering an FM-1 that won't start
+
+**한국어** · 화면이 꺼진 채 칩 업데이트 모드에 머무르면 아래 원작의 Mac 복구 절차를 참고하세요. 이 과정은 순정 펌웨어를 다시 씁니다. 스크립트 출처와 백업을 확인하고, 기록 승인 후 재시작 안내가 나올 때까지 USB 연결을 유지하세요.
 
 An FM-1 in the chip's own update mode shows a blank screen, and neither the web installer nor
 M-VAVE's updater can see it. A script can put M-VAVE's firmware back, on a Mac, with the USB cable
@@ -377,6 +443,8 @@ wired to the USB lines) can still reach it.
 ---
 
 ## 11. Parameters
+
+**한국어** · 원작 파라미터의 범위와 기본값을 한눈에 비교하는 표입니다. 산문 전용 노브는 문서 첫머리의 빠른 시작 표를 따르세요.
 
 The defaults are Garden's; each piece has its own.
 
@@ -415,6 +483,8 @@ The defaults are Garden's; each piece has its own.
 ---
 
 ## 12. Credits
+
+**한국어** · 원작의 개발자와 플랫폼 기여자, 음악적 영감, 알고리즘 및 라이선스 출처입니다. 프로젝트 루트의 LICENSING.md에도 출처를 정리했습니다.
 
 AMB-1 is free software under the Mozilla Public License 2.0. If you share a changed version,
 share the source of the files you changed too.

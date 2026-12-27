@@ -2,13 +2,17 @@
 
 <img src="img/sanjo-1.png" width="360" alt="창호 그림자가 드리운 마루 위의 가야금과 징, 관악기, SANJO-1">
 
-M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
+M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 **첫 소리의 목표**는 징을 한 번 친 뒤 그 울림 속에서 대금 한 음이 생겨나고, 그 음이 가라앉은 자리에 가야금이 짧게 답하는 것이다. 전원을 켜면 스스로 연주한다. 연주자는 음을 고르고, 호흡의 길이와 시김새의 깊이를 바꾼다.
 
-## 청취 기준
+**EN** · SANJO-1 is generative Korean ambient firmware for the M-VAVE FM-1. Start with [the controls](#landscape), [call and response](#dialogue) or [the roadmap](#roadmap). The earlier sections describe historical builds. For each comparison, check out that version before running its scripts.
+
+## 청취 기준 · Listening reference
 
 사용자가 제공한 약 2분 39초의 `mist_over_the_temple_gate.mp3`를 듣고 나눈 구간이다. 악기명은 들리는 질감을 옮길 합성 파트의 이름이다. 음원은 로컬 청취용으로 두고 펌웨어에는 합성 엔진만 넣는다.
+
+**EN** · The opening of *Mist Over the Temple Gate* inspired a low gong, a distant flute and a plucked reply. The reference grows denser, rises into a high register and thins to ambience. Sanmun varies the timing on each pass. The recording served as a listening reference only.
 
 | 구간 | 들리는 변화 | 기본 프리셋 ‘산문’의 설계 |
 |---|---|---|
@@ -20,9 +24,11 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 
 이 시간표는 청취 비교용이다. 실제 연주는 각 구간의 길이를 바꾸고, 서로 다른 길이의 루프가 계속 돌게 한다.
 
-## AMB-1 구조와 변경 지점
+## AMB-1 구조와 변경 지점 · Engine architecture
 
 분석 기준은 [포크의 9157f76](https://github.com/youlsaion/fm1-amb/tree/9157f76), fm1-base `97bb325`, felucca-bsp `7a9d4da`다. 장치 드라이버와 부트로더는 그대로 두고 앱에서 시작한다.
+
+**EN** · The architecture review starts at AMB-1 commit `9157f76`. Follow the files below from parameter and preset storage through the DSP, panel and host tests.
 
 | 경로 | 현재 동작 | SANJO-1 변경점 |
 |---|---|---|
@@ -33,7 +39,9 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 | [host.c](../app/host.c) · [테스트](../tests/run_tests.sh) | 호스트 시나리오에서 입력, 저장, 화면과 오디오를 검사한다. | 고정 시드로 같은 구간을 뽑아 버전 간 비교한다. |
 | [fm1.toml](../app/fm1.toml) · [웹 API](../web/app/amb_api.c) | 장치 패키지와 웹 앱이 엔진을 공유한다. 웹 앱은 별도 화면을 쓴다. | USB 이름·패키지 ID·배포 주소·웹 파라미터를 각각 검사한다. |
 
-### 음 하나가 결정되는 과정
+### 음 하나가 결정되는 과정 · From scale to sound
+
+**EN** · A root-relative mask selects pitches. The engine chooses a degree, applies tuning and voices the result across independent layers. Echo, tape and plate reverb share the final mix. Sanmun later added its own phrase scheduler.
 
 1. **허용음** — `set_mode`가 중심음 기준 12비트 마스크를 고른다. `en_pool → pool_set → scale_set`이 이를 음 목록으로 푼다. 현재 저장 검사는 중심음을 포함한 최소 세 음을 요구한다.
 2. **진행** — `chord_change`는 가중치로 다음 도수를 고른다. `pad_retarget`은 화음과 네 성부의 이동을 계산하고, `bass_to`는 저음을 옮기며, `bell_note`도 현재 도수에서 출발한다. 고정 I–IV–V 진행은 없다. 이 세 경로를 함께 바꿔야 독주와 지속 저음이 독립한다. 중간에 저음을 옮기는 `P_FIFTH` 경로도 점검한다.
@@ -43,11 +51,15 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 
 <a id="roadmap"></a>
 
-## 버전별 로드맵
+## 버전별 로드맵 · Roadmap
 
 **현재 로컬 버전은 [v0.7.1 화면과 조작](#landscape)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
 
-### v0.7.1까지의 개발 이력
+**EN** · The current local build is v0.7.1. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
+
+### v0.7.1까지의 개발 이력 · Version history
+
+**EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display.
 
 | 버전 | 들려줄 변화 | 구현 범위 | 완료 기준 |
 |---|---|---|---|
@@ -55,7 +67,7 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 | **0.1 선법** | 중심음은 머물고 선율만 움직인다 | 평조·계면조·메나리 초안, 음별 센트 표, 중심음 드론, 짧은 종지 규칙. EDIT는 다음 문장 요청으로 전환 | 12개 조로 옮겨도 허용음·종지 유지. 보정 0과 시험값 +10센트의 주파수 차이를 패드·현·저음에서 확인 |
 | **0.2 시김새** | 한 음 안에서 표정이 바뀐다 | 대금용 한 성부에 추성 → 지연 농현 → 선택적 퇴성. 음별 역할과 Sigimsae 연결 | 같은 음을 8초씩 0·50·100으로 비교. 0에서 추가 변조가 사라지고 짧은 음에 늦은 농현이 남지 않음 |
 | **0.3 산문 MVP** | 징·대금·가야금이 번갈아 등장한다 | 징의 비정수 FM과 맥놀이, 가야금의 짧은 잡음과 공명, 대금의 호흡과 청. 단순한 응답 대기 적용 | 90초 녹음에서 첫 징 뒤 10~20초 사이에 첫 독주나 현 응답. 징 꼬리가 새 발음에 잘리지 않음 |
-| **[0.3.1 음색](#timbre)** | 세 악기의 질감을 다듬는다 | 징의 맥놀이, 대금의 청과 숨결, 현과 몸통 공명 | 악기별 독주와 합주 비교, 패키지 검사 |
+| **[0.3.1 음색](#tuning)** | 세 악기의 질감을 다듬는다 | 징의 맥놀이, 대금의 청과 숨결, 현과 몸통 공명 | 악기별 독주와 합주 비교, 패키지 검사 |
 | **[0.3.2 산조가야금](#silk)** | 현을 뜯는 순간과 나무의 울림을 살린다 | 명주실 발현, 안족 전달 필터, 몸통 공명 | 같은 여덟 음으로 단계별 음색 비교 |
 | **[0.3.3 선법별 주법](#gestures)** | 음마다 다른 왼손 표현을 쓴다 | 추성·퇴성·꺾는 음 | 세 선법에서 음정 변화와 복귀 확인 |
 | **[0.3.4 연튕김과 선율](#phrases)** | 짧은 가락을 중심음으로 마친다 | 두세 번 연튕김, 선법별 가락과 종지 | 밀도별 발현 횟수와 간격 확인 |
@@ -69,7 +81,9 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 | **[0.7.0 문답과 여백](#dialogue)** | 관악기와 현악기가 선율을 주고받는다 | 악구 중간 답주, 현악기 선창, 저음이 빠지는 쉼 | 첫 문답의 음계 연결과 쉼 검증, 4개 선법 비교 |
 | **[0.7.1 화면과 조작](#landscape)** | 악구와 조작 상태를 한눈에 확인한다 | 산수화, 위상 격자, 노브, LED, 음성 안내 | 240×240 시뮬레이터와 두 편성 PCM 비교 통과 |
 
-### 다음 개발 계획
+### 다음 개발 계획 · Next milestones
+
+**EN** · Planned milestones include scene presets in 0.8, an hour-long hardware test and recovery checks in 0.9, then a documented public release in 1.0.
 
 | 버전 | 목표 | 구현 범위 | 완료 기준 |
 |---|---|---|---|
@@ -77,9 +91,11 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 | **0.9 실기 베타** | 실제 FM-1에서 오래 켜 두고 듣는다 | 저장 격리, 패키지 식별자 검증, USB 녹음·MIDI·Freeze·Panic, 프리셋별 레벨 조정 | 실기 60분 연속 재생 중 드롭아웃 0회. 저장 후 재시작, 최대 잔향과 빠른 전환, 업데이트·복구 경로 확인 |
 | **1.0 공개판** | 설치 직후 ‘산문’이 연주된다 | 검증된 프리셋, 한·영 조작표, 웹 데모, 설치 파일, 변경 이력과 원작 크레딧 | 깨끗한 클론에서 빌드·테스트 재현. 실제 배포 파일과 설치 링크, [라이선스 안내](../LICENSING.md) 대조 |
 
-### 0.1–0.2 설계 메모
+### 0.1–0.2 설계 메모 · Early design notes
 
 선법별로 허용음, 중심음, 진행 방향, 종지 후보, 시김새 역할, 센트 보정을 따로 둔다. 아래 음은 사용자 예시를 바탕으로 한 창작용 출발점이다. 전통 조율의 표준값으로 간주하지 않는다.
+
+**EN** · Each mode defines its own pitch set, melodic direction, cadences, ornaments and cents offsets. The initial vibrato experiment used a 0.6-second delay and 3–5 cycles per second. These are creative tuning choices.
 
 | 프리셋 | 초기 음 재료 | 문장 규칙 |
 |---|---|---|
@@ -90,9 +106,11 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발안
 
 농현의 첫 실험은 발음 후 0.6초 대기, 초당 3~5회, 최대 ±35센트로 시작한다. 추성은 첫 150ms, 퇴성은 끝 250ms에 배치한다. 짧은 발음에서는 구간을 줄인다. 징의 맥놀이와 중심 드론은 Sigimsae에서 제외한다. 음 집합을 건반으로 편집해 종지 후보가 빠지면 중심음으로 돌아간다.
 
-### 조작과 시각 방향 초기안
+### 조작과 시각 방향 초기안 · Panel concepts
 
-아래 표는 초기 구상이다. 현재 기기 조작은 [v0.4.0 노브 배치](#breath)를 참고한다.
+아래 표는 초기 구상이다. 현재 기기 조작은 [v0.7.1 화면과 조작](#landscape)를 참고한다.
+
+**EN** · These early panel concepts evolved into the current [landscape controls](#landscape). The cover remains a project illustration. The device draws its own small landscape.
 
 | 페이지 | 노브 1 | 노브 2 | 노브 3 | 노브 4 |
 |---|---|---|---|---|
@@ -105,11 +123,13 @@ HOME의 기존 템포 조작은 HOME+SELECT에 남긴다. ALGORITHM은 선법, P
 
 새 [타이틀 그림](img/sanjo-1.png)에서 오른쪽 아래 표시를 지운 편집본을 표지로 사용한다. 기기에서는 어두운 마루와 밝은 창호 그림자의 대비, 오른쪽 위 징, 중앙 SANJO-1 글자를 우선한다. 연주 화면에서는 창호 네 줄에 루프별 위치를 점으로 표시하고 징이 울릴 때만 원이 퍼지게 한다. 기존 상단 28·중앙 144·하단 68픽셀 구획을 활용한다.
 
-<a id="timbre"></a>
+<a id="tuning"></a>
 
-## v0.3.1 음색 조정과 FM-1 빌드
+## v0.3.1 음색 조정과 FM-1 빌드 · Instrument tuning and build
 
 v0.3과 같은 시드, D 중심음, 72 BPM, 시김새 65로 연주한다. 제공된 참고곡은 음색 분석에만 사용했다. 첫 타격이 포함된 구간의 저역이 약 58 Hz와 116 Hz에 집중된 점을 참고했다. 합주를 분석한 값이므로 이를 실제 징의 고유 음높이로 단정하지 않는다.
+
+**EN** · Listen for the gong’s low beating, changes in flute breath pressure and the short strike of a string against its bridge. The low frequencies in the reference came from the full mix, so they do not identify the pitch of an isolated gong.
 
 | 악기 | 변화 | 비교할 지점 |
 |---|---|---|
@@ -121,11 +141,15 @@ Linux 체크아웃에서 `sh tools/render_tuning.sh`와 `python3 tools/tuning.py
 
 패키지 식별자는 로컬 개발용 FM-1_531000301이다. SANJO 프로젝트는 기존 AMB의 0xFC000 대신 0xD8000에서 시작하는 두 섹터와 SNJ1 식별자를 사용한다. 패널 보정 위치는 0xDC000을 유지한다. 이전 AMB 형식의 프로젝트는 자동으로 불러오지 않는다. 다른 펌웨어의 저장 영역과 중복될 수 있으므로 기존 기기 데이터 보존은 보장하지 않는다. OTA 진입 및 로더 테스트는 시뮬레이션으로 수행했다. 기기에서 부팅, 장시간 재생, USB 및 복구는 아직 검증하지 않았다.
 
+**EN** · Run `sh tools/render_tuning.sh` and `python3 tools/tuning.py` against `aff43e6`. The 14 WAVs include level-matched comparisons. Only the loader and OTA simulations had been checked at this stage. Back up settings before installing.
+
 <a id="sanmun"></a>
 
-## v0.3 산문 · 세 악기의 합주
+## v0.3 산문 · 세 악기의 합주 · Sanmun ensemble
 
 첫 프리셋을 Sanmun으로 바꿨다. 기존 저장값은 그대로 읽는다. 저장된 v0.2 음색을 산문으로 바꾸려면 국악 선법을 고르고 ENV의 네 번째 노브에서 Sanmun을 선택한다. Rhodes로 돌아가면 기존 패드와 벨을 들을 수 있다. 구현은 [sanmun.h](../app/dsp/sanmun.h)에 있다.
+
+**EN** · Sanmun became the first preset. To use it with older settings, select a Korean mode and choose Sanmun on ENV K4. The jing opens the phrase, the daegeum enters after a pause and the gayageum answers.
 
 | 조작 | 악기와 합성 방식 |
 |---|---|
@@ -136,9 +160,11 @@ Linux 체크아웃에서 `sh tools/render_tuning.sh`와 `python3 tools/tuning.py
 
 산문에서는 세 악기가 각각 다음 발음까지의 시간을 16분음표 단위로 센다. 72 BPM에서 첫 징은 시작과 동시에, 가야금은 약 10.83초, 대금은 약 14.17초에 들어온다. 두 번째 징은 약 15초에 울린다. 기본 화면의 네 루프 표시는 이전 엔진에서 물려받은 것으로, 세 악기의 실제 발음 시간표와는 다르다. 첨부곡은 음색과 공간의 참고 자료로만 사용했다.
 
-### WAV 재현
+### WAV 재현 · Rendering WAVs
 
 Git에 v0.2 커밋 4ff898a가 있는 Linux 체크아웃에서 다음을 실행한다. C 컴파일러, Python과 NumPy가 필요하다.
+
+**EN** · Use Linux with commit `4ff898a` available. The ten WAVs include a three-minute comparison in Gyemyeon, Pyeongjo and Menari order, six full mixes and three solos. Listen for the transition from sustained pad to individual instruments.
 
 ```sh
 sh tools/render_sanmun.sh
@@ -155,11 +181,13 @@ python3 tools/sanmun.py
 
 <a id="sigimsae"></a>
 
-## v0.2 개발 기록과 청취 가이드
+## v0.2 개발 기록과 청취 가이드 · Ornaments
 
 평조·계면조·메나리에서 HOME의 첫 노브가 Sigimsae로 바뀐다. 0~100 사이에서 조절하며 기본값은 65다. 템포는 HOME을 누른 채 SELECT로 바꾼다. 기존 8개 모드에서는 첫 노브가 계속 템포를 맡는다. 강도는 곡마다 저장한다. 저장 형식 5는 이전 형식 3과 4를 읽고 새 항목을 기본값으로 채운다. 구버전은 형식 5를 읽지 못한다.
 
 패드의 움직이는 음에만 시김새를 적용한다. 저음, 중심음, 받침음, 벨은 변조 대상에서 뺀다. 느린 음량 변화 속에서도 추성과 퇴성이 들리도록 한 호흡의 12~32%에서 목표음까지 올리고 60~76%에서 내린다. 농현은 발음 후 최소 0.6초를 기다린 뒤 호흡에 맞춰 시작한다. 두 저주파 진동을 겹쳐 속도와 깊이를 바꾸며, 선율 생성기의 난수는 소비하지 않는다. 노브를 끝에서 끝으로 돌리면 약 80ms에 걸쳐 새 값에 도달한다.
+
+**EN** · HOME K1 adjusts Sigimsae from 0 to 100. A moving pad voice slides into pitch, develops irregular vibrato and falls away. The drone, supporting notes and bells remain steady. External MIDI still sends integer notes.
 
 | 선법 | 최대 추성 시작점 | 최대 농현 범위 | 최대 퇴성 도착점 |
 |---|---:|---:|---:|
@@ -169,9 +197,11 @@ python3 tools/sanmun.py
 
 수치는 v0.1의 음별 조율에 더하는 창작용 설정이다. 외부 MIDI는 정수 음을 유지한다.
 
-### 청취용 파일 재현
+### 청취용 파일 재현 · Rendering examples
 
 Linux에서 v0.1.0 태그와 하위 저장소를 포함한 체크아웃, C 컴파일러, Git, Python, NumPy가 필요하다.
+
+**EN** · Use the v0.1.0 tag and submodules. The first script checks 90 seconds of zero-depth audio against the reference. Compare the same F4 in Gyemyeon at 0, 50 and 100 before listening to the mixes.
 
 ```sh
 sh tools/render_sigimsae.sh
@@ -184,9 +214,11 @@ python3 tools/sigimsae.py
 - 02_Sigimsae는 계면조 패드 F4 한 음을 8초씩 0 → 50 → 100 순서로 재생한다. 에코, 리버브, 기존 Motion은 껐다.
 - 90초 합주 6개는 Garden, 중심음 D, 72 BPM, 시드 입력 101, 공통 출력 게인으로 렌더링했다.
 
-## v0.1 개발 기록과 청취 가이드
+## v0.1 개발 기록과 청취 가이드 · Modal engine
 
 새 프로젝트의 Garden은 D 평조로 시작한다. ALGORITHM을 오른쪽으로 한 칸 돌리면 계면조, 한 칸 더 돌리면 메나리다. 기존 8개 모드의 번호와 저장 포맷은 유지했다. 이미 저장된 Garden이 있으면 ALGORITHM에서 직접 선택한다. 이번 버전은 호스트에서 검증한 개발판이다. AMB-1과 플래시 저장 위치를 공유하므로 실기 설치용으로 배포하지 않는다.
+
+**EN** · New projects start in D Pyeongjo. Turn ALGORITHM for Gyemyeon or Menari. The low voice holds the tonic. The table gives the pitch sets and tuning offsets used in this build.
 
 | 화면 이름 | D 기준 허용음 | 왼쪽 음 순서의 보정값(센트) |
 |---|---|---|
@@ -196,29 +228,37 @@ python3 tools/sigimsae.py
 
 세 모드에서 베이스는 중심음을 유지하므로 기존 Fifth 설정은 적용하지 않는다. 패드는 중심음과 5도를 받치고 나머지 음이 이동한다. 화면 중앙은 움직이는 패드 음을 표시한다. 네 테이프는 각각 실제 발음 여섯 번을 한 문장으로 세고 중심음으로 돌아온다. 메나리 기본형에서는 윗 D를 지나 내려올 때 C가 나온다. EDIT는 다음 마디에 패드 음을 바꾸고 각 루프의 문장을 다시 시작한다. MIDI 출력은 정수 음이고 센트 보정은 내장 합성에만 적용된다. 수치는 이 프로젝트의 창작용 설정이다.
 
-### 비교 WAV
+### 비교 WAV · Listening comparison
 
 원본 커밋 9157f76과 현재 엔진에 동일한 Garden 설정, D, 72 BPM, 시드 입력 101, 256프레임 블록을 사용했다. 악기별 레벨과 이펙트는 동일하며 진행 방식이 달라지면서 난수 소비와 개별 발음 시점도 달라질 수 있다. 첨부 MP3는 사용하지 않았다.
+
+**EN** · Run `python3 tools/listen.py` with commit `9157f76` available. Each stereo take lasts 90 seconds. The comparison matches the RMS levels of seconds 15–45 and plays AMB-1, Pyeongjo, Gyemyeon and Menari in that order.
 
 - 개별 파일은 각각 90초, 44.1 kHz 스테레오 16비트 PCM이다. 출력 게인을 유지하고 마지막 2초만 페이드아웃했다.
 - 비교본은 각 파일의 15~45초를 RMS 기준으로 맞춰 원본 → 평조 → 계면조 → 메나리 순으로 30초씩 연결했다. 첫 구간 중간에 원본 베이스가 D에서 G로 이동한다.
 - Linux에서 Git, C 컴파일러, Python과 NumPy를 준비하고 저장소 루트에서 `python3 tools/listen.py`를 실행하면 `build/audio`에 WAV 다섯 개가 생성된다.
 
-### 확인한 범위
+### 확인한 범위 · Test coverage
 
 기존 DSP 테스트, 3개 선법 × 12개 중심음과 사용자 편집 음계, 종지, 드론, +10센트 보정 경로, 호스트 빌드 및 8개 시나리오를 통과했다. 웹 빌드와 장치 패키지, FM-1 실기 재생은 미검증이다.
 
-## 원본 기준 측정
+**EN** · Host tests cover three modes in all twelve keys, edited scales, cadence behavior, drone stability and tuning. The results apply to the test build.
+
+## 원본 기준 측정 · Upstream baseline
 
 원본의 [C 엔진 테스트](../tests/host/amb_test.c)를 네트워크를 끈 로컬 Docker node:20에서 실행해 통과했다. 20초 재생 peak 0.285, RMS 0.0587, 6마디, 2분간 화음 전환 5회였다. 이는 기준 측정치이며 SANJO-1의 음량 목표는 별도 청취로 정한다. 빌드 절차는 [BUILDING.md](../BUILDING.md)를 참고한다.
 
+**EN** · The upstream C engine test measured a peak of 0.285 and RMS of 0.0587 over 20 seconds. This is a reference for comparing changes.
+
 
 <a id="silk"></a>
-## v0.3.2 산조가야금 청취 가이드
+## v0.3.2 산조가야금 청취 가이드 · Gayageum strings
 
 명주실을 당겨 놓을 때의 짧은 충격과 마찰을 초기 파형에 섞었다. 현을 순환하는 파형에는 음색 노브에 연동한 감쇠와 배음 분산을 적용했다. 안족 전달 필터를 통과한 신호는 네 개의 공명기를 공유한다. 공명 주파수는 약 190, 344, 660, 1285Hz로 설정한 합성용 근삿값이다. 실제 악기의 단음이나 임펄스 응답을 녹음해 넣지 않았다. 첫 강음에는 느리게 시작해 빨라지는 농현을 넣었다. 뒤따르는 약음에는 짧게 눌렀다 놓는 전성과 평음 중 하나를 사용한다. Sigimsae를 0으로 내리면 왼손 압력이 사라진다.
 
 Linux에서 기준 커밋 a348d9e가 있는 체크아웃으로 아래 명령을 실행한다. C 컴파일러와 Python 3, NumPy가 필요하다.
+
+**EN** · The gayageum now combines a short release impact, silk-string friction and body resonance. Use the dry take to hear the attack, then compare solo and ensemble takes with seed 101. The baseline commit is `a348d9e`.
 
 ```sh
 sh tools/render_silk.sh
@@ -240,9 +280,11 @@ python3 tools/silk.py
 드라이는 주법을 비교하기 위한 고정 연주다. 독주와 합주는 동일한 시드 101로 연주 엔진을 실행했다. 호스트에서 렌더링했으며 기기의 아날로그 출력과 실시간 부하는 별도 확인이 필요하다.
 
 <a id="gestures"></a>
-## v0.3.3 선법별 가야금 주법
+## v0.3.3 선법별 가야금 주법 · Mode-specific techniques
 
 산문 프리셋에서 중심음 기준의 음정과 강세로 주법을 정한다. 아래는 SANJO-1에서 사용하는 창작 설정이다. 음정은 중심음과의 반음 차이다. 표에 없는 음과 중심음은 평음으로 둔다. 다른 선법으로 바꿔도 이미 울리는 현은 처음의 주법을 유지한다.
+
+**EN** · The mode, interval above the tonic and accent determine whether a gayageum note rises into pitch, falls away or bends sharply. The rising gesture reaches its target in about 0.24 seconds.
 
 | 선법 | 연주 방식 |
 |---|---|
@@ -252,9 +294,11 @@ python3 tools/silk.py
 
 추성은 낮게 시작해 약 0.24초 안에 목표음에 닿는다. 퇴성은 0.16초를 유지한 뒤 약 0.38초 동안 내려가며 그대로 사라진다. 꺾는 음은 높은 음에서 시작해 빠르게 목표음 아래를 스친 뒤 복귀한다. Sigimsae는 실시간으로 왼손 움직임의 깊이를 조절한다. 0에서는 발현 자체의 짧은 피치 변화와 선법의 미세 조율만 남는다. MIDI 출력은 기존 노트 이벤트를 유지한다.
 
-### 재현과 청취
+### 재현과 청취 · Reproduction
 
 기준 커밋 5041203이 있는 Linux 체크아웃에서 C 컴파일러와 NumPy를 사용한다.
+
+**EN** · Use baseline `5041203`. The dry comparison holds the timing and accents of eight scale positions constant. Compare the shape of each bend before listening with ambience.
 
 ```sh
 sh tools/render_gestures.sh
@@ -273,9 +317,11 @@ python3 tools/gestures.py
 드라이는 D를 기준으로 같은 음계 순번의 여덟 음을 같은 시점과 강세로 발현한다. 첫 음의 꺾임과 하행, 2.6초에 시작하는 세 번째 음의 방향을 비교해 볼 수 있다. 한 채널을 양쪽으로 복사했다. 잔향 독주와 합주는 시드 101, Sigimsae 65의 자동 연주다. 비교 구간별 RMS를 맞췄고 Full 파일 6개는 각 버전의 원래 출력 레벨로 90초를 담았다. 호스트 렌더링 결과이며 기기 출력은 별도 확인이 필요하다.
 
 <a id="phrases"></a>
-## v0.3.4 가야금의 연튕김과 선율
+## v0.3.4 가야금의 연튕김과 선율 · Repeated plucks and motifs
 
 산문에서 가야금이 선법별 세 가지 가락을 번갈아 연주한다. 다음 가락은 직전과 다른 두 개 중에서 고른다. 첫 음은 강하게, 끝은 중심음으로 부드럽게 마친다. 연튕김은 한 가락 중 한 곳에만 넣는다. 짧은 선행음은 시김새를 생략하고 마지막 발현에 선법별 주법을 적용한다. 하나의 현을 다시 뜯을 때는 이전 진동에서 약 1ms 동안 이어 붙인다. 정지, 동결 또는 음계·조·옥타브 변경 시 대기 중인 연튕김을 취소한다.
+
+**EN** · The player alternates three motifs per mode. Density controls phrase length and repeated strokes. From 20 upward the first phrase includes a roll. At the default tempo the first gap is about 91–94 ms, and a third stroke follows 20% faster.
 
 | Density | 기본 가락 | 연튕김 |
 |---|---|---|
@@ -286,9 +332,11 @@ python3 tools/gestures.py
 
 20 이상에서 첫 가락은 연튕김을 포함한다. 이후 확률은 밀도에 30을 더한 백분율로 최대 100%다. 기본 템포에서 첫 간격은 약 91~94ms이고 세 번 튕길 때 두 번째 간격을 20% 줄인다. 시김새 깊이는 기존 Sigimsae로 조절한다.
 
-### 비교 재현
+### 비교 재현 · Reproduction
 
 기준 커밋 fe950f6이 있는 Linux 체크아웃에서 C 컴파일러와 Python 3, NumPy로 실행한다.
+
+**EN** · Use baseline `fe950f6`. Track 05 steps through Density 10, 40 and 85 in Gyemyeon, five seconds per setting. Compare the number of attacks and the space before the final note.
 
 ```sh
 sh tools/render_phrases.sh
@@ -307,9 +355,11 @@ python3 tools/phrases.py
 05_Density_10_40_85는 계면조에서 밀도 10, 40, 85를 5초씩 들려준다. 그 밖에 선법별 A/B 9개와 90초 합주 6개가 있다. 모두 호스트 렌더링으로 실제 FM-1의 출력과 부하는 별도 확인이 필요하다.
 
 <a id="space"></a>
-## v0.3.5 산문의 거리감과 잔향
+## v0.3.5 산문의 거리감과 잔향 · Depth and reflections
 
 세 악기가 공유하는 플레이트 리버브 앞에 악기별로 짧은 반사음을 추가했다. 징은 직접음의 고역을 부드럽게 줄이고 반사음을 넓게 배치했다. 대금은 왼쪽의 직접음에 오른쪽에서 먼저 돌아오는 반사음을 더했다. 가야금은 오른쪽의 발현음을 살리고 늦게 돌아오는 반사음과 에코의 양을 줄였다. 저역이 긴 잔향에 쌓이지 않게 악기별로 공간계에 보내는 주파수 대역을 조정했다.
+
+**EN** · Short early reflections place each voice at a different apparent distance before the shared plate. Reverb adjusts those reflections and the sense of depth. Echo controls repeating sounds.
 
 | 악기 | 왼쪽 반사 | 오른쪽 반사 | 에코 전송 계수 변경 |
 |---|---|---|---|
@@ -319,9 +369,11 @@ python3 tools/phrases.py
 
 기존 Reverb로 반사음과 거리감을 함께 조절한다. Echo는 반복음을 조절한다. 두 값을 모두 0으로 두고 시작한 계면조 90초 렌더링은 v0.3.4와 동일하다. 연주 중 노브를 내리면 기존 잔향은 자연스럽게 사라진다. 설정 저장 형식은 그대로다.
 
-### 재현과 청취
+### 재현과 청취 · Reproduction
 
 기준 커밋 79dfb97이 있는 Linux 체크아웃에서 C 컴파일러와 NumPy로 실행한다.
+
+**EN** · Use baseline `79dfb97`. Compare room depth with the dry signal and check that the tails stay clear. The three delay buffers and filters added 12,320 bytes of RAM. Hardware load had yet to be measured.
 
 ```sh
 sh tools/render_space.sh
@@ -341,13 +393,17 @@ python3 tools/space.py
 새 반사음 버퍼 세 개와 필터 상태에 일반 RAM 12,320바이트를 추가 사용한다. 실기에서의 연산 부하와 아날로그 출력은 별도 확인이 필요하다.
 
 <a id="breath"></a>
-## v0.4.0 여백과 장단
+## v0.4.0 여백과 장단 · Space and rhythm
 
 산문에서는 징을 친 다음 새 발음을 잠시 기다린다. 대금이 한 호흡을 마치고 쉬면 가야금이 응답한다. 가야금이 중심음으로 돌아온 뒤 다음 징을 기다린다. 여백 동안 드론, 바람, 이미 울린 현과 잔향은 이어진다. 가야금의 연튕김과 선법별 시김새는 그대로다.
 
-### 기기 조작
+**EN** · Yeobaek changes the wait after the gong and between the wind call and plucked response. The drone, wind and reverb continue during those pauses.
+
+### 기기 조작 · Controls
 
 평조·계면조·메나리 중 하나를 고르고 ENV 4번을 Sanmun에 맞춘다. 아래 표는 초기 기획안을 구체화한 현재 배치다.
+
+**EN** · Select Sanmun on ENV K4. HOME K1–K4 control ornament depth, space, rhythmic feel and reverb. Turn SELECT while holding HOME for tempo. LFO K4 controls ambience. Space changes take effect at the next wait, rhythm changes at the next phrase. Older firmware cannot read save format 6.
 
 | 페이지 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
@@ -364,9 +420,11 @@ python3 tools/space.py
 - Baram은 대금의 숨소리와 별개로 여백을 채우는 합성 바람이다. 연주가 시작되면 낮아진다. 0으로 내리면 짧은 페이드 후 사라진다. 개별 악기 레벨과 독립적이다.
 - 저장 형식 6은 형식 3·4·5를 불러온다. 기존 설정에 새 파라미터 기본값을 더한다. 구버전은 형식 6을 읽지 못하므로 돌아갈 계획이라면 업데이트 전에 기존 설정을 기록한다.
 
-### 청취와 재현
+### 청취와 재현 · Listening guide
 
 커밋 64f1a1d가 있는 Linux 체크아웃에서 C 컴파일러와 Python 3, NumPy로 실행한다.
+
+**EN** · Use baseline `64f1a1d`. Compare Yeobaek 0, 50 and 100 at a fixed tempo. The timing test counts replies over 1,440 sixteenth notes at 72 BPM with a fixed Arc setting.
 
 ```sh
 sh tools/render_breath.sh
@@ -387,15 +445,19 @@ python3 tools/breath.py
 
 
 <a id="balance"></a>
-## v0.4.1 실기 밸런스
+## v0.4.1 실기 밸런스 · Hardware mix
 
 D 평조, 진양조, 72 BPM으로 같은 FM-1의 USB 라인 출력을 Windows WASAPI에서 44.1 kHz, 16비트 스테레오로 각각 66초 녹음했다. 시김새 65, 여백 50, 울림 65, 에코 45, 크기 80, 징 40, 대금 60, 가야금 65, 드론 45, 바람 12다. 저장 후 펌웨어를 교체하고 각 페이지의 설정값을 다시 확인했다.
 
 징은 직접음의 좌우 균형을 조정하고 산문 리버브의 저역에서 좌우 차이를 줄였다. 대금은 합성 출력 계수를 0.76에서 0.68로 낮췄다. 가야금은 처음 45ms 동안 현 신호의 배율을 1에서 1.31까지 높이고 오른쪽 쏠림을 줄였다. 드론과 바람은 여백 구간의 레벨을 유지하기 위해 그대로 뒀다.
 
-### 녹음 측정
+**EN** · The FM-1 was recorded over USB in D Pyeongjo at 72 BPM. The mix centers the gong, softens the daegeum and brings the initial gayageum attack forward.
+
+### 녹음 측정 · Measurements
 
 첫 발음의 MIDI 이벤트를 기준으로 징 0.08~2.08초, 대금 0.08~3.7초, 가야금 0.08~2.9초의 USB 원본을 측정했다. 각 구간에는 드론과 잔향이 포함된다. 첫 문답의 음 순서는 같지만 자동 연주라 강약과 시점은 조금 다르다.
+
+**EN** · The gong’s right-minus-left RMS difference fell from +4.64 to +0.39 dB. The flute window fell by 2.76 dB and the plucked window rose by 2.28 dB. These windows include drone and reverb. The display showed 40% CPU during normal playback.
 
 | 측정값 | v0.4.0 | v0.4.1 |
 |---|---:|---:|
@@ -406,11 +468,13 @@ D 평조, 진양조, 72 BPM으로 같은 FM-1의 USB 라인 출력을 Windows WA
 
 두 녹음에서 클리핑과 입력 버퍼 넘침은 없었다. 설정 화면에서 정상 연주 중 CPU 40%를 관측했다. 아날로그 출력과 최대 부하 장시간 재생은 검증하지 않았다.
 
-### 청취 파일
+### 청취 파일 · Recordings
 
 로컬 `build/v041/wav`에서 01은 v0.4.0과 v0.4.1 각 30초, 02는 징·대금·가야금 순서로 각 버전 6초씩 들려준다. FM1_USB의 raw 파일은 66초 원본이고 편집본은 양쪽에 약 28.59 dB의 동일 게인을 적용했다. Host는 시드 101로 PC에서 합성했다. Host_Instruments_AB는 악기별 각 10초다.
 
 Linux에서 기준 커밋 a8c519d와 C 컴파일러, NumPy가 있으면 아래 명령으로 PC 비교본을 만들 수 있다. 실기 비교본은 USB 녹음과 같은 이름의 MIDI 시점 로그가 로컬에 있을 때만 포함한다.
+
+**EN** · Local recordings in `build/v041/wav` include a 30-second excerpt per version and instrument comparisons. The commands below generate separate host renders using `a8c519d` as the baseline.
 
 ```sh
 sh tools/render_balance.sh
@@ -419,16 +483,20 @@ python3 tools/balance.py
 
 <a id="nature"></a>
 
-## v0.5.0 산사의 자연음
+## v0.5.0 산사의 자연음 · Courtyard sounds
 
 산문에서 **LFO K4 · Baram**을 돌린다. 기본값 12에서는 징의 여운 뒤에 자연음이 작게 들린다. 소리의 결을 확인하려면 30~40으로 올린다. 0으로 내리면 자연음이 부드럽게 사라지고 이미 울리던 공간 잔향이 남는다. 저장 형식과 악기 노브는 그대로다.
+
+**EN** · LFO K4 sets Baram. Try 12 for subtle ambience, 30–40 to hear details or 0 to let the old reverb tail fade out. The eaves chime, stream and rustling leaves have independent randomness. Their target level drops to 44% under a melody.
 
 - 처마 끝 풍경은 바람이 강해지고 선율이 쉴 때 울린다. 다섯 공명 성분 중 가까운 두 성분이 맥놀이를 만들고 때때로 추가 한 번 더 가볍게 부딪힌다.
 - 계곡물은 좌우로 흐르는 물살 위에 높이와 위치가 다른 네 개의 짧은 물거품 공명을 겹친다.
 - 잎새 바람은 수 초에 걸쳐 방향이 바뀐다. 바람이 강하면 짧고 밝은 잎사귀 소리가 섞인다.
 - 대금이 불거나 가야금이 응답하는 동안 환경음의 목표 진폭은 44%로 낮아진다. 환경음은 별도 난수로 합성하며 외부 음원이나 샘플을 사용하지 않는다.
 
-### 비교 청취
+### 비교 청취 · Listening guide
+
+**EN** · Compare the v0.4.1 reference at `a001c73` with the nature layer enabled and muted. The stereo WAVs in `build/v05/wav` come from host renders at 44.1 kHz and 16 bits.
 
 `build/v05/wav`에 44.1 kHz 16비트 스테레오 WAV를 만든다. 두 버전 모두 PC에서 시드 101, Jangdan 1로 합성한다. 합주는 기본 Baram 설정으로 같은 크기에서 비교한다. 각 구간 끝 0.5초는 페이드아웃한다.
 
@@ -445,9 +513,11 @@ python3 tools/balance.py
 
 <a id="courtyard"></a>
 
-## v0.5.1 자연음 개별 조절
+## v0.5.1 자연음 개별 조절 · Nature mixer
 
 산문에서 LFO를 눌러 Bass를 연 뒤 LFO를 한 번 더 누른다. Nature에서 다시 누르면 Bass로 돌아간다. Setup에서 SELECT를 오른쪽으로 한 칸 돌려도 Nature가 열린다.
+
+**EN** · From HOME tap LFO twice for Nature. Adjust K1 Eaves, K2 Stream, K3 Leaves and K4 Baram. Each ranges from 0 to 100. The first three default to 70. Changing Baram preserves the mix. Tap SAVE briefly to store it.
 
 | 노브 | 표시 | 초기값 | 소리 |
 |---|---|---:|---|
@@ -460,7 +530,9 @@ python3 tools/balance.py
 
 SAVE를 짧게 눌러 저장한다. 저장 형식 7은 형식 3~6도 읽으며 각 프리셋의 새 값은 70으로 채운다. v0.5.0은 형식 7을 읽지 못하므로 다운그레이드 전에 기존 설정을 기록해 둔다.
 
-### 비교 청취와 검증
+### 비교 청취와 검증 · Listening tests
+
+**EN** · A/B files play v0.5.0 first. Nature examples use Baram 38 for ten seconds per side. Ensemble examples use 12 for thirty seconds. Run `sh tools/render_courtyard.sh` and `python3 tools/courtyard.py`. With Baram at zero the 90-second Pyeongjo PCM matched exactly.
 
 `build/v051/wav`의 AB 파일은 앞쪽이 v0.5.0, 뒤쪽이 v0.5.1이다. PC에서 시드 101, 시김새 65, 진양으로 합성했다. 버전마다 따로 음량을 정규화하지 않았다.
 
@@ -472,9 +544,11 @@ SAVE를 짧게 눌러 저장한다. 저장 형식 7은 형식 3~6도 읽으며 �
 
 <a id="timbre"></a>
 
-## v0.6.0 악기 확장과 토리
+## v0.6.0 악기 확장과 토리 · Instruments and regional modes
 
 산문의 HOME에서 ENV를 눌러 관악기 페이지로 이동하고, ENV를 한 번 더 누르면 **Timbre**가 열린다. Nature에서 SELECT를 오른쪽으로 한 칸 돌려도 된다. K1부터 K4까지 각각 하나를 선택한다. 개별 레벨은 아래 버튼의 K1으로 조절한다.
+
+**EN** · Tap ENV twice from HOME for Timbre. K1 selects daegeum or piri, K2 gayageum or geomungo, K3 drone or ajaeng, K4 jing, pyeonjong or pyeongyeong. New wind, string and percussion choices take effect on the next attack, allowing existing tails to decay.
 
 | 노브 | 기존 음색 | 새 음색 | 레벨 |
 |---|---|---|---|
@@ -485,18 +559,24 @@ SAVE를 짧게 눌러 저장한다. 저장 형식 7은 형식 3~6도 읽으며 �
 
 관악기와 발현악기는 다음 음부터 바뀌며 이미 뜯은 줄은 여음을 유지한다. 타악기는 다음 타격부터 바뀐다. 저음은 전환 직전의 파형과 새 파형의 차이를 짧게 감쇠시킨다. 빠르게 확인하려면 PLAY로 멈췄다가 재생한다. SAVE를 짧게 눌러 프리셋에 저장한다. 저장 형식 8은 3~7을 읽고 원래 편성을 유지한다. v0.5.1은 형식 8을 읽지 못하므로 이전 버전으로 돌아갈 때 설정을 별도로 기록해 둔다.
 
-### 합성 방식
+### 합성 방식 · Synthesis
+
+**EN** · The piri models a pressure-sensitive double reed. Geomungo combines a stick strike with fast treble decay. Ajaeng uses bow friction and body resonances. Bronze bells beat slowly, while stone chimes emphasize a short, bright impact.
 
 - 피리는 호흡 압력에 따라 비대칭으로 닫히는 겹서리드와 두 공명 대역을 사용한다. ENV의 Bright는 높은 대역을 조절한다.
 - 거문고는 낮은 음역, 술대의 타격 공명, 줄이 괘에 닿는 거친 순간과 빠른 고역 감쇠를 모델링했다. ARP의 Tone과 Octave로 조절한다.
 - 아쟁은 저음 드론의 자리를 사용한다. 활의 왕복에 따라 줄이 미끄러지는 시간과 마찰이 달라지고 몸통의 두 공명이 이를 받는다. HOME의 시김새를 올리면 음의 흔들림이 깊어진다.
 - 편종은 근접한 두 부분음의 맥놀이를, 편경은 짧은 타격과 빠르게 감쇠하는 비정수 배음을 강조했다. 징의 14개 공명기 중 7개만 사용한다.
 
-### 토리
+### 토리 · Regional gestures
 
 ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음으로 삼아 다른 조로 옮긴다. [한국민족문화대백과사전의 육자배기토리 설명](https://encykorea.aks.ac.kr/Article/E0072833)을 참고해 미를 굵게 떨고 라는 비교적 곧게 내며 도에서 시로 꺾는 동작을 구현했다. 메나리는 하행하는 라–솔–미에서 솔을 짧게 거친다. 전통 주법을 바탕으로 앰비언트 연주에 맞게 만든 합성 음색과 선율 규칙이다.
 
-### 비교 음원
+**EN** · Select Yukja after Menari with ALGORITHM. Yukja gives the low reference tone a broad shake, steadies the fourth and bends down a semitone from do to si. Menari uses a brief sol on the way down. These gestures are stylized for ambient performance.
+
+### 비교 음원 · Audio comparison
+
+**EN** · Run `sh tools/render_timbre.sh` and `python3 tools/timbre.py`. Compare five solo colors, the ensemble changes and the isolated Menari phrase rules. Host tests covered 24 combinations. The original Pyeongjo setup matched v0.5.1 for 90 seconds.
 
 `sh tools/render_timbre.sh`와 `python3 tools/timbre.py`로 `build/v06/wav`와 ZIP을 만든다. 시드 101, 시김새 65, 굿거리, 합주 Baram 12, 단독 Baram 0으로 PC에서 렌더링한다. 각 구간 끝 0.5초를 페이드아웃한다.
 
@@ -508,15 +588,19 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 
 <a id="refine"></a>
 
-## v0.6.1 악기 음색 정교화
+## v0.6.1 악기 음색 정교화 · Instrument refinement
 
 산문 HOME에서 ENV를 두 번 누르고 K1 피리, K2 거문고, K3 아쟁, K4 편종 또는 편경을 선택한다. 저장 형식과 조작은 v0.6.0과 같다.
+
+**EN** · Ajaeng holds its center pitch and ornaments selected gaps for about one to two seconds. Listen for the geomungo stick leaving the string, the opening of the piri reed and the different decays of bronze and stone.
 
 - 아쟁은 저음의 중심을 유지한다. 타악기 뒤의 긴 여백과 한 번 걸러 오는 응답 뒤의 여백에서 약 1~2초간 농현한다. 2.8초보다 짧은 틈은 건너뛰고 관악기 진입이나 Freeze에서 농현을 풀어 준다. HOME K1 시김새는 농현의 깊이를 조절하며 0에서는 활의 결만 남는다.
 - 거문고는 술대가 줄에서 떨어진 직후 나무에 닿는 시간, 두 공명 대역과 괘의 접촉을 조절한다. 피리는 겹서가 열리고 닫히는 시간을 다르게 모델링하고, 새 호흡과 이어 부는 음의 시작을 구분한다.
 - 편종은 낮은 두 부분음의 맥놀이와 배음별 여운을 다듬었다. 편경은 돌을 치는 짧은 소리가 울림보다 먼저 들린다.
 
-### 청취와 검증
+### 청취와 검증 · Listening tests
+
+**EN** · Run `sh tools/render_refine.sh` and `python3 tools/refine.py` using `582ad12`. The A/B order is v0.6.0 then v0.6.1. The USB take showed a central 90% pitch span of 2.71 cents and a 1.62 dB level span. The piri, geomungo, ajaeng and jing mix averaged 58.76% CPU.
 
 `sh tools/render_refine.sh`와 `python3 tools/refine.py`로 582ad12 기준 비교본을 만든다. PC에서 시드 101, 굿거리, 시김새 65, 합주 Baram 12, 단독 Baram 0으로 렌더링한다. AB는 v0.6.0 다음 v0.6.1 순서다. 각 구간 끝 0.5초는 페이드아웃한다.
 
@@ -533,15 +617,23 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 
 <a id="dialogue"></a>
 
-## v0.7.0 문답과 여백
+## v0.7.0 문답과 여백 · Call and response
 
 산문에서 징이 긴 단락을 열고, 대금 또는 피리가 두세 음 뒤에 숨을 고른다. 가야금 또는 거문고는 그 끝음을 다른 음역에서 받아 짧게 답한다. 관악기는 현악기의 끝음에서 다시 시작해 종지한다. 다음 구절은 현악기가 먼저 열며, 이후에는 관악기가 한 구절을 끝까지 부른 뒤 답하는 형태도 섞인다. 음은 현재 선법의 음계 순번으로 이어받는다. EDIT는 진행 중인 문답을 정리하고 관악기 한 구절부터 시작한다.
 
+**EN** · After the gong, the wind player pauses and the plucked voice answers in another register. The wind resumes from that answer. Strings lead the next phrase. EDIT starts a fresh wind phrase.
+
 여백은 징 이후 대기와 답주 간격, 긴 쉼의 빈도를 함께 조절한다. Arc 보정 후 여백이 30 미만이면 저음을 유지한다. 30 이상에서는 두 구절마다, 75 이상에서는 매 구절 끝에 저음이 서서히 사라진다. 징과 현의 감쇠, 리버브, 바람은 계속 흐른다. 아쟁은 충분한 시간이 남은 홀수 번째 종지에서 짧게 농현한다. 시김새 0은 농현을 끈다. 기존 저장 형식과 노브 배치는 유지한다.
 
-### 비교 청취
+**EN** · After Arc adjustment, Yeobaek below 30 keeps the low voice, 30–74 fades it every other phrase and 75 or higher fades it at each ending. Reverb and nature continue. Set Sigimsae to 0 to disable the bow ornament.
+
+### 비교 청취 · Listening guide
 
 리눅스에서 `sh tools/render_dialogue.sh` 후 `python3 tools/dialogue.py`를 실행한다. 기준 커밋은 `71d25f1`이다. 두 DSP를 별도로 컴파일하고 시드 101, 굿거리, 시김새 65, 여백 55, Baram 12로 각각 90초 생성한다. 음원은 44.1kHz 스테레오 PCM16이며 각 구간 끝에 0.5초 페이드를 적용한다. 원곡 샘플은 포함하지 않는다.
+
+**EN** · Run `sh tools/render_dialogue.sh` and `python3 tools/dialogue.py` on Linux with `71d25f1` available. Both versions use seed 101, Gutgeori, Sigimsae 65, Yeobaek 55 and Baram 12. The reference recording contributes no samples.
+
+**EN** · `Dialogue_AB.wav` plays 15 seconds per version, v0.6.1 first. In the full v0.7.0 Pyeongjo take, listen for piri at 11.66 s, geomungo at 15.62 s and piri again at 18.74 s. After the pause, geomungo leads at 33.33 s.
 
 - `build/v07/wav/Dialogue_AB.wav`는 10~25초를 v0.6.1과 v0.7.0 순으로 연결한다. 나머지 AB는 각 45초다.
 - `Sanmun`은 대금·가야금·드론·징, 네 선법 파일은 피리·거문고·아쟁·징이다. `Yeobaek_15_55_85`는 36초씩 이어진다.
@@ -551,7 +643,9 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 
 <a id="landscape"></a>
 
-## v0.7.1 화면과 조작
+## v0.7.1 화면과 조작 · Display and controls
+
+**EN** · Sanmun opens directly on a 240 × 240 landscape. The name shows the foreground instrument. Ripples follow percussion for up to 4.8 seconds. Yeobaek marks a pause in the low voice. Frozen holds the phrase and Resting means playback has stopped.
 
 ![징과 파문](img/v071/gong.png) ![대금과 음계](img/v071/wind.png) ![악기 선택](img/v071/voices.png)
 
@@ -562,20 +656,25 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 - **격자와 음계** — 왼쪽 네 줄은 13·17·23·29칸 루프의 진행 위치를 각각 12칸으로 줄여 표시한다. 실제 발음 시점은 오른쪽에서 확인한다. 관악기와 발현악기의 음은 금색으로, 기본음은 밑줄로 표시한다. 8음부터는 12음을 두 줄에 표시하고 제외된 음을 어둡게 한다.
 - **아래** — 왼쪽부터 K1~K4에 대응한다. 조작 중인 칸과 값은 금색으로 강조하며 상단 띠에는 노브 번호와 값을 표시한다. 편종과 편경의 전체 이름도 여기서 확인할 수 있다.
 
+**EN** · Four rows show the phases of the 13-, 17-, 23- and 29-step loops. Gold identifies the active wind or plucked pitch. An underline marks the root. The bottom strip follows K1–K4 from left to right and shows the full value while you turn a knob.
+
 ![자연음](img/v071/stream.png) ![단축키](img/v071/shortcuts.png) ![정지](img/v071/stop.png)
 
-| 조작 | 동작 |
-|---|---|
-| SEL 버튼 0.9초 이상 | 누르는 동안 산문 단축키 확인 |
-| SELECT 회전 / HOME을 누르고 SELECT 회전 | 페이지 이동 / 템포 변경 |
-| HOME | 시김새, 여백, 장단, 울림 |
-| ENV / ENV 한 번 더 | 관악기 / 네 파트 음색 선택 |
-| LFO / LFO 한 번 더 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 |
-| ARP / SEQ / FX / GLO | 발현악기 / 타악기 / 공간 / 설정 |
-| OCT−, OCT+ | 발현악기 옥타브 |
-| REC / PLAY | 진행 고정·해제 / 재생·정지 |
-| SAVE 짧게 | 저장. 미저장 상태는 SAVE LED에도 표시한다. 1.5초 이상 길게 누르면 현재 곡이 초기화되므로 주의한다. |
+| 조작 | 동작 | English |
+|---|---|---|
+| SEL 버튼 0.9초 이상 | 누르는 동안 산문 단축키 확인 | Hold SEL for 0.9 s to show shortcuts |
+| SELECT 회전 / HOME을 누르고 SELECT 회전 | 페이지 이동 / 템포 변경 | Turn SELECT for pages. Hold HOME while turning it for tempo. |
+| HOME | 시김새, 여백, 장단, 울림 | Ornament depth, space, rhythmic feel, reverb |
+| ENV / ENV 한 번 더 | 관악기 / 네 파트 음색 선택 | Wind / tap again to choose all four timbres |
+| LFO / LFO 한 번 더 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / tap again for chime, stream, leaves and total ambience |
+| ARP / SEQ / FX / GLO | 발현악기 / 타악기 / 공간 / 설정 | Plucked strings / percussion / effects / setup |
+| OCT−, OCT+ | 발현악기 옥타브 | Shift the plucked voice by an octave |
+| REC / PLAY | 진행 고정·해제 / 재생·정지 | Freeze or resume / play or rest |
+| SAVE 짧게 | 저장. 미저장 상태는 SAVE LED에도 표시한다. 1.5초 이상 길게 누르면 현재 곡이 초기화되므로 주의한다. | Tap to save. Holding for 1.5 s resets the current piece. |
 
 스크린 리더의 WHERE 요청은 현재 화면의 악기와 음, 선법과 음계, 고정·정지 및 미저장 상태를 읽는다. 자동 연주 중 매 음을 발화하지 않는다. 실제 기기에서의 LED, LCD 가독성, 음성 출력은 확인 전이다.
 
 검증은 `tests/scenarios/landscape.amb`에서 화면 캡처와 음성 문자열, 저장 상태를 점검한다. v0.7.0의 산문 기본 편성과 피리·거문고·아쟁·징 평조를 동일한 설정으로 각각 90초 렌더링한 뒤 PCM이 바이트 단위로 일치하는지 확인했다. 패키지 ID는 `FM-1_531000701`이다.
+
+
+**EN** · Request WHERE for the current voice, note, scale and transport state. A gold dot and the SAVE LED indicate unsaved edits. The simulator and two 90-second PCM comparisons passed. Physical LCD, LED and speech behavior still need a hardware check.

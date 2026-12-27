@@ -1,4 +1,6 @@
-# Building SANJO-1
+# SANJO-1 빌드 · Building SANJO-1
+
+**한국어** · SANJO-1 빌드에는 `base/`와 그 안의 하위 모듈이 필요합니다. 처음에는 `git clone --recursive`로 받고 기존 체크아웃에서는 아래 명령을 실행합니다. `app/fm1.toml`에 기기 설정이 있고 `app/build/`에 본체, 업데이트 로더, 두 파일을 합친 설치 패키지(`.fwsc`)가 생성됩니다.
 
 SANJO-1 is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (`base/`, a git submodule, with
 felucca-bsp inside it). Clone with `--recursive`, or after cloning:
@@ -16,7 +18,9 @@ makes, in `app/build/`:
 | `loader/ota.bin` | the update loader (felucca-bsp's) |
 | `sanjo.fwsc` | the installable package (app + loader) |
 
-## Prerequisites (macOS)
+## macOS 준비 사항 · Prerequisites (macOS)
+
+**한국어** · macOS에서는 Python 3와 Pillow, Docker 또는 호환 실행 환경, JieLi Linux 툴체인과 AC79 SDK를 준비하세요. 소스 폴더를 컨테이너와 공유해야 합니다. Linux x86-64에서는 네이티브 빌드가 가능합니다. 브라우저용 빌드와 테스트에는 각각 Emscripten과 Node.js가 필요합니다.
 
 - Python 3 with Pillow: `pip3 install Pillow` (Homebrew's Python, with libraqm, for the fonts).
 - Docker Desktop, or podman with a `docker` script that runs `exec podman "$@"` first on your PATH. The JieLi
@@ -35,7 +39,9 @@ makes, in `app/build/`:
 
 On Linux x86-64 the toolchain runs natively and no container is needed.
 
-## Build
+## 빌드 명령 · Build
+
+**한국어** · 기본 명령은 기기 패키지를 만들며 `--release`는 버전, `--host`는 시뮬레이터, `--web`은 브라우저 빌드를 지정합니다. 다른 설치 경로를 쓴다면 `JIELI_TOOLCHAIN`, `AC79_SDK`, `PYTHON`을 설정하세요. 빌드 중 이미지·메모리 크기와 연산 코드를 검사합니다.
 
 ```
 ./build.sh                    # app/build/sanjo.fwsc
@@ -49,7 +55,9 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
-## SANJO-1 v0.7.1 local candidate
+## 로컬 후보 빌드 · SANJO-1 v0.7.1 local candidate
+
+**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v0.7.1 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
 
 From a recursive checkout, with the compiler and SDK above, use a Linux shell with LF line endings.
 
@@ -58,11 +66,17 @@ sh build.sh --release 0.7.1
 SANJO_PACKAGE=app/build/sanjo-0.7.1.fwsc sh tests/run_tests.sh
 ```
 
+**한국어** · 비교 음원은 NumPy와 기준 커밋 `71d25f1`이 필요합니다. 아래 두 스크립트를 순서대로 실행하면 `build/v07/`에 생성됩니다. 현재 체크아웃의 DSP를 사용하므로 과거 버전 재현 시 해당 커밋에서 실행하세요.
+
 For the host WAV comparisons, run `sh tools/render_dialogue.sh` then `python3 tools/dialogue.py` with NumPy installed and commit `71d25f1` available locally. Outputs are in `build/v07`.
+
+**한국어** · 실제 설치는 실행 중인 펌웨어를 교체합니다. 다른 펌웨어가 같은 저장 영역을 쓸 수 있으므로 필요한 데이터를 백업하고 복구용 패키지를 준비하세요.
 
 The OTA and loader checks simulate writing the package. No device is required. The device installer replaces the running firmware. Back up any data you need and keep a known working recovery package before installing. The new project uses its own signature and flash offset. Other firmware may use the same sectors.
 
-## Tests
+## 테스트 · Tests
+
+**한국어** · 프로젝트와 플랫폼 테스트는 분리되어 있습니다. 전자는 DSP, 업데이트 경로, 패널과 스크린 리더를 확인하고 `app/build/scenarios/`에 캡처와 음원을 남깁니다. Emscripten이 없으면 웹 검사는 건너뜁니다.
 
 ```
 sh tests/run_tests.sh             # AMB-1's
@@ -77,9 +91,11 @@ help cards, the screen reader, an AMB-1 0.9 project carried over), with audio an
 `app/build/host/sanjo_host SCRIPT OUTDIR` runs one script. The commands are listed at the top of
 `base/host/plat_host.c`, and AMB-1's own checks and commands at the top of `app/host.c`.
 
-## Install
+## 설치 · Install
 
-From the command line (needs `pip3 install mido python-rtmidi`):
+**한국어** · 아래 명령은 기기에 실제로 씁니다. `pip3 install mido python-rtmidi`로 의존성을 설치하고 빌드한 파일 이름을 확인하세요. 버전 빌드는 `app/build/sanjo-0.7.1.fwsc`처럼 버전이 붙은 파일 경로를 사용합니다. 업데이트 모드 진입은 OCT−와 OCT+를 5초간 함께 누릅니다.
+
+For a versioned package, replace the filename below with the actual build output, for example `app/build/sanjo-0.7.1.fwsc`. From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
 python3 base/tools/fm1_install.py app/build/sanjo.fwsc
@@ -89,7 +105,9 @@ Installing firmware is at your own risk. Hold OCT− and OCT+ for 5 seconds for 
 longer starts but reaches the chip's update mode (4C4A:8057 on USB), `base/bsp/tools/fm1_rescue.sh` puts stock
 firmware back from a Mac.
 
-## Historical AMB-1 release procedure (disabled on this fork)
+## 원작 배포 절차 · Historical AMB-1 release procedure (disabled on this fork)
+
+**한국어** · 이 절은 원작 AMB-1의 과거 배포 기록입니다. 아래 태그, 서명, 파일명과 사이트 주소는 원작에 해당합니다. SANJO-1의 현재 빌드에는 위의 로컬 빌드 절차를 사용하세요.
 
 A release is built on GitHub from its tag, so anyone can check that the package came from this source:
 `.github/workflows/release.yml` calls the shared FM-1 builder,
@@ -99,6 +117,8 @@ The builder checks out the tagged commit, installs JieLi's Linux toolchain and t
 failing test stops the release; the browser builds' tests need Emscripten, which the builder does not have, and are
 skipped there), then signs build provenance for `amb-X.Y.fwsc` and `amb-X.Y-app.bin`. The Firmware Hub shows such
 packages as built from source.
+
+**한국어** · 원작은 초안 작성, 태그 푸시, 빌드 및 테스트, 출처 증명 검증, 공개, 사이트 배포 순으로 진행합니다. 같은 공개 버전을 다시 빌드하지 않고 새 태그를 만듭니다.
 
 1. Write the notes first, as a draft: `gh release create vX.Y --draft --title "AMB-1 X.Y" --notes-file NOTES.md`
    (the workflow keeps a draft's notes; without one it makes a draft from the commits).
@@ -110,6 +130,8 @@ packages as built from source.
    `tools/publish_pages.sh X.Y`: it builds the browser emulator and the site (landing page, emulator, fm1-base's web
    installer, manual, the words files, the firmware) with `tools/make_pages.py` from `app/build/amb-X.Y.fwsc`, and
    pushes it to the `gh-pages` branch, which GitHub Pages serves at <https://charlesvestal.github.io/fm1-amb/>.
+
+**한국어** · 원작 패키지는 GitHub CLI로 서명한 워크플로와 태그, 소스 커밋을 대조합니다. 체크섬은 파일 일치 여부를 확인하며 빌드 출처 확인에는 별도 증명이 필요합니다.
 
 To check a downloaded package yourself (GitHub CLI, signed in):
 
