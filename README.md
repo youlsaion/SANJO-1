@@ -1,6 +1,6 @@
 # SANJO-1 · 산조-1
 
-**스스로 연주하는 국악 앰비언트 신시사이저**<br>
+**스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
 **[▶ Sanmun · 산문 v0.7.0 듣기 · Listen (WAV, 1:30)](docs/audio/Sanmun_v0.7.0.wav)**<br>
