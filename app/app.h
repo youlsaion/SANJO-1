@@ -7,7 +7,7 @@
 #include "plat.h"
 #include "amb.h"
 
-#define APP_NAME "AMB-1"
+#define APP_NAME "SANJO-1"
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 #ifdef APP_VERSION                       /* a release build passes its own (tools/build.py --release) */
 #define EN_VERSION APP_VERSION
@@ -15,11 +15,10 @@
 #define EN_VERSION "DEV"
 #endif
 
-/* the store: the project at 0xFC000 and the panel calibration at 0xDC000, where AMB-1 0.9 kept them (an update keeps
- * the pieces) */
+/* Dedicated SANJO project pair. Keep the platform panel calibration pair. */
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
-#define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
+#define APP_STORE_MAP {0xD8000u, 0xDC000u}
+#define PROJ_MAGIC 0x314A4E53u           /* "SNJ1" */
 #define PROJ_FORMAT 5u                   /* Sigimsae per piece. Read formats 3 and 4 too. */
 #define NPIECES EN_NPIECES
 

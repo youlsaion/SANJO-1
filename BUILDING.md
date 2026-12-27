@@ -1,6 +1,6 @@
-# Building AMB-1
+# Building SANJO-1
 
-AMB-1 is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (`base/`, a git submodule, with
+SANJO-1 is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (`base/`, a git submodule, with
 felucca-bsp inside it). Clone with `--recursive`, or after cloning:
 
 ```
@@ -12,9 +12,9 @@ makes, in `app/build/`:
 
 | File | What |
 | --- | --- |
-| `amb.bin` | the firmware app |
+| `sanjo.bin` | the firmware app |
 | `loader/ota.bin` | the update loader (felucca-bsp's) |
-| `amb.fwsc` | the installable package (app + loader) |
+| `sanjo.fwsc` | the installable package (app + loader) |
 
 ## Prerequisites (macOS)
 
@@ -38,9 +38,9 @@ On Linux x86-64 the toolchain runs natively and no container is needed.
 ## Build
 
 ```
-./build.sh                    # app/build/amb.fwsc
-./build.sh --release X.Y      # app/build/amb-X.Y.fwsc, identity FM-1_7XXYYZZ
-./build.sh --host             # the simulator: app/build/host/amb_host
+./build.sh                    # app/build/sanjo.fwsc
+./build.sh --release X.Y      # app/build/sanjo-X.Y.fwsc, identity FM-1_531XXYYZZ
+./build.sh --host             # the simulator: app/build/host/sanjo_host
 ./build.sh --web              # the browser emulator: app/build/emu/
 web/app/build.sh              # the web app (the engine alone, for phone and desktop): app/build/app/
 ```
@@ -49,6 +49,17 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
+## SANJO-1 v0.3.1 local candidate
+
+From a recursive checkout, with the compiler and SDK above, use a Linux shell with LF line endings.
+
+```
+sh build.sh --release 0.3.1
+SANJO_PACKAGE=app/build/sanjo-0.3.1.fwsc sh tests/run_tests.sh
+```
+
+The OTA and loader checks simulate writing the package. No device is required. The device installer replaces the running firmware. Back up any data you need and keep a known working recovery package before installing. The new project uses its own signature and flash offset. Other firmware may use the same sectors.
+
 ## Tests
 
 ```
@@ -56,12 +67,12 @@ sh tests/run_tests.sh             # AMB-1's
 sh base/tests/run_tests.sh        # fm1-base's own
 ```
 
-AMB-1's: the instrument (`tests/host/amb_test.c`); the update path against `app/build/amb.fwsc`; the browser
+AMB-1's: the instrument (`tests/host/amb_test.c`); the update path against `app/build/sanjo.fwsc`; the browser
 builds in Node; and the whole app in the simulator (`tests/scenarios/*.amb`: the pieces, the scale, Motion, the
 help cards, the screen reader, an AMB-1 0.9 project carried over), with audio and screenshots in
 `app/build/scenarios/`.
 
-`app/build/host/amb_host SCRIPT OUTDIR` runs one script. The commands are listed at the top of
+`app/build/host/sanjo_host SCRIPT OUTDIR` runs one script. The commands are listed at the top of
 `base/host/plat_host.c`, and AMB-1's own checks and commands at the top of `app/host.c`.
 
 ## Install
@@ -69,14 +80,14 @@ help cards, the screen reader, an AMB-1 0.9 project carried over), with audio an
 From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 base/tools/fm1_install.py app/build/amb.fwsc
+python3 base/tools/fm1_install.py app/build/sanjo.fwsc
 ```
 
 Installing firmware is at your own risk. Hold OCT− and OCT+ for 5 seconds for the update mode. If the FM-1 no
 longer starts but reaches the chip's update mode (4C4A:8057 on USB), `base/bsp/tools/fm1_rescue.sh` puts stock
 firmware back from a Mac.
 
-## Publishing a release
+## Historical AMB-1 release procedure (disabled on this fork)
 
 A release is built on GitHub from its tag, so anyone can check that the package came from this source:
 `.github/workflows/release.yml` calls the shared FM-1 builder,

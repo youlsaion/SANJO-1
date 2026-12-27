@@ -28,13 +28,14 @@ run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promoti
     -o $OUT/amb_test tests/host/amb_test.c app/dsp/amb.c -lm && $OUT/amb_test"
 run sanjo sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp/dsp -Ibase/include \
     -o $OUT/sanjo_test tests/host/sanjo_test.c -lm && $OUT/sanjo_test"
-if [ -f $B/amb.fwsc ]; then
-    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/amb.fwsc"
-    run update-loader sh -c "head -c 100000 $B/amb.bin > $OUT/old_app.bin && \
+PKG="${SANJO_PACKAGE:-$B/sanjo.fwsc}"
+if [ -f "$PKG" ]; then
+    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $PKG"
+    run update-loader sh -c "head -c 100000 $B/sanjo.bin > $OUT/old_app.bin && \
         $PY base/tools/fm1pkg_make.py $OUT/old_app.bin $B/loader/ota.bin $OUT/old.fwsc >/dev/null && \
-        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/amb.fwsc"
+        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $PKG"
 else
-    echo "  skip update path (no $B/amb.fwsc: ./build.sh)"
+    echo "  skip update path (no $PKG: ./build.sh)"
 fi
 run host-build sh build.sh --host
 if command -v emcc >/dev/null 2>&1; then
@@ -46,7 +47,7 @@ fi
 for s in tests/scenarios/*.amb; do
     n=$(basename "$s" .amb)
     mkdir -p "$B/scenarios/$n"
-    run "scenario-$n" $B/host/amb_host "$s" "$B/scenarios/$n"
+    run "scenario-$n" $B/host/sanjo_host "$s" "$B/scenarios/$n"
 done
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"
 exit $FAIL

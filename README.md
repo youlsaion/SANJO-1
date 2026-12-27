@@ -11,9 +11,9 @@ SANJO-1 explores how a sustained drone changes the way a melody feels. Four inde
 
 낮은 중심음 위에 네 개의 테이프 루프가 서로 다른 속도로 선율을 그립니다. 패드가 천천히 부풀고 가라앉는 동안 각 선율은 여섯 번의 발음을 거쳐 중심음으로 돌아옵니다. 국악의 선법과 시김새, 여백에서 영감을 받아 만드는 프로젝트입니다.
 
-> **v0.1.0 · Audio preview / 청취용 개발판**<br>
-> Source and WAV demos only. Device installation and web playback are pending. The inherited build settings, storage map and installer links still belong to AMB-1.<br>
-> 현재는 PC에서 검증한 소스와 WAV 음원을 제공합니다. 실기용 패키지와 웹 에뮬레이터는 준비 중입니다. 기존 문서의 설치 링크는 AMB-1용입니다.
+> **v0.3.1 · Local development build / 실기 검증 전**<br>
+> The local FM-1 package passed the simulated update and loader tests. Hardware playback and the web build remain unverified. The release links above lead to the published v0.1.0 preview.<br>
+> 징의 낮은 울림, 대금의 청과 숨결, 가야금의 현과 몸통 공명을 조정했습니다. [v0.3.1 청취 가이드](docs/SANJO-1.md#timbre) · [빌드 방법](BUILDING.md)
 
 ## v0.3 development · 산문 Sanmun
 

@@ -8,20 +8,22 @@ typedef struct {
 } gong_mode_t;
 typedef struct {
     float line[512], period, lag, last, loss, attack, strength, dc;
+    float pressure, finger, bridge, prev, lag_step;
     unsigned w, age;
     int note;
 } silk_t;
 typedef struct {
     float ph, pitch, target, amp, pressure, vib, slow, air_bp, air_lp;
     float inc, cutoff, gate, duration, age, bow, depth, chiff, flutter;
+    float breath, membrane, membrane_bp, membrane_f, warmth, slur;
     int note;
 } flute_t;
 
 static struct {
     gong_mode_t gong[14];
-    float strike, bloom, metal, gong_age, hit_lp;
+    float strike, bloom, metal, gong_age, hit_lp, mallet, flex, halo;
     silk_t silk[3];
-    float body[4];
+    float body[6];
     flute_t flute;
     int gong_wait, voice_wait, answer_wait, pos, row, response;
     unsigned phrase, pick;
@@ -62,24 +64,29 @@ static void temple_reset(void)
  * dense upper modes recede before the slower low-frequency bloom. */
 static void jing_strike(float velocity)
 {
-    static const float ratio[] = {0.675f, 1, 1, 1.498f, 1.506f, 2.04f, 2.74f,
-                                  3.17f, 4.24f, 5.38f, 6.79f, 8.61f, 11.3f, 15.07f};
-    static const float strength[] = {0.19f, 0.78f, 0.49f, 0.36f, 0.24f, 0.31f, 0.23f,
-                                     0.19f, 0.16f, 0.13f, 0.10f, 0.09f, 0.07f, 0.055f};
-    static const float life[] = {6, 16, 13, 10, 8, 8, 5, 4, 3, 2, 1.6f, 1, 0.6f, 0.32f};
+    static const float ratio[] = {0.5f, 1, 1, 1.498f, 1.512f, 2.043f, 2.986f,
+                                  3.052f, 4.78f, 6.12f, 8.05f, 11.76f, 16.52f, 23.17f};
+    static const float strength[] = {0.54f, 0.84f, 0.42f, 0.38f, 0.22f, 0.18f, 0.31f,
+                                     0.17f, 0.14f, 0.12f, 0.25f, 0.28f, 0.21f, 0.17f};
+    static const float life[] = {14, 18, 14, 12, 9, 7, 10, 5, 3, 4, 7, 6, 1.55f, 0.79f};
     float base = mtof((float)(48 + par[P_ROOT]));
     if (base > 190.0f)
         base *= 0.5f;
+    /* Lower the centre by a fourth, preserving a fifth over the tonic drone.
+     * Keep the lowest partial above 47 Hz across transpositions. */
+    base *= base > 126.0f ? 0.75f : 1.0f;
     float shine = 0.5f + 0.01f * (float)par[P_HATS];
     for (int i = 0; i < 14; i++) {
         gong_mode_t *g = &temple.gong[i];
         g->phase = (float)i * 0.331f;
         g->phase -= (int)g->phase;
-        g->inc = (base * ratio[i] + (i == 2 ? 0.57f : 0.0f)) / EN_SR;
+        g->inc = (base * ratio[i] + (i == 2 ? 0.48f + 0.13f * velocity : 0.0f)) / EN_SR;
         g->amp = strength[i] * velocity * (i >= 6 ? shine : 1.0f);
         g->decay = fm_expf(-6.9078f / (EN_SR * life[i]));
     }
     temple.strike = velocity;
+    temple.flex = velocity;
+    temple.halo = temple.mallet = temple.hit_lp = 0;
     temple.bloom = temple.metal = temple.gong_age = 0;
     en_drum_glow[0] = 1;
     midi(0x99, 52, 94);
@@ -91,21 +98,28 @@ static inline float jing_sample(float hiss)
     if (temple.gong_age > 18.0f)
         return 0;
     float sum = 0;
-    temple.bloom += 0.00019f * (1.0f - temple.bloom);
-    temple.metal += 0.006f * (1.0f - temple.metal);
-    temple.hit_lp += 0.38f * (hiss - temple.hit_lp);
-    temple.strike *= 0.99912f;
+    temple.bloom += 0.00029f * (1.0f - temple.bloom);
+    temple.metal += 0.0032f * (1.0f - temple.metal);
+    temple.halo += 0.00011f * (1.0f - temple.halo);
+    temple.hit_lp += 0.30f * (hiss - temple.hit_lp);
+    temple.mallet += 0.078f * (temple.hit_lp - temple.mallet);
+    temple.strike *= 0.99865f;
+    temple.flex *= 0.99983f;
+    /* A flexing plate couples energy into the brighter modes as it opens. */
+    float coupling = sine(temple.gong[1].phase) * (1.0f - temple.halo) * 0.105f;
     for (int i = 0; i < 14; i++) {
         gong_mode_t *g = &temple.gong[i];
         if (g->amp < 0.00001f)
             continue;
         float env = i < 5 ? temple.bloom : temple.metal;
-        sum += env * g->amp * sine(g->phase + 1.0f + 0.08f * temple.strike * hiss);
-        g->phase += g->inc * (1.0f + 0.043f * (1.0f - temple.bloom));
+        if (i >= 8 && i <= 11) env *= 0.48f + 0.75f * temple.halo;
+        float fm = i < 5 ? 0.0f : coupling + 0.05f * temple.strike * temple.hit_lp;
+        sum += env * g->amp * sine(g->phase + 1.0f + fm);
+        g->phase += g->inc * (1.0f + (i < 5 ? 0.027f : 0.009f) * temple.flex);
         if (g->phase >= 1) g->phase -= 1;
         g->amp *= g->decay;
     }
-    return sum + 0.7f * temple.hit_lp * temple.strike;
+    return sum + temple.metal * temple.strike * (0.52f * temple.hit_lp + 1.1f * temple.mallet);
 }
 
 /* Plucked string with fractional delay, a lossy bridge and pitch pressure.
@@ -121,14 +135,18 @@ static void gayageum_pick(int note, float velocity)
     s->age = s->w = 0;
     s->strength = velocity;
     s->last = s->dc = 0;
-    s->attack = 0.14f + 0.29f * btone;
-    s->loss = fm_expf(-5.8f * s->period / (EN_SR * (3.0f + btone)));
+    s->attack = 0.12f + 0.23f * btone;
+    s->finger = s->bridge = s->prev = s->lag_step = 0;
+    s->loss = fm_expf(-6.2f * s->period / (EN_SR * (2.48f + btone)));
     int len = (int)s->period + 4;
-    float pos = 0.13f + 0.10f * frand();
+    float pos = 0.085f + 0.095f * frand();
+    s->pressure = (velocity > 0.8f ? 1.0f : 0.54f) * (0.83f + pos);
     for (int k = 1; k <= len; k++) {
         float t = (float)k / s->period;
         float tri = t < pos ? t / pos : (1.0f - t) / (1.0f - pos);
-        s->line[(512 - k) & 511] = (tri - 0.5f) * 1.7f + 0.16f * temple_noise();
+        float nail = temple_noise();
+        s->line[(512 - k) & 511] = (tri - 0.5f) * 1.57f + 0.095f * nail
+                                 + 0.12f * sine(2.0f * t + pos) + 0.065f * sine(3.0f * t);
     }
     en_loop_glow[temple.pick % 4] = 1;
     midi(0x91, note, (uint32_t)(100.0f * velocity));
@@ -144,19 +162,25 @@ static inline float silk_sample(silk_t *s, float hiss)
     }
     if (!(s->age & 31u)) {
         float t = (float)s->age / EN_SR;
-        float press = smooth01((t - 0.08f) * 5) * (1 - smooth01((t - 0.38f) * 2));
-        float bend = 0.01f * (float)par[P_SIGIMSAE] * press * (0.021f + 0.009f * sine(4.3f * t));
-        s->lag = s->period * (1.0f - bend - 0.02f * s->attack);
+        float press = smooth01((t - 0.065f) * 5.7f) * (1 - smooth01((t - 0.44f) * 1.8f));
+        float yo = sine(3.15f * t + 0.85f * t * t);
+        float bend = 0.01f * (float)par[P_SIGIMSAE] * s->pressure * press * (0.033f + 0.014f * yo);
+        float goal = s->period * (1.0f - bend - 0.022f * s->attack);
+        s->lag_step = (goal - s->lag) / 32.0f;
     }
+    s->lag += s->lag_step;
     unsigned d = (unsigned)s->lag, r = s->w - d;
     float a = s->line[r & 511], b = s->line[(r - 1) & 511];
     float x = a + (b - a) * (s->lag - (float)d);
     s->line[s->w++ & 511] = s->loss * (0.5f * (x + s->last));
     s->last = x;
-    s->attack *= 0.9968f;
+    s->finger += 0.25f * (hiss - s->finger);
+    s->bridge += 0.54f * (x - s->prev - s->bridge);
+    s->prev = x;
+    s->attack *= 0.9979f;
     s->age++;
     s->dc += 0.005f * (x - s->dc);
-    return s->strength * (x - s->dc + hiss * s->attack);
+    return s->strength * (x - s->dc + 1.6f * s->bridge + s->finger * s->attack);
 }
 
 static inline float wood(float x, float *z, float f)
@@ -176,6 +200,7 @@ static void daegeum_note(int note, int length)
         f->pitch = f->target;
     f->duration = (float)length * step_len / EN_SR;
     f->age = 0;
+    f->slur = f->amp > 0.08f ? 1.0f : 0.0f;
     f->chiff = f->amp < 0.08f ? 1.0f : 0.22f;
     f->gate = 0.79f + 0.21f * frand();
     f->note = note;
@@ -187,20 +212,22 @@ static void flute_control(flute_t *f, float dt)
     float t = f->age, left = f->duration - t;
     float depth = (float)par[P_SIGIMSAE] * 0.01f;
     f->depth += (depth - f->depth) * fm_minf(1.0f, dt * 32);
-    f->pitch += (f->target - f->pitch) * fm_minf(1.0f, dt * 39);
+    f->pitch += (f->target - f->pitch) * fm_minf(1.0f, dt * (36.0f + 18.0f * f->gate));
     f->slow += dt * 0.53f;
     if (f->slow >= 100.0f) f->slow -= 100.0f;
     f->vib += dt * (4.05f + f->depth * (0.52f * sine(f->slow) + 0.34f * sine(2.47f * f->slow)));
     if (f->vib >= 1) f->vib -= 1;
-    float yo = smooth01((t - 0.48f) * 2.0f) * sine(f->vib) * (0.84f + 0.16f * sine(f->slow));
+    float yo = smooth01((t - 0.33f) * 1.7f) * (sine(f->vib) - 0.16f * sine(2 * f->vib))
+               * (0.82f + 0.18f * sine(f->slow));
     float rise = 1.0f - smooth01(t * 4.8f);
     float fall = smooth01(1.0f - left * 3.4f) * smooth01(f->duration - 0.5f);
     float bend = yo * (par[P_MODE] == MODE_PYEONGJO ? 0.25f : 0.42f)
-               - 0.65f * rise - (par[P_MODE] == MODE_MENARI ? 0.96f : 0.54f) * fall;
+               - (0.78f - 0.54f * f->slur) * rise - (par[P_MODE] == MODE_MENARI ? 0.96f : 0.54f) * fall;
     f->inc = mtof(f->pitch + bend * f->depth) / EN_SR;
-    f->cutoff = fm_clampf(22.0f * f->inc, 0.095f, 0.58f);
+    f->cutoff = fm_clampf(26.0f * f->inc, 0.14f, 0.53f);
+    f->membrane_f = fm_clampf(0.145f + 9.8f * f->inc, 0.17f, 0.42f);
     float arc = smooth01(t * 2.3f) * smooth01(left * 2.4f);
-    f->pressure = f->gate * (0.72f + 0.29f * arc - 0.16f * rise + 0.065f * yo + 0.06f * sine(f->slow));
+    f->pressure = f->gate * (0.66f + 0.35f * arc - 0.21f * rise + 0.075f * yo + 0.06f * sine(f->slow));
     f->flutter = 1.0f - 0.30f * motion * (1.0f - sine(3.11f * f->slow));
     f->bow = 1.0f / (EN_SR * (0.028f + 0.00085f * swell));
     f->age += dt;
@@ -214,13 +241,22 @@ static inline float flute_sample(flute_t *f, float hiss)
     f->ph += f->inc;
     if (f->ph >= 1) f->ph -= 1;
     float wind = f->air_bp;
-    float p = f->ph + 1.0f + wind * 0.006f;
-    float body = sine(p) + 0.31f * sine(2 * p + 0.18f) + 0.14f * sine(3 * p + 0.09f);
-    float cheong = smooth01((f->amp - 0.34f) * 1.9f) * (0.3f + 0.013f * bright);
-    float buzz = sine(5 * p + 1.0f + 0.14f * sine(2 * p) + 0.095f * wind);
-    f->chiff *= 0.99976f;
-    return f->amp * (body + cheong * f->flutter * (0.19f * buzz + 0.11f * sine(4 * p))
-                     + 0.14f * wind) + 0.074f * f->chiff * wind;
+    f->breath += 0.006f * (hiss - f->breath);
+    float p = f->ph + 1.0f + wind * 0.0026f + 0.042f * f->breath;
+    float fundamental = sine(p);
+    float body = fundamental + (0.16f + 0.17f * f->amp) * sine(2 * p + 0.15f)
+                 + (0.11f + 0.28f * f->amp) * sine(3 * p + 0.06f);
+    /* The air jet opens a membrane only under pressure. Its resonance
+     * tracks the bore partially, so it catches different harmonics per note. */
+    float cheong = smooth01((f->amp + 0.20f * f->breath - 0.44f) * 2.3f);
+    float jet = fm_maxf(0.0f, body + 0.21f * wind - 0.47f);
+    f->membrane += f->membrane_f * f->membrane_bp;
+    f->membrane_bp += f->membrane_f * (jet - f->membrane - 0.24f * f->membrane_bp);
+    float buzz = f->membrane_bp * cheong * f->flutter * (0.20f + 0.008f * bright);
+    f->chiff *= 0.99979f;
+    f->warmth += 0.35f * (body + buzz - f->warmth);
+    return f->amp * (f->warmth + (0.18f - 0.088f * f->amp) * wind)
+           + 0.116f * f->chiff * wind;
 }
 
 /* Separate countdowns keep the boundary gong independent of the soloist.
@@ -295,8 +331,9 @@ static void render_temple(uint32_t n)
         float x = 0;
         for (int i = 0; i < 3; i++)
             x += silk_sample(&temple.silk[i], hiss);
-        float pluck = bell_vol * (1.03f * x + 0.43f * wood(x, temple.body, 0.026f)
-                                              + 0.25f * wood(x, temple.body + 2, 0.056f));
+        float pluck = 1.28f * bell_vol * (0.85f * x + 0.31f * wood(x, temple.body, 0.029f)
+                        + 0.34f * wood(x, temple.body + 2, 0.052f)
+                        + 0.23f * wood(x, temple.body + 4, 0.101f));
         mixl[j] += 0.71f * gong + 0.74f * reed + 0.52f * pluck;
         mixr[j] += 0.77f * gong + 0.62f * reed + 0.86f * pluck;
         rsend[j] += 0.80f * gong + 0.61f * reed + 0.72f * pluck;
