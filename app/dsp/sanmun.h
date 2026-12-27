@@ -27,7 +27,7 @@ static struct {
     gong_mode_t gong[14];
     float strike, bloom, metal, gong_age, hit_lp, mallet, flex, halo;
     silk_t silk[3];
-    float body[10];
+    float body[10], plate_side;
     flute_t flute;
     int stage, wait, rhythm, pos, row, response, answer_wait;
     float air_lo, air_hi, air_gain, air_pan, air_drift;
@@ -282,7 +282,10 @@ static inline float silk_sample(silk_t *s, float hiss)
     s->attack *= 0.9972f;
     s->age++;
     s->dc += 0.005f * (x - s->dc);
-    float out = s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
+    /* The pluck already peaks near the reed on the FM-1. Bring up
+     * the ringing string over 45 ms, leaving the first click intact. */
+    float sustain = 1 + 0.31f * fm_minf(1, (float)s->age * (1.0f / 1985));
+    float out = sustain * s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
     if (s->age < 48) out = s->carry + (out - s->carry) * ((float)s->age / 48);
     s->output = out;
     return out;
@@ -574,9 +577,9 @@ static inline void sanmun_space(unsigned j, float gong, float reed, float pluck,
     temple.room += 0.002f * (wet - temple.room);
     float depth = temple.room;
     float far = 0.34f * temple.gong_air - 0.49f * gong;
-    mixl[j] += 0.71f * gong + 0.74f * reed + 0.52f * pluck
+    mixl[j] += 0.84f * gong + 0.74f * reed + 0.58f * pluck
              + depth * (far + 0.23f * gl + 0.12f * rl + 0.090f * pl + 0.050f * reed + 0.060f * pluck);
-    mixr[j] += 0.77f * gong + 0.62f * reed + 0.86f * pluck
+    mixr[j] += 0.76f * gong + 0.62f * reed + 0.82f * pluck
              + depth * (far + 0.19f * gr + 0.17f * rr + 0.056f * pr - 0.096f * reed + 0.095f * pluck);
     rsend[j] += 1.03f * g + 0.16f * (gl + gr) + 0.79f * r + 0.10f * (rl + rr) + 0.38f * p;
     esend[j] += 0.13f * g + 0.32f * r + 0.19f * p;
@@ -598,8 +601,8 @@ static void render_temple(uint32_t n)
             flute_control(f, (float)(n - j < 32 ? n - j : 32) / EN_SR);
         if (temple.repeats) silk_roll();
         float hiss = temple_noise();
-        float gong = jing_sample(hiss) * pulse_vol * 2.25f;
-        float reed = flute_sample(f, hiss) * pad_vol * 0.76f;
+        float gong = jing_sample(hiss) * pulse_vol * 2.38f;
+        float reed = flute_sample(f, hiss) * pad_vol * 0.68f;
         float x = 0;
         for (int i = 0; i < 3; i++)
             x += silk_sample(&temple.silk[i], hiss);

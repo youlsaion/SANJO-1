@@ -1877,10 +1877,11 @@ static void render_drums(uint32_t n)
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
+    const int is_sanmun = sanmun();
     const float rg = rev_send * rev_in_gain * (1.0f - 0.25f * arcm), eg = echo_send;
     for (j = 0; j < n; j++)
         mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
-    if (sanmun()) {
+    if (is_sanmun) {
         render_temple(n);
         render_bass(n);
     } else {
@@ -1893,6 +1894,13 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         float wl, wr, l, r, el, er, xl, xr;
         echoes(esend[j] * eg, &el, &er, &xl, &xr);
         reverb((rsend[j] * rg + (el + er + xl + xr) * 0.35f * rev_send) * 0.8f, &wl, &wr);
+        /* Reduce only low-frequency stereo difference in the wet return.
+         * The mono sum and the upper reflections stay intact. */
+        if (is_sanmun) {
+            temple.plate_side += 0.065f * (0.5f * (wl - wr) - temple.plate_side);
+            wl -= 0.88f * temple.plate_side;
+            wr += 0.88f * temple.plate_side;
+        }
         l = (mixl[j] + 0.75f * el + 0.3f * xl + 1.3f * wl) * 0.36f * gain;
         r = (mixr[j] + 0.75f * er + 0.3f * xr + 1.3f * wr) * 0.36f * gain;
         out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
