@@ -50,6 +50,11 @@ int main(int argc, char **argv)
     params[P_REVERB] = params[P_ECHO] = 0;
     if (getenv("SILK_DENSITY")) params[P_DENSITY] = (int16_t)atoi(getenv("SILK_DENSITY"));
 #endif
+#ifdef SANJO_BREATH
+    if (getenv("YEOBAEK")) params[P_YEOBAEK] = (int16_t)atoi(getenv("YEOBAEK"));
+    if (getenv("JANGDAN")) params[P_JANGDAN] = (int16_t)atoi(getenv("JANGDAN"));
+    if (getenv("BARAM")) params[P_BARAM] = (int16_t)atoi(getenv("BARAM"));
+#endif
     en_seed(101);
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, params[i]);

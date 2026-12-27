@@ -90,6 +90,51 @@ static void check_sigimsae(void)
     assert(sigimsae(&v) == 0.0f);
 }
 
+static void check_breath(void)
+{
+    apply(P_MODE, MODE_GYEMYEON);
+    apply(P_PADTONE, 2);
+    apply(P_ROOT, 2);
+    pool_set(EN_MODE_POOL[MODE_GYEMYEON]);
+    for (int style = 0; style < 4; ++style) {
+        unsigned prev = 100;
+        for (int y = 0; y <= 100; y += 50) {
+            rng = 101;
+            temple_reset();
+            apply(P_YEOBAEK, y);
+            apply(P_JANGDAN, style);
+            arcm = 0;
+            for (int tick_no = 0; tick_no < 1440; ++tick_no) {
+                unsigned picks = temple.pick;
+                temple_tick();
+                if (picks != temple.pick) assert(!temple.flute.note);
+            }
+            printf("300s at 72 BPM style %d Y%d cycles %u replies %u\n",
+                   style, y, temple.phrase, temple.answer);
+            assert(temple.answer > 0 && temple.answer < prev);
+            prev = temple.answer;
+        }
+    }
+    apply(P_BARAM, 0);
+    temple_reset();
+    mixl[0] = mixr[0] = 0;
+    temple_air(0, 1, 0);
+    assert(!mixl[0] && !mixr[0]);
+    en_clock(EN_CLK_START);
+    en_clock(EN_CLK_TICK);
+    drain();
+    assert(en_ext && en_playing && temple.strike > 0);
+    int held = temple.wait;
+    en_clock(EN_CLK_STOP);
+    drain();
+    assert(!en_playing && temple.wait == held && temple.strike > 0);
+    en_clock(EN_CLK_CONTINUE);
+    for (int i = 0; i < 6; ++i) en_clock(EN_CLK_TICK);
+    drain();
+    assert(en_playing && temple.wait == held - 1);
+    play_stop();
+}
+
 static void check_space(void)
 {
     const int first[3] = {277, 557, 853};
@@ -182,6 +227,7 @@ static void check_sanmun(void)
     apply(P_MODE, settings[P_MODE]);
     apply(P_SIGIMSAE, settings[P_SIGIMSAE]);
     apply(P_BTONE, settings[P_BTONE]);
+    arcm = 0;
     temple_reset();
     temple_tick();
     assert(temple.strike > 0 && !temple.pick && !temple.flute.note);
@@ -189,8 +235,8 @@ static void check_sanmun(void)
         temple_tick();
     assert(!temple.pick && !temple.flute.note);
     temple_tick();
-    assert(temple.pick == 1 && temple.silk[0].note && temple.gong[1].amp > 0);
-    for (int k = 53; k <= 68; k++) {
+    assert(!temple.pick && temple.flute.note && temple.gong[1].amp > 0);
+    for (int k = 53; k < 130 && temple.stage != SAN_TAIL; k++) {
         temple_tick();
         if (temple.repeats) {
             assert(temple.pick == 2 && temple.repeats == 1);
@@ -202,7 +248,7 @@ static void check_sanmun(void)
             assert(temple.pick == 3 && !temple.repeats);
         }
     }
-    assert(temple.flute.note && temple.pick == 5 && !temple.response);
+    assert(!temple.flute.note && temple.pick == 5 && !temple.response);
     assert(temple.silk[0].note == 50 || temple.silk[1].note == 50 || temple.silk[2].note == 50);
     for (int pass = 0; pass < 3; pass++) {
         temple_reset();
@@ -221,9 +267,9 @@ static void check_sanmun(void)
     apply(P_DENSITY, settings[P_DENSITY]);
     en_freeze(1);
     drain();
-    int wait = temple.voice_wait;
+    int wait = temple.wait;
     tick();
-    assert(wait == temple.voice_wait);
+    assert(wait == temple.wait);
     en_freeze(0);
     drain();
     for (int root = 0; root < 12; root++) {
@@ -290,6 +336,7 @@ int main(void)
     check_sigimsae();
     check_sanmun();
     check_gestures();
+    check_breath();
     check_space();
     puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;

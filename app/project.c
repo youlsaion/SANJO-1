@@ -140,17 +140,48 @@ static void from_v4(const project_v4_t *o)
     }
 }
 
+/* v0.2 through v0.3.5 kept Sigimsae in slot 28. */
+#define V5_NPARAMS 29
+typedef struct {
+    int16_t par[V5_NPARAMS];
+    uint16_t pool;
+} slot_v5_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V5_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v5_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v5_t;
+
+static void from_v5(const project_v5_t *o)
+{
+    project_defaults();
+    proj.piece = o->piece;
+    proj.leds = o->leds;
+    proj.pool = o->pool;
+    memcpy(proj.par, o->par, sizeof o->par);
+    for (int i = 0; i < NPIECES; i++) {
+        memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
+        proj.slot[i].pool = o->slot[i].pool;
+    }
+}
+
 int project_load(void)
 {
     static union {
         project_t now;
         project_v3_t v3;
         project_v4_t v4;
+        project_v5_t v5;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(OBJ_PROJ, &buf, sizeof buf);
-    if (n >= (int)sizeof buf.v4 && buf.now.magic == PROJ_MAGIC && buf.now.format == 4u)
+    if (n >= (int)sizeof buf.v5 && buf.now.magic == PROJ_MAGIC && buf.now.format == 5u)
+        from_v5(&buf.v5);
+    else if (n >= (int)sizeof buf.v4 && buf.now.magic == PROJ_MAGIC && buf.now.format == 4u)
         from_v4(&buf.v4);
     else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 3u)
         from_v3(&buf.v3);

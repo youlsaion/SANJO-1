@@ -11,15 +11,15 @@ SANJO-1 explores how a sustained drone changes the way a melody feels. Four inde
 
 낮은 중심음 위에 네 개의 테이프 루프가 서로 다른 속도로 선율을 그립니다. 패드가 천천히 부풀고 가라앉는 동안 각 선율은 여섯 번의 발음을 거쳐 중심음으로 돌아옵니다. 국악의 선법과 시김새, 여백에서 영감을 받아 만드는 프로젝트입니다.
 
-> **v0.3.5 · Local development build / 실기 검증 전**<br>
+> **v0.4.0 · Local development build / 실기 검증 전**<br>
 > The local FM-1 package passed the simulated update and loader tests. Hardware playback and the web build remain unverified. The release links above lead to the published v0.1.0 preview.<br>
-> 징에는 넓은 잔향을, 대금에는 숨결을 따라오는 반사음을 더했습니다. 가야금은 에코를 줄여 연튕김이 또렷하게 들리도록 했습니다. [v0.3.5 청취 가이드](docs/SANJO-1.md#space) · [빌드 방법](BUILDING.md)
+> 징의 여운이 가라앉으면 대금이 한 호흡을 연주하고 가야금이 응답합니다. [v0.4.0 청취 가이드](docs/SANJO-1.md#breath) · [빌드 방법](BUILDING.md)
 
-## v0.3 development · 산문 Sanmun
+## v0.4 · 여백과 장단
 
-The first preset now opens with a beating gong, a short plucked response and a breath-driven solo. ENV controls the daegeum, ARP the gayageum, SEQ the jing and LFO the drone. To hear the previous arrangement, select Rhodes on ENV knob 4.
+The first preset now opens with a beating gong, a pause, a breath-driven solo and a plucked reply. ENV controls the daegeum, ARP the gayageum, SEQ the jing and LFO the drone. To hear the previous arrangement, select Rhodes on ENV knob 4.
 
-새 프로젝트의 첫 프리셋에서 징이 울리고 가야금과 대금이 차례로 들어옵니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Sanmun으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
+새 프로젝트의 첫 프리셋에서 징이 울리고 대금과 가야금이 차례로 들어옵니다. HOME에서는 시김새, 여백, 장단, 울림을 조절합니다. LFO 4번으로 바람을 조절하고 HOME을 누른 채 SELECT를 돌려 템포를 바꿉니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Sanmun으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
 
 ## v0.2 · 시김새
 

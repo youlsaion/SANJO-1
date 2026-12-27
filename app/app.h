@@ -19,7 +19,7 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xD8000u, 0xDC000u}
 #define PROJ_MAGIC 0x314A4E53u           /* "SNJ1" */
-#define PROJ_FORMAT 5u                   /* Sigimsae per piece. Read formats 3 and 4 too. */
+#define PROJ_FORMAT 6u                   /* Sanmun breathing. Read formats 3 through 5 too. */
 #define NPIECES EN_NPIECES
 
 typedef struct {

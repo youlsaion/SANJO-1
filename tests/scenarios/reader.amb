@@ -3,7 +3,7 @@
 wait 200
 listen
 wait 100
-said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 39 seconds. Piece Sanmun, D Pyeongjo, tempo 72, growing
+said Garden page: Sigimsae 65, Yeobaek 50, Jangdan Free, Ullim 65. Piece Sanmun, D Pyeongjo, tempo 72, growing
 # (the garden follows, queued: the chord, how far to the next, the scale from the root up)
 listen
 where
@@ -36,7 +36,7 @@ wait 300
 said Garden page
 spin K4 20
 wait 300
-said Drift 1 minute 8 seconds
+said Ullim 85
 # HOME + SELECT: the tempo
 press HOME
 turn SELECT 2 200
@@ -112,4 +112,4 @@ wait 1000
 said Tempo 74
 # WHERE: everything again
 where
-said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Sanmun, D Pyeongjo, tempo 74, resting
+said Garden page: Sigimsae 65, Yeobaek 50, Jangdan Free, Ullim 85. Piece Sanmun, D Pyeongjo, tempo 74, resting

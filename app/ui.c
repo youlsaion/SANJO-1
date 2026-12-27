@@ -163,12 +163,23 @@ static const char *view_name(int view)
 }
 static int view_knob(int view, int i)
 {
+    if (temple_mode()) {
+        static const uint8_t home[] = {P_SIGIMSAE, P_YEOBAEK, P_JANGDAN, P_REVERB};
+        if (view == V_GARDEN) return home[i];
+        if (view == V_BASS && i == 3) return P_BARAM;
+        if (view == V_PULSE && i == 1) return P_MOTION;
+    }
     return view == V_GARDEN && !i && sanjo_mode() ? P_SIGIMSAE : VIEW_KNOB[view][i];
 }
 static const char *view_label(int view, int i)
 {
+    if (temple_mode() && view == V_GARDEN) {
+        static const char *const home[] = {"Sigimsae", "Yeobaek", "Jangdan", "Ullim"};
+        return home[i];
+    }
+    if (temple_mode() && view == V_BASS && i == 3) return "Baram";
     if (temple_mode() && view == V_PULSE) {
-        static const char *const labels[] = {"Level", "Hits", "Swing", "Shine"};
+        static const char *const labels[] = {"Level", "Motion", "Swing", "Shine"};
         return labels[i];
     }
     return view_knob(view, i) == P_SIGIMSAE ? "Sigimsae" : KNOB_LABEL[view][i];
@@ -246,7 +257,7 @@ static void knob_set(int k, int v)
 /* knob acceleration by speed (X0X's): a few clicks are one step each however quick, so small
  * corrections stay exact; a longer quick turn speeds up to 8 a detent, so half a turn sweeps 0-100.
  * Small ranges never accelerate. */
-static uint8_t accel_off;              /* the host simulator's "spin": exact steps */
+
 static int32_t accel(int role, int32_t s, int range)
 {
     uint32_t now = plat_ms(), dt = now - ui.enc_t[role], a = (uint32_t)(s < 0 ? -s : s), m;
@@ -256,7 +267,10 @@ static int32_t accel(int role, int32_t s, int range)
     if (a > 1)
         dt /= a;                                      /* per detent */
     ui.enc_run[role] = (uint8_t)(dt < 60u ? (ui.enc_run[role] + a > 255u ? 255u : ui.enc_run[role] + a) : a);
-    if (range <= 24 || accel_off || ui.enc_run[role] < 4u)
+#ifdef PLAT_HOST
+    if (plat_host_exact) return s;
+#endif
+    if (range <= 24 || ui.enc_run[role] < 4u)
         return s;
     m = dt < 12u ? 8u : dt < 25u ? 5u : dt < 45u ? 3u : 1u;
     if (range < 100 && m > 3u)
@@ -884,11 +898,15 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
-    case B_HOME: L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
+    case B_HOME:
+        if (temple_mode()) {
+            L("SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
+        }
+        L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV: L(temple_mode() ? "DAEGEUM" : "THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
     case B_ARP: L(temple_mode() ? "GAYAGEUM" : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
-    case B_LFO: L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH"); break;
-    case B_SEQ: L(temple_mode() ? "JING" : "THE PULSE"); L(temple_mode() ? "LEVEL, HITS, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
+    case B_LFO: L("THE BASS"); L(temple_mode() ? "LEVEL, OCTAVE, GLIDE, BARAM" : "LEVEL, OCTAVE, GLIDE, FIFTH"); break;
+    case B_SEQ: L(temple_mode() ? "JING" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
     case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
@@ -1010,7 +1028,10 @@ static void draw_knobs(void)
             arc(cx, 37, 12, hi > lo ? (float)(v - lo) / (float)(hi - lo) : 0.0f, K_LINE, fill, bg, lo < 0);
         }
         knob_text(k, t);
-        text_c(cx, 50, &FONT_B, t, hot ? K_ACC : K_TEXT);
+        if (k == P_JANGDAN && text_w(&FONT_B, t) > 54)
+            text_c(cx, 52, &FONT_XS, t, hot ? K_ACC : K_TEXT);
+        else
+            text_c(cx, 50, &FONT_B, t, hot ? K_ACC : K_TEXT);
     }
     cv_blit(0, KNB_Y);
 }

@@ -33,6 +33,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},
     {"Sigimsae", 0, 100, 65},
+    {"Yeobaek", 0, 100, 50}, {"Jangdan", 0, 3, 0}, {"Baram", 0, 100, 12},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -61,7 +62,8 @@ void en_piece(int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PIECES[i].v[p];
-    par[P_SIGIMSAE] = PARAMS[P_SIGIMSAE].def;
+    for (p = P_SIGIMSAE; p < P_NPARAMS; p++)
+        par[p] = PARAMS[p].def;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
 
@@ -92,7 +94,10 @@ void en_param_text(int i, int v, char *b)
 {
     static const char *const ONOFF[2] = {"Off", "On"};
     const char *s = 0;
-    if (i == P_ETIME)
+    static const char *const rhythm[] = {"Free", "Jinyang", "Gutgeori", "Semachi"};
+    if (i == P_JANGDAN)
+        s = rhythm[(unsigned)v < 4 ? v : 0];
+    else if (i == P_ETIME)
         s = ETIME_NAME[(unsigned)v < 6u ? v : 0];
     else if (i == P_MIDI)
         s = ONOFF[v ? 1 : 0];

@@ -21,13 +21,16 @@ typedef struct {
     int note;
 } flute_t;
 
+enum { SAN_JING, SAN_BREATH, SAN_REPLY, SAN_TAIL };
+
 static struct {
     gong_mode_t gong[14];
     float strike, bloom, metal, gong_age, hit_lp, mallet, flex, halo;
     silk_t silk[3];
     float body[10];
     flute_t flute;
-    int gong_wait, voice_wait, answer_wait, pos, row, response;
+    int stage, wait, rhythm, pos, row, response, answer_wait;
+    float air_lo, air_hi, air_gain, air_pan, air_drift;
     unsigned phrase, pick, answer;
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
     uint32_t roll_pool;
@@ -63,8 +66,7 @@ static void temple_reset(void)
         p[i] = 0;
     temple.seed = 0x52a57u;
     temple.gong_age = 30.0f;
-    temple.answer_wait = 52;
-    temple.voice_wait = 68;
+    temple.stage = SAN_JING;
 }
 
 /* Two near-unisons in the lower modes beat independently. The short,
@@ -374,7 +376,9 @@ static void temple_next(void)
     temple_release();
     temple.pos = 0;
     temple.row = (temple.row + 1) % 4;
-    temple.voice_wait = 0;
+    temple.response = temple.repeats = temple.wait = 0;
+    temple.rhythm = par[P_JANGDAN];
+    temple.stage = SAN_BREATH;
 }
 
 /* A short question, a light repeated stroke, then a longer landing.
@@ -406,6 +410,9 @@ static void silk_answer(int base)
     while (n > 83) n -= 12;
     float vel = !i ? 0.96f : last ? 0.71f : (i == temple.roll_at ? 0.62f : 0.76f);
     vel += 0.04f * frand();
+    /* Triple subdivisions are suggestions, not a second clock. */
+    if (temple.rhythm && i && !last)
+        vel *= temple.rhythm == 3 && i == 2 ? 1.09f : 0.93f;
     if (i == temple.roll_at) silk_pluck(n, vel, 1);
     else gayageum_pick(n, vel);
     if (i == temple.roll_at) {
@@ -421,11 +428,15 @@ static void silk_answer(int base)
     }
     if (last) {
         temple.response = 0;
-        temple.answer_wait = 29 + (100 - density) / 3 + irand(18);
+        temple.answer_wait = 0;
     } else {
         temple.response++;
-        temple.answer_wait = (!i ? 2 + irand(2) : i == temple.count - 2 ? 2 : 1)
-                           + (int)(swing * 3);
+        static const uint8_t spacing[4][4] = {
+            {0,0,0,0}, {6,3,3,6}, {3,2,1,3}, {3,1,2,3}
+        };
+        int gap = temple.rhythm ? spacing[temple.rhythm][i]
+                  : (!i ? 3 + irand(2) : i == temple.count - 2 ? 3 : 2);
+        temple.answer_wait = gap - 1 + (int)(swing * 3);
     }
 }
 
@@ -445,36 +456,85 @@ static inline void silk_roll(void)
     temple.roll_left = temple.roll_gap * 4 / 5 - 1;
 }
 
+/* One scheduler for all three voices. All waits count sixteenths,
+ * including when driven by MIDI. Resting never clears the plate or tails. */
 static void temple_tick(void)
 {
     static const uint8_t path[4][6] = {{2,3,2,1,0,0}, {3,5,4,3,2,0},
                                        {1,2,3,2,1,0}, {3,4,5,7,5,3}};
-    static const uint8_t lengths[4][6] = {{13,3,5,4,14,0}, {7,11,3,5,6,12},
-                                          {5,3,10,4,3,12}, {7,3,9,5,6,12}};
+    /* Jinyang: 24 slow units, Gutgeori: 12, Semachi: 9.
+     * Scaled for an ambient phrase, not a transcription of percussion. */
+    static const uint8_t spans[4][6] = {{10,3,5,4,9,6}, {12,6,6,12,6,6},
+                                        {6,4,2,6,2,4}, {6,2,4,2,2,2}};
+    static const float accent[4][6] = {{1,.89f,.96f,.84f,.92f,.79f},
+        {1,.76f,.83f,.98f,.78f,.72f}, {1,.85f,.7f,.96f,.74f,.87f}, {1,.7f,.91f,.72f,.94f,.7f}};
+    if (temple.wait > 0) {
+        temple.wait--;
+        return;
+    }
     int base = 60 + par[P_ROOT];
     if (base > 67) base -= 12;
-    if (temple.gong_wait-- <= 0) {
+    int space = (int)fm_clampf((float)par[P_YEOBAEK] - 14 * arcm, 0, 100);
+    switch (temple.stage) {
+    case SAN_JING:
+        temple.rhythm = par[P_JANGDAN];
         jing_strike(temple.phrase ? 0.76f + 0.22f * frand() : 1.0f);
-        temple.gong_wait = 71 + (35 - par[P_HITS]) / 2 + (temple.phrase ? irand(17) : 0);
-    }
-    if (temple.answer_wait-- <= 0)
-        silk_answer(base);
-    if (temple.voice_wait-- <= 0) {
-        if (temple.pos == 6 || !lengths[temple.row][temple.pos]) {
+        temple.stage = SAN_BREATH;
+        temple.pos = 0;
+        temple.wait = 11 + (space * 4) / 5;
+        break;
+    case SAN_BREATH: {
+        int i = temple.pos, style = temple.rhythm;
+        if (i == 6 || (!style && !temple.row && i == 5)) {
             temple_release();
-            temple.pos = 0;
-            temple.voice_wait = 8 + irand(14);
-            temple.phrase++;
-            temple.row = frand() < evolve ? irand(4) : (int)((temple.phrase + (unsigned)deg) % 4);
-        } else {
-            int d = path[temple.row][temple.pos];
-            if (par[P_MODE] == MODE_MENARI && temple.row == 3 && temple.pos == 1)
-                d = 3;
-            int length = lengths[temple.row][temple.pos++];
-            daegeum_note(temple_note(d, base), length);
-            temple.voice_wait = length - 1;
+            temple.stage = SAN_REPLY;
+            temple.wait = 1 + space / 8;
+            break;
         }
+        int d = path[temple.row][i];
+        if (par[P_MODE] == MODE_MENARI && temple.row == 3 && i == 1) d = 3;
+        int length = spans[style][i] + (style ? 0 : irand(3) - 1);
+        daegeum_note(temple_note(d, base), length);
+        temple.flute.gate *= accent[style][i];
+        temple.wait = length - 1;
+        temple.pos++;
+        break;
     }
+    case SAN_REPLY:
+        /* Always play the first exchange. Later rests omit a whole reply,
+         * never interrupt a roll or a cadence. */
+        if (!temple.response && temple.phrase && space > 55 && irand(100) < space - 55) {
+            temple.stage = SAN_TAIL;
+        } else {
+            silk_answer(base);
+            if (temple.response) temple.wait = temple.answer_wait;
+            else temple.stage = SAN_TAIL;
+        }
+        break;
+    case SAN_TAIL:
+        temple.phrase++;
+        temple.row = frand() < evolve ? irand(4) : (int)((temple.phrase + (unsigned)deg) % 4);
+        temple.stage = SAN_JING;
+        temple.wait = 5 + space / 2 + irand(5);
+        break;
+    }
+}
+
+/* Soft band-limited air, from the existing noise source so changing
+ * Baram cannot change the random sequence used by the instruments. */
+static inline void temple_air(unsigned j, float hiss, float level)
+{
+    temple.air_gain += 0.00012f * (level - temple.air_gain);
+    if (temple.air_gain < 1e-7f && level == 0) {
+        temple.air_gain = 0;
+        return;
+    }
+    temple.air_lo += 0.012f * (hiss - temple.air_lo);
+    temple.air_hi += 0.093f * (hiss - temple.air_hi);
+    float x = (temple.air_hi - temple.air_lo) * temple.air_gain;
+    mixl[j] += x * (1 + temple.air_pan);
+    mixr[j] += x * (1 - temple.air_pan);
+    rsend[j] += 0.4f * x;
 }
 
 /* Three short, feed-forward paths before the shared 30 ms plate.
@@ -526,6 +586,12 @@ static void render_temple(uint32_t n)
 {
     flute_t *f = &temple.flute;
     float wet = 0.01f * (float)par[P_REVERB] * rev_in_gain;
+    temple.air_drift += (float)n * (0.051f / EN_SR);
+    if (temple.air_drift >= 1) temple.air_drift -= 1;
+    temple.air_pan = 0.28f * sine(temple.air_drift);
+    float air = en_playing && !en_frozen ? 0.00043f * (float)par[P_BARAM] : 0;
+    air *= (0.78f + 0.22f * sine(2 * temple.air_drift)) *
+           (temple.stage == SAN_REPLY || f->gate > 0 ? 0.36f : 1.0f);
     temple.gong_age += (float)n / EN_SR;
     for (uint32_t j = 0; j < n; j++) {
         if (!(j & 31u))
@@ -548,6 +614,7 @@ static void render_temple(uint32_t n)
         temple.body[9] += 0.41f * (force - temple.body[9]);
         float pluck = 1.65f * bell_vol * (0.62f * temple.body[9] + body);
         sanmun_space(j, gong, reed, pluck, wet);
+        temple_air(j, hiss, air);
     }
     en_pad_level = f->amp;
 }
