@@ -55,6 +55,13 @@ int main(int argc, char **argv)
     if (getenv("JANGDAN")) params[P_JANGDAN] = (int16_t)atoi(getenv("JANGDAN"));
     if (getenv("BARAM")) params[P_BARAM] = (int16_t)atoi(getenv("BARAM"));
 #endif
+#ifdef SANJO_NATURE
+    if (getenv("SOLO")) {
+        extern int nature_mask;
+        nature_mask = atoi(getenv("SOLO"));
+        for (i = P_PAD; i <= P_PULSE; i++) params[i] = 0;
+    }
+#endif
     en_seed(101);
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, params[i]);

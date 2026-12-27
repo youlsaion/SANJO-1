@@ -118,7 +118,29 @@ static void check_breath(void)
     apply(P_BARAM, 0);
     temple_reset();
     mixl[0] = mixr[0] = 0;
-    temple_air(0, 1, 0);
+    courtyard_sample(&temple.yard, 0, 0, 1);
+    assert(!temple.yard.frames);
+    uint32_t music_seed = temple.seed;
+    float first = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        temple_reset();
+        int struck = 0;
+        for (int i = 0; i < 30 * EN_SR; ++i) {
+            mixl[0] = mixr[0] = rsend[0] = 0;
+            courtyard_sample(&temple.yard, 0, 0.5f, 1);
+            assert(mixl[0] > -2 && mixl[0] < 2 && mixr[0] > -2 && mixr[0] < 2);
+            if (temple.yard.clink > 0) struck = 1;
+        }
+        assert(struck && temple.seed == music_seed && mixl[0] != mixr[0]);
+        if (pass) assert(first == mixl[0]);
+        first = mixl[0];
+    }
+    for (int i = 0; i < 3 * EN_SR; ++i) {
+        mixl[0] = mixr[0] = rsend[0] = 0;
+        courtyard_sample(&temple.yard, 0, 0, 1);
+    }
+    assert(!rsend[0]);
+    temple_reset();
     assert(!mixl[0] && !mixr[0]);
     en_clock(EN_CLK_START);
     en_clock(EN_CLK_TICK);

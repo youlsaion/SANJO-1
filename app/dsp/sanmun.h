@@ -2,6 +2,7 @@
  * SANJO-1: Sanmun. Private to amb.c. Clocked in sixteenths, with
  * sample-rate resonators and a 32-frame pitch/pressure control rate. */
 #pragma once
+#include "nature.h"
 
 typedef struct {
     float phase, inc, amp, decay;
@@ -30,7 +31,7 @@ static struct {
     float body[10], plate_side;
     flute_t flute;
     int stage, wait, rhythm, pos, row, response, answer_wait;
-    float air_lo, air_hi, air_gain, air_pan, air_drift;
+    courtyard_t yard;
     unsigned phrase, pick, answer;
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
     uint32_t roll_pool;
@@ -65,6 +66,8 @@ static void temple_reset(void)
     for (unsigned i = 0; i < sizeof temple; i++)
         p[i] = 0;
     temple.seed = 0x52a57u;
+    temple.yard.random = 0xb33f103u;
+    temple.yard.rest = 1250;
     temple.gong_age = 30.0f;
     temple.stage = SAN_JING;
 }
@@ -523,23 +526,6 @@ static void temple_tick(void)
     }
 }
 
-/* Soft band-limited air, from the existing noise source so changing
- * Baram cannot change the random sequence used by the instruments. */
-static inline void temple_air(unsigned j, float hiss, float level)
-{
-    temple.air_gain += 0.00012f * (level - temple.air_gain);
-    if (temple.air_gain < 1e-7f && level == 0) {
-        temple.air_gain = 0;
-        return;
-    }
-    temple.air_lo += 0.012f * (hiss - temple.air_lo);
-    temple.air_hi += 0.093f * (hiss - temple.air_hi);
-    float x = (temple.air_hi - temple.air_lo) * temple.air_gain;
-    mixl[j] += x * (1 + temple.air_pan);
-    mixr[j] += x * (1 - temple.air_pan);
-    rsend[j] += 0.4f * x;
-}
-
 /* Three short, feed-forward paths before the shared 30 ms plate.
  * Keep delay memory outside temple_reset's audio-thread clear. Only read
  * samples written after reset. No synthetic side signal or feedback. */
@@ -589,12 +575,9 @@ static void render_temple(uint32_t n)
 {
     flute_t *f = &temple.flute;
     float wet = 0.01f * (float)par[P_REVERB] * rev_in_gain;
-    temple.air_drift += (float)n * (0.051f / EN_SR);
-    if (temple.air_drift >= 1) temple.air_drift -= 1;
-    temple.air_pan = 0.28f * sine(temple.air_drift);
-    float air = en_playing && !en_frozen ? 0.00043f * (float)par[P_BARAM] : 0;
-    air *= (0.78f + 0.22f * sine(2 * temple.air_drift)) *
-           (temple.stage == SAN_REPLY || f->gate > 0 ? 0.36f : 1.0f);
+    int quiet = temple.stage != SAN_REPLY && f->gate <= 0;
+    float air = en_playing && !en_frozen ? 0.005f * (float)par[P_BARAM] : 0;
+    if (!quiet) air *= 0.44f;
     temple.gong_age += (float)n / EN_SR;
     for (uint32_t j = 0; j < n; j++) {
         if (!(j & 31u))
@@ -617,7 +600,7 @@ static void render_temple(uint32_t n)
         temple.body[9] += 0.41f * (force - temple.body[9]);
         float pluck = 1.65f * bell_vol * (0.62f * temple.body[9] + body);
         sanmun_space(j, gong, reed, pluck, wet);
-        temple_air(j, hiss, air);
+        courtyard_sample(&temple.yard, j, air, quiet);
     }
     en_pad_level = f->amp;
 }
