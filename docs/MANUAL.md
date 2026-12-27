@@ -6,9 +6,17 @@
 
 ## 서울로 이동 · Find Seoul
 
-v0.8.0에서는 산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울이 나옵니다. 오른쪽 한 칸으로 산문에 돌아옵니다. 풍경은 곡을 따라갑니다. 원작에서 이어받은 일곱 곡은 기본 설정에서 SEL을 짧게 눌러 풍경과 원형 루프를 전환합니다.
+부팅하면 첫 소리와 함께 타이틀이 0.5초 동안 밝아집니다. 2초간 유지한 뒤 0.5초 동안 어두워지고 현재 곡의 풍경이 열립니다. 버튼이나 건반을 누르거나 노브를 돌리면 즉시 넘어갑니다. 첫 조작도 그대로 적용됩니다.
 
-**EN** · In v0.8.0 turn PRESETS one step left from Sanmun to reach Seoul, then one step right to return. The background follows the piece. In the seven legacy presets with their default sounds, tap SEL to switch between the scene and the loop display.
+**EN** · The title fades in over 0.5 seconds as playback starts, stays for 2 seconds and fades to black over 0.5 seconds before the piece appears. Press a button or key, or turn a knob to skip. That first action still takes effect.
+
+업데이트를 시작할 때는 현재 설치된 펌웨어의 화면이 먼저 보일 수 있습니다. v0.8.1 패키지의 로더가 실행되면 작은 타이틀 아래에 진행률과 경고가 나타납니다. 이 단계는 건너뛸 수 없습니다. 재시작할 때까지 전원과 USB 연결을 유지하세요. USB LOST가 뜨면 전원을 유지하고 USB 케이블을 다시 연결하세요.
+
+**EN** · The installed firmware may appear first. Once the v0.8.1 package loader runs, progress and warnings appear below a small title. This step cannot be skipped. Keep power and USB connected until restart. If USB LOST appears, reconnect USB while keeping power on.
+
+v0.8.1에서는 산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울이 나옵니다. 오른쪽 한 칸으로 산문에 돌아옵니다. 풍경은 곡을 따라갑니다. 원작에서 이어받은 일곱 곡은 기본 설정에서 SEL을 짧게 눌러 풍경과 원형 루프를 전환합니다.
+
+**EN** · In v0.8.1 turn PRESETS one step left from Sanmun to reach Seoul, then one step right to return. The background follows the piece. In the seven legacy presets with their default sounds, tap SEL to switch between the scene and the loop display.
 
 저장 형식 9는 기존 여덟 곡을 불러오고 서울을 추가합니다. 이전 버전은 형식 9를 읽지 못하므로 업데이트 전에 기존 설정을 기록해 두세요.
 

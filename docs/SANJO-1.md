@@ -53,11 +53,11 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 ## 버전별 로드맵 · Roadmap
 
-**현재 로컬 버전은 [v0.8.0 서울과 아홉 가지 풍경](#seoul)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
+**현재 로컬 버전은 [v0.8.1 부팅과 업데이트 화면](#title)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
 
-**EN** · The current local build is v0.8.0. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
+**EN** · The current local build is v0.8.1. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
 
-### v0.8.0까지의 개발 이력 · Version history
+### v0.8.1까지의 개발 이력 · Version history
 
 **EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display. Version 0.8 added Seoul and a distinct scene for each piece.
 
@@ -81,6 +81,7 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 | **[0.7.0 문답과 여백](#dialogue)** | 관악기와 현악기가 선율을 주고받는다 | 악구 중간 답주, 현악기 선창, 저음이 빠지는 쉼 | 첫 문답의 음계 연결과 쉼 검증, 4개 선법 비교 |
 | **[0.7.1 화면과 조작](#landscape)** | 악구와 조작 상태를 한눈에 확인한다 | 산수화, 위상 격자, 노브, LED, 음성 안내 | 240×240 시뮬레이터와 두 편성 PCM 비교 통과 |
 | **[0.8.0 서울](#seoul)** | 아홉 곡에 각기 다른 풍경을 배정한다 | 한강 야경과 빠른 세마치 문답 | 곡별 화면, 기존 설정 불러오기와 저장·재시작 검사 |
+| **[0.8.1 타이틀](#title)** | 첫 소리와 표지를 함께 보여 준다 | 페이드, 즉시 조작, 업데이트 진행률 | 부팅 입력과 업데이트 로더 모의 검사 |
 
 ### 다음 개발 계획 · Next milestones
 
@@ -678,6 +679,22 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 
 
 **EN** · Request WHERE for the current voice, note, scale and transport state. A gold dot and the SAVE LED indicate unsaved edits. The simulator and two 90-second PCM comparisons passed. Physical LCD, LED and speech behavior still need a hardware check.
+<a id="title"></a>
+
+## v0.8.1 부팅과 업데이트 화면 · Startup and update screens
+
+부팅하면 첫 소리와 함께 타이틀이 0.5초 동안 밝아집니다. 2초간 유지한 뒤 0.5초 동안 어두워지고 현재 곡의 풍경이 열립니다. 버튼이나 건반을 누르거나 노브를 돌리면 즉시 넘어갑니다. 첫 조작도 그대로 적용됩니다.
+
+**EN** · The title fades in over 0.5 seconds as playback starts, stays for 2 seconds and fades to black over 0.5 seconds before the piece appears. Press a button or key, or turn a knob to skip. That first action still takes effect.
+
+업데이트를 시작할 때는 현재 설치된 펌웨어의 화면이 먼저 보일 수 있습니다. v0.8.1 패키지의 로더가 실행되면 작은 타이틀 아래에 진행률과 경고가 나타납니다. 이 단계는 건너뛸 수 없습니다. 재시작할 때까지 전원과 USB 연결을 유지하세요. USB LOST가 뜨면 전원을 유지하고 USB 케이블을 다시 연결하세요.
+
+**EN** · The installed firmware may appear first. Once the v0.8.1 package loader runs, progress and warnings appear below a small title. This step cannot be skipped. Keep power and USB connected until restart. If USB LOST appears, reconnect USB while keeping power on.
+
+부팅용 240×240 RGB565 그림은 `app/title_pixels.inc`에 저장한다. 기존 화면 버퍼를 반 화면씩 재사용한다. `tools/title_build.py`는 기기 빌드 중 임시 복사본에서만 로더 화면을 바꾼다. 120×120 8색 표지를 넣은 로더는 18,917바이트다. 부팅 입력, 업데이트 진입, 진행률, USB 단절과 복구, 완료 표시를 모의 검사했다. 실기와 웹은 아직 확인하지 않았다.
+
+**EN** · The 240×240 RGB565 title reuses the existing canvas in two passes. The build stages a temporary loader with a 120×120 eight-color cover (18,917 bytes for the loader). Simulation covered startup controls, update entry, progress, USB loss and recovery, and completion. Hardware and web checks are pending.
+
 <a id="seoul"></a>
 
 ## v0.8.0 서울과 아홉 가지 풍경 · Seoul and nine scenes

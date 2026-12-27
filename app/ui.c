@@ -66,6 +66,8 @@ static struct {
     uint8_t dirty;                     /* the project changed since the last save */
     uint32_t act_t, saved_t;
     char msg[2][24];
+    uint32_t title_start;
+    uint8_t title_active, title_level;
     uint32_t msg_until;
     int8_t touched;                    /* the knob turned last (0..3), shown bright for a moment */
     uint32_t touch_until;
@@ -428,10 +430,14 @@ static void help_tick(uint32_t btn, uint32_t keys)
         }
 }
 
+#include "title.h"
+
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
     int32_t e;
+    if (btn || keys)
+        title_skip();
     ch = btn ^ ui.btn;
     ui.btn = btn;
     for (i = 0; i < NB; i++) {
@@ -458,6 +464,7 @@ static void input(void)
         ui.act_t = plat_ms();
     midi_in();
     if ((e = plat_enc(EN_SELECT)) != 0) {        /* SELECT: the pages; with HOME held, the tempo */
+        title_skip();
         if (btn >> B_HOME & 1u) {
             turn(EN_SELECT, P_TEMPO, e);
             ui.btn_used |= 1u << B_HOME;
@@ -477,10 +484,12 @@ static void input(void)
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {
+        title_skip();
         set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
+        title_skip();
         set_piece(proj.piece + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
     }
@@ -497,6 +506,7 @@ static void input(void)
     if (ui.view >= V_NATURE && !temple_mode()) set_view(ui.view == V_NATURE ? V_BASS : V_PAD);
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
+            title_skip();
             turn(EN_K1 + (int)i, view_knob(ui.view, i), e);
             ui.touched = (int8_t)i;
             ui.touch_until = plat_ms() + 1200u;
@@ -1604,7 +1614,10 @@ void ui_init(void)
 {
     memset(&ui, 0, sizeof ui);
     ui.touched = -1;
-    lcd_fill(0, 0, 240, 240, K_BG);
+    ui.title_active = title_pending;
+    title_pending = 0;
+    ui.title_start = plat_ms();
+    lcd_fill(0, 0, 240, 240, ui.title_active ? 0 : K_BG);
     if (!en_playing)
         en_play(1);                              /* it grows from the start */
     sp_tp.playing = 1;
@@ -1615,9 +1628,11 @@ void ui_frame(void)
 {
     input();
     autosave();
-    draw_header();
-    draw_main();
-    draw_knobs();
+    if (!title_draw()) {
+        draw_header();
+        draw_main();
+        draw_knobs();
+    }
     leds();
     speak();
     ann_tick(plat_ms());

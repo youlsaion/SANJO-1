@@ -1,4 +1,4 @@
-wait 400
+wait 3200
 shot Sanmun.png
 tap ENV
 spin K1 -4

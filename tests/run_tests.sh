@@ -30,6 +30,7 @@ run sanjo sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promo
     -o $OUT/sanjo_test tests/host/sanjo_test.c -lm && $OUT/sanjo_test"
 PKG="${SANJO_PACKAGE:-$B/sanjo.fwsc}"
 if [ -f "$PKG" ]; then
+    run title-screen "$PY" tools/title_build.py --test-screen "$OUT"
     run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $PKG"
     run update-loader sh -c "head -c 100000 $B/sanjo.bin > $OUT/old_app.bin && \
         $PY base/tools/fm1pkg_make.py $OUT/old_app.bin $B/loader/ota.bin $OUT/old.fwsc >/dev/null && \

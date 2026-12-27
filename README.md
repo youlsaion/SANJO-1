@@ -14,6 +14,10 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 
 **EN** · SANJO-1 builds on Charles Vestal’s AMB-1. In Sanmun, a gong opens the piece. Wind and plucked strings pick up each other’s last notes, leaving room for stream sounds, wind and fading resonance.
 
+> **[v0.8.1 · 부팅과 업데이트 화면 / Startup and update screens](docs/SANJO-1.md#title)**<br>
+> 첫 소리와 함께 표지가 나타납니다. 버튼이나 건반을 누르거나 노브를 돌리면 곧바로 연주 화면을 조작할 수 있습니다.<br>
+> **EN** · The cover appears as playback begins. The first button, key or knob action skips it and controls the instrument.
+
 > **v0.8.0 · 서울과 아홉 가지 풍경 / Seoul and nine scenes**<br>
 > 산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울이 열립니다. 한강 야경 위로 피리와 가야금이 짧은 가락을 주고받습니다.<br>
 > **EN** · Turn PRESETS one step left from Sanmun for Seoul. Piri and gayageum trade short phrases over the Han River at night. [풍경 모음 · Gallery](docs/SANJO-1.md#seoul)<br>
@@ -76,6 +80,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.7.0** Call and response · 관악기와 현악기의 문답, 자연음과 잔향이 남는 쉼
 - **0.7.1** Display and controls · 산수화와 정간보 기반 화면, 조작과 접근성
 - **0.8.0** Seoul and nine scenes · 서울 프리셋과 곡별 풍경
+- **0.8.1** Startup and update screens · 부팅과 업데이트 화면
 - **0.9–1.0** Hardware validation and distribution · 실기 검증, 설치 패키지, 웹 데모
 
 ## 문서 작성 · Documentation

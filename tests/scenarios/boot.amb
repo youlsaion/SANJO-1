@@ -1,0 +1,47 @@
+wait 250
+expect title 1
+expect playing 1
+shot fade.png
+wait 600
+expect brightness 32
+shot title.png
+wait 1900
+expect title 1
+shot out.png
+wait 350
+expect title 0
+shot garden.png
+reboot
+wait 120
+expect title 1
+tap ENV
+wait 50
+expect title 0
+expect view 1
+reboot
+wait 800
+spin K1 2
+expect title 0
+expect par28 67
+reboot
+wait 2600
+turn PRESET -1
+expect title 0
+expect piece 8
+reboot
+wait 100
+turn SELECT 1
+expect title 0
+reboot
+wait 100
+turn ALGO 1
+expect title 0
+reboot
+wait 100
+tapkey w1
+expect title 0
+reboot
+wait 100
+tap PLAY
+expect title 0
+expect playing 0
