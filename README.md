@@ -3,7 +3,7 @@
 **Generative Korean ambient music for the M-VAVE FM-1**<br>
 **스스로 연주하는 국악 앰비언트 신시사이저**
 
-[Listen / 비교 음원](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav) · [v0.1.0 release](https://github.com/youlsaion/SANJO-1/releases/tag/v0.1.0) · [개발 로드맵](docs/SANJO-1.md)
+[Listen / 비교 음원](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav) · [v0.1.0 release](https://github.com/youlsaion/SANJO-1/releases/tag/v0.1.0) · [개발 로드맵](docs/SANJO-1.md#roadmap)
 
 <img src="docs/img/sanjo-1.png" width="540" alt="SANJO-1 · A gayageum, a brass gong and a wind instrument in the shadow of a lattice window">
 
@@ -56,7 +56,12 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.1** Modal engine, microtuning and drone · 선법, 음별 센트 보정, 중심음 드론
 - **0.2** Sigimsae · 농현, 추성, 퇴성
 - **0.3** Temple Gate · 징, 대금, 가야금 합성
-- **0.4–0.6** Rhythm, space, instruments and display · 장단, 여백, 악기 확장, 화면
+- **0.4.0** Rhythm and space · 여백과 장단, 바람과 울림 구현
+- **0.4.1** Hardware mix tuning · FM-1 실기 청취 기반 밸런스 조정
+- **0.5** Nature sounds · 풍경 소리, 물소리, 바람
+- **0.6** Instruments and regional modes · 거문고·아쟁·피리·편종·편경과 토리
+- **0.7** Display and controls · 산수화와 정간보 기반 화면, 조작과 접근성
+- **0.8** Korean landscape presets · 한국적 풍경 테마의 전용 프리셋
 - **0.9–1.0** Hardware validation and distribution · 실기 검증, 설치 패키지, 웹 데모
 
 ## Development · 개발 환경
