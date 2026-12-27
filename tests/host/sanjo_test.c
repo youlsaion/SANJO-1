@@ -207,7 +207,7 @@ static void check_gestures(void)
     assert(silk_gesture(MODE_PYEONGJO, 5, 1) == SILK_CHU);
     assert(silk_gesture(MODE_GYEMYEON, 10, 1) == SILK_BREAK);
     assert(silk_gesture(MODE_MENARI, 10, 1) == SILK_TOE);
-    for (int mode = MODE_PYEONGJO; mode <= MODE_MENARI; ++mode) {
+    for (int mode = MODE_PYEONGJO; mode < EN_NMODES; ++mode) {
         apply(P_MODE, mode);
         apply(P_SIGIMSAE, 100);
         apply(P_TUNE, -50);
@@ -331,6 +331,42 @@ static void check_sanmun(void)
     assert(!temple.strike && !temple.silk[0].note && !temple.flute.note);
 }
 
+static void check_instruments(void)
+{
+    int32_t out[512];
+    apply(P_PADTONE, 2);
+    apply(P_MODE, MODE_YUKJA);
+    apply(P_SIGIMSAE, 100);
+    apply(P_ROOT, 0);
+    apply(P_TUNE, -50);
+    pool_set(EN_MODE_POOL[MODE_YUKJA]);
+    assert(silk_gesture(MODE_YUKJA, 0, 1) == SILK_YO);
+    assert(silk_gesture(MODE_YUKJA, 5, 1) == SILK_OPEN);
+    assert(silk_gesture(MODE_YUKJA, 8, 1) == SILK_YUKJA);
+    for (int i = 0; i < 24; ++i) {
+        apply(P_WIND, i & 1);
+        apply(P_PLUCK, (i >> 1) & 1);
+        apply(P_BOW, (i >> 2) & 1);
+        apply(P_CHIME, i / 8);
+        temple_reset();
+        play_start(1);
+        jing_strike(1);
+        daegeum_note(68, 6);
+        silk_pluck(36, .95f, 0);
+        assert(temple.chime == i / 8 && temple.flute.piri == (i & 1));
+        assert(temple.silk[0].stick == (unsigned)((i >> 1) & 1));
+        for (int k = 0; k < 100; ++k) {
+            render_chunk(out, 256, 4096);
+            assert(temple.silk[0].lag > 0 && temple.silk[0].lag < 1020);
+            assert(temple.bowed == ((i >> 2) & 1));
+            for (int j = 0; j < 256; ++j)
+                assert(isfinite(mixl[j]) && isfinite(mixr[j]));
+        }
+        play_stop();
+    }
+    quiet();
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -340,7 +376,7 @@ int main(void)
     assert(params[P_MODE] == MODE_PYEONGJO && mask == 0x2A5);
     en_init();
     en_play(1);
-    for (int mode = MODE_PYEONGJO; mode <= MODE_MENARI; mode++) {
+    for (int mode = MODE_PYEONGJO; mode < EN_NMODES; mode++) {
         for (int root = 0; root < 12; root++) {
             check_mode(mode, root, EN_MODE_POOL[mode]);
             check_mode(mode, root, 0x43); /* custom pool with no fifth */
@@ -374,6 +410,7 @@ int main(void)
     check_gestures();
     check_breath();
     check_space();
-    puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
+    check_instruments();
+    puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

@@ -1,0 +1,41 @@
+wait 300
+tap LFO
+tap LFO
+spin K2 9
+storev7
+reboot
+wait 300
+expect par33 79
+expect par35 0
+expect par36 0
+expect par37 0
+expect par38 0
+tap ENV
+tap ENV
+expect view 8
+spin K1 1
+spin K2 1
+spin K3 1
+spin K4 2
+turn ALGO 3
+expect par20 11
+wait 1600
+shot timbre.png
+tap SAVE
+reboot
+wait 300
+expect par33 79
+expect par35 1
+expect par36 1
+expect par37 1
+expect par38 2
+expect pool 0x5A1
+wait 24000
+tap ENV
+tap ENV
+turn PRESET 1
+expect view 1
+expect par35 0
+turn PRESET -1
+expect par35 1
+expect par38 2

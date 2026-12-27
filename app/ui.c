@@ -15,9 +15,9 @@
 #include "fastmath.h"
 
 /* the pages, one a layer (a button each); SELECT steps through them in this order */
-enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_NATURE, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup", "Nature"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_LFO};
+enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_NATURE, V_TIMBRE, NVIEWS };
+static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup", "Nature", "Timbre"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_LFO, B_ENV};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
@@ -29,6 +29,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
     {P_ROOT, P_TUNE, P_MIDI, K_LEDS},
     {P_EAVES, P_STREAM, P_LEAVES, P_BARAM},
+    {P_WIND, P_PLUCK, P_BOW, P_CHIME},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -39,6 +40,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Tune", "MIDI out", "Lights"},
     {"Eaves", "Stream", "Leaves", "Baram"},
+    {"Wind", "Pluck", "Low", "Strike"},
 };
 
 /* the screen's colours: the cover of Ambient 1: Music for Airports (1978), as the web app and the site.
@@ -157,9 +159,10 @@ static int temple_mode(void) { return sanjo_mode() && proj.par[P_PADTONE] == 2; 
 static const char *view_name(int view)
 {
     if (temple_mode()) {
-        if (view == V_PAD) return "Daegeum";
-        if (view == V_BELLS) return "Gayageum";
-        if (view == V_PULSE) return "Jing";
+        if (view == V_PAD) return proj.par[P_WIND] ? "Piri" : "Daegeum";
+        if (view == V_BELLS) return proj.par[P_PLUCK] ? "Geomungo" : "Gayageum";
+        if (view == V_PULSE) return proj.par[P_CHIME] == 2 ? "Pyeongyeong" : proj.par[P_CHIME] ? "Pyeonjong" : "Jing";
+        if (view == V_BASS && proj.par[P_BOW]) return "Ajaeng";
     }
     return VIEW_NAME[view];
 }
@@ -342,7 +345,9 @@ static void button(int b)
     int v;
     for (v = 0; v < NVIEWS; v++)                 /* a page's button: its page */
         if (VIEW_BTN[v] == b) {
-            set_view(v == V_BASS && ui.view == V_BASS && temple_mode() ? V_NATURE : v);
+            if (temple_mode() && ui.view == v && v == V_BASS) v = V_NATURE;
+            else if (temple_mode() && ui.view == v && v == V_PAD) v = V_TIMBRE;
+            set_view(v);
             return;
         }
     switch (b) {
@@ -468,7 +473,7 @@ static void input(void)
             }
         } else {
             int v = (int)ui.view + (e > 0 ? 1 : -1);
-            if (v >= 0 && v < NVIEWS && (v != V_NATURE || temple_mode()))
+            if (v >= 0 && v < NVIEWS && (v < V_NATURE || temple_mode()))
                 set_view(v);
         }
         ui.turn_t = plat_ms();
@@ -491,7 +496,7 @@ static void input(void)
         say("RESET", piece_name(proj.piece));
         mark_dirty();
     }
-    if (ui.view == V_NATURE && !temple_mode()) set_view(V_BASS);
+    if (ui.view >= V_NATURE && !temple_mode()) set_view(ui.view == V_NATURE ? V_BASS : V_PAD);
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
             turn(EN_K1 + (int)i, view_knob(ui.view, i), e);
@@ -906,18 +911,22 @@ static int help_lines(int b, const char *l[HELP_LINES])
             L("SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
         }
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L(temple_mode() ? "DAEGEUM" : "THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
-    case B_ARP: L(temple_mode() ? "GAYAGEUM" : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
+    case B_ENV:
+        if (temple_mode()) {
+            L("WIND / TIMBRE"); L("TAP AGAIN TO PICK VOICES"); L("WIND, PLUCK, LOW, STRIKE");
+        } else { L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); }
+        break;
+    case B_ARP: L(temple_mode() ? (proj.par[P_PLUCK] ? "GEOMUNGO" : "GAYAGEUM") : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO:
         if (temple_mode()) {
-            L("BASS / NATURE");
+            L(proj.par[P_BOW] ? "AJAENG / NATURE" : "BASS / NATURE");
             L("TAP AGAIN FOR NATURE");
             L("EAVES, STREAM, LEAVES, BARAM");
         } else {
             L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH");
         }
         break;
-    case B_SEQ: L(temple_mode() ? "JING" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
+    case B_SEQ: L(temple_mode() ? "JING / CHIMES" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
     case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
@@ -1039,7 +1048,7 @@ static void draw_knobs(void)
             arc(cx, 37, 12, hi > lo ? (float)(v - lo) / (float)(hi - lo) : 0.0f, K_LINE, fill, bg, lo < 0);
         }
         knob_text(k, t);
-        if (k == P_JANGDAN && text_w(&FONT_B, t) > 54)
+        if ((k == P_JANGDAN || ui.view == V_TIMBRE) && text_w(&FONT_B, t) > 54)
             text_c(cx, 52, &FONT_XS, t, hot ? K_ACC : K_TEXT);
         else
             text_c(cx, 50, &FONT_B, t, hot ? K_ACC : K_TEXT);

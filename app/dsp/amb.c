@@ -13,12 +13,12 @@
 
 const char *const EN_NOTE_NAME[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 const char *const EN_MODE_NAME[EN_NMODES] = {"Ionian", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Aeolian",
-                                             "Pent maj", "Pent min", "Pyeongjo", "Gyemyeon", "Menari"};
+                                             "Pent maj", "Pent min", "Pyeongjo", "Gyemyeon", "Menari", "Yukja"};
 #define B(a, b, c, d, e, f, g) (1u << (a) | 1u << (b) | 1u << (c) | 1u << (d) | 1u << (e) | 1u << (f) | 1u << (g))
 const uint16_t EN_MODE_POOL[EN_NMODES] = {
     B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 9, 10), B(0, 1, 3, 5, 7, 8, 10), B(0, 2, 4, 6, 7, 9, 11),
     B(0, 2, 4, 5, 7, 9, 10), B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 4, 7, 9, 9, 9),  B(0, 3, 5, 7, 10, 10, 10),
-    [MODE_PYEONGJO] = 0x2A5, [MODE_GYEMYEON] = 0x4A9, [MODE_MENARI] = 0x4A9};
+    [MODE_PYEONGJO] = 0x2A5, [MODE_GYEMYEON] = 0x4A9, [MODE_MENARI] = 0x4A9, [MODE_YUKJA] = 0x5A1};
 #undef B
 const uint8_t EN_LOOP_LEN[EN_NLOOP] = {13, 17, 23, 29};
 const uint8_t EN_DRUM_N[EN_NDRUM] = {16, 12, 7};
@@ -35,6 +35,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Sigimsae", 0, 100, 65},
     {"Yeobaek", 0, 100, 50}, {"Jangdan", 0, 3, 0}, {"Baram", 0, 100, 12},
     {"Eaves", 0, 100, 70}, {"Stream", 0, 100, 70}, {"Leaves", 0, 100, 70},
+    {"Wind", 0, 1, 0}, {"Pluck", 0, 1, 0}, {"Low", 0, 1, 0}, {"Strike", 0, 2, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -96,7 +97,11 @@ void en_param_text(int i, int v, char *b)
     static const char *const ONOFF[2] = {"Off", "On"};
     const char *s = 0;
     static const char *const rhythm[] = {"Free", "Jinyang", "Gutgeori", "Semachi"};
-    if (i == P_JANGDAN)
+    if (i == P_WIND) s = v ? "Piri" : "Daegeum";
+    else if (i == P_PLUCK) s = v ? "Geomungo" : "Gayageum";
+    else if (i == P_BOW) s = v ? "Ajaeng" : "Drone";
+    else if (i == P_CHIME) s = v == 2 ? "P.Gyeong" : v ? "P.Jong" : "Jing";
+    else if (i == P_JANGDAN)
         s = rhythm[(unsigned)v < 4 ? v : 0];
     else if (i == P_ETIME)
         s = ETIME_NAME[(unsigned)v < 6u ? v : 0];
@@ -356,7 +361,8 @@ int en_mode_cents(int mode, int relative_pc)
     static const int8_t cents[EN_NMODES][12] = {
         [MODE_PYEONGJO] = {[2] = 4, [5] = -2, [7] = 2, [9] = -16},
         [MODE_GYEMYEON] = {[3] = 16, [5] = -2, [7] = 2, [10] = -4},
-        [MODE_MENARI]   = {[3] = 10, [5] = -2, [7] = 2, [10] = -12}
+        [MODE_MENARI]   = {[3] = 10, [5] = -2, [7] = 2, [10] = -12},
+        [MODE_YUKJA]    = {[5] = -2, [7] = 2, [8] = 14, [10] = -4}
     };
     return (unsigned)mode < EN_NMODES && (unsigned)relative_pc < 12 ? cents[mode][relative_pc] : 0;
 }
@@ -649,10 +655,11 @@ volatile uint8_t en_colour;
 static uint8_t phrase_pos[EN_NLOOP], variant[EN_NLOOP];
 static int phrase_step(int l, int off)
 {
-    static const uint8_t paths[3][2][6] = {
+    static const uint8_t paths[EN_NMODES - MODE_PYEONGJO][2][6] = {
         {{0, 2, 5, 9, 7, 0}, {5, 7, 9, 7, 5, 0}},
         {{7, 5, 3, 5, 3, 0}, {3, 7, 10, 7, 3, 0}},
-        {{5, 7, 12, 10, 7, 0}, {7, 12, 10, 7, 5, 0}}
+        {{5, 7, 12, 10, 7, 0}, {7, 12, 10, 7, 5, 0}},
+        {{0,5,8,7,5,0},{5,10,8,7,5,0}}
     };
     int pos = phrase_pos[l], s;
     if (!pos)
@@ -682,7 +689,7 @@ static void pad_retarget(void)                  /* the chord's tones to the four
     if (sanjo()) {
         /* Sustain the tonic and fifth, move one colour tone per breath.
          * When the player edits the pool, only use the remaining degrees. */
-        static const uint8_t colour[3][4] = {{5, 9, 5, 2}, {3, 5, 10, 5}, {5, 10, 5, 3}};
+        static const uint8_t colour[EN_NMODES - MODE_PYEONGJO][4] = {{5, 9, 5, 2}, {3, 5, 10, 5}, {5, 10, 5, 3}, {5, 8, 10, 5}};
         int root = par[P_ROOT], anchor = (pool & (1u << 7)) ? 7 : steps[nsteps - 1];
         int s = colour[par[P_MODE] - MODE_PYEONGJO][deg % 4];
         chord_pcs[0] = root;
@@ -1731,6 +1738,18 @@ static void render_pad(uint32_t n)
     pad_bus(n);
 }
 
+static inline float bass_transition(float x, int change)
+{
+    if (change) temple.offset = temple.previous_low - x;
+    if (temple.offset != 0) {
+        x += temple.offset;
+        temple.offset *= .994f;
+        if (temple.offset > -1e-7f && temple.offset < 1e-7f) temple.offset = 0;
+    }
+    temple.previous_low = x;
+    return x;
+}
+
 static void render_bass(uint32_t n)
 {
     uint32_t j;
@@ -1744,6 +1763,42 @@ static void render_bass(uint32_t n)
     }
     bass.note += (bass.target - bass.note) * fm_minf((float)n * glide_k, 1.0f);   /* Glide */
     inc = mtof(bass.note) * (1.0f / EN_SR);
+    /* Cancel the amplitude step when changing drone timbre without
+     * computing a second oscillator during the transition. */
+    int bowed = sanmun() && par[P_BOW];
+    int changed = bowed != temple.bowed;
+    temple.bowed = bowed;
+    if (bowed) {
+        float dt = (float)n / EN_SR;
+        temple.drift += dt * .137f;
+        if (temple.drift >= 1) temple.drift -= 1;
+        temple.stroke += dt * (.24f + .038f * sine(temple.drift));
+        if (temple.stroke >= 1) temple.stroke -= 1;
+        float arc = sine(temple.stroke * .5f);
+        float reversal = 1 - smooth01(arc * 5);
+        float hand = sine(temple.drift * 27 + .15f * (1 + sine(temple.drift * 4)));
+        float push = smooth01(temple.stroke * 6) * (1 - smooth01((temple.stroke - .36f) * 4));
+        float pressure = .62f + .32f * arc - .32f * reversal + .05f * hand;
+        inc *= 1 + .00037f * (float)par[P_SIGIMSAE] *
+                (hand * arc * (.45f + push) + 1.36f * push - reversal);
+        float width = .024f + 2 * inc + .075f * (1 - pressure) + .011f * hand;
+        float slope = 2 / width, back = 2 / (1 - width);
+        for (j = 0; j < n; ++j) {
+            float x = ajaeng_sample(ph, slope, back, pressure, reversal);
+            ph += inc;
+            if (ph >= 2) ph -= 2;
+            amp += (tgt - amp) * (tgt > 0 ? .000054f : .000029f);
+            x *= amp * g;
+            x = bass_transition(x, changed && j == 0);
+            mixl[j] += x;
+            mixr[j] += x;
+            rsend[j] += .19f * x;
+        }
+        bass.ph = ph;
+        bass.amp = amp;
+        en_bass_level = amp;
+        return;
+    }
     for (j = 0; j < n; j++) {
         float x = sine(ph) * 0.75f + sine(ph * 0.5f + 0.25f) * 0.45f + sine(ph * 2.0f) * 0.12f;
         ph += inc;
@@ -1751,6 +1806,7 @@ static void render_bass(uint32_t n)
             ph -= 2.0f;
         amp += (tgt - amp) * rate;
         x *= amp * g;
+        if (sanmun()) x = bass_transition(x, changed && j == 0);
         mixl[j] += x;
         mixr[j] += x;
         rsend[j] += x * 0.08f;

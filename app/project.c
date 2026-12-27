@@ -196,6 +196,34 @@ static void from_v6(const project_v6_t *o)
     }
 }
 
+/* v0.5.1 saved the three Nature levels. */
+#define V7_NPARAMS 35
+typedef struct {
+    int16_t par[V7_NPARAMS];
+    uint16_t pool;
+} slot_v7_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V7_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v7_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v7_t;
+
+static void from_v7(const project_v7_t *o)
+{
+    project_defaults();
+    proj.piece = o->piece;
+    proj.leds = o->leds;
+    proj.pool = o->pool;
+    memcpy(proj.par, o->par, sizeof o->par);
+    for (int i = 0; i < NPIECES; i++) {
+        memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
+        proj.slot[i].pool = o->slot[i].pool;
+    }
+}
+
 int project_load(void)
 {
     static union {
@@ -204,11 +232,14 @@ int project_load(void)
         project_v4_t v4;
         project_v5_t v5;
         project_v6_t v6;
+        project_v7_t v7;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(OBJ_PROJ, &buf, sizeof buf);
-    if (n >= (int)sizeof buf.v6 && buf.now.magic == PROJ_MAGIC && buf.now.format == 6u)
+    if (n >= (int)sizeof buf.v7 && buf.now.magic == PROJ_MAGIC && buf.now.format == 7u)
+        from_v7(&buf.v7);
+    else if (n >= (int)sizeof buf.v6 && buf.now.magic == PROJ_MAGIC && buf.now.format == 6u)
         from_v6(&buf.v6);
     else if (n >= (int)sizeof buf.v5 && buf.now.magic == PROJ_MAGIC && buf.now.format == 5u)
         from_v5(&buf.v5);

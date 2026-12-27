@@ -40,6 +40,7 @@ int main(int argc, char **argv)
             params[P_PADTONE] = 0;
         } else {
             int layer = !strcmp(argv[3], "jing") ? P_PULSE : !strcmp(argv[3], "daegeum") ? P_PAD
+                      : !strcmp(argv[3], "bass") ? P_BASS
                       : !strcmp(argv[3], "gayageum") ? P_BELLS : -1;
             if (layer < 0) return 2;
             for (i = P_PAD; i <= P_PULSE; i++)
@@ -67,6 +68,17 @@ int main(int argc, char **argv)
         nature_mask = atoi(getenv("SOLO"));
 #endif
         for (i = P_PAD; i <= P_PULSE; i++) params[i] = 0;
+    }
+#endif
+#ifdef SANJO_TIMBRE
+    const char *choices = getenv("VOICES");
+    if (choices) {
+        if (strlen(choices) != 4) return 2;
+        for (i = 0; i < 4; ++i) {
+            int value = choices[i] - '0';
+            if (value < 0 || value > (i == 3 ? 2 : 1)) return 2;
+            params[P_WIND + i] = (int16_t)value;
+        }
     }
 #endif
     en_seed(101);

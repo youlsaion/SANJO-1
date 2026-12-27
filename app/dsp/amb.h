@@ -38,7 +38,7 @@
 
 /* modes: pools relative to the root (bit i: root + i semitones) */
 enum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_PENT_MAJ,
-       MODE_PENT_MIN, MODE_PYEONGJO, MODE_GYEMYEON, MODE_MENARI, EN_NMODES };
+       MODE_PENT_MIN, MODE_PYEONGJO, MODE_GYEMYEON, MODE_MENARI, MODE_YUKJA, EN_NMODES };
 int en_mode_cents(int mode, int relative_pc);
 extern const char *const EN_MODE_NAME[EN_NMODES];
 extern const uint16_t EN_MODE_POOL[EN_NMODES];
@@ -59,6 +59,7 @@ enum {
     P_SIGIMSAE,                                       /* SANJO colour voice, 0 = v0.1 pitch */
     P_YEOBAEK, P_JANGDAN, P_BARAM,                   /* Sanmun phrasing and air */
     P_EAVES, P_STREAM, P_LEAVES,                   /* independent nature levels */
+    P_WIND, P_PLUCK, P_BOW, P_CHIME,              /* Sanmun instrument choices */
     P_NPARAMS
 };
 typedef struct {

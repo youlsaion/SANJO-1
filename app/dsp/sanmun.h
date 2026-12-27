@@ -8,10 +8,11 @@ typedef struct {
     float phase, inc, amp, decay;
 } gong_mode_t;
 typedef struct {
-    float line[512], period, lag, last, loss, attack, strength, dc;
+    float line[1024], period, lag, last, loss, attack, strength, dc;
     float finger, bridge, prev, lag_step;
     float dispersion, damping, contact, rate;
-    unsigned w, age, gesture;
+    unsigned w, age, gesture, stick;
+    float knock, fret, bamboo[2];
     float depth, hand, output, carry;
     int note;
 } silk_t;
@@ -19,7 +20,8 @@ typedef struct {
     float ph, pitch, target, amp, pressure, vib, slow, air_bp, air_lp;
     float inc, cutoff, gate, duration, age, bow, depth, chiff, flutter;
     float breath, membrane, membrane_bp, membrane_f, warmth, slur;
-    int note;
+    float bore, bore_bp, dc;
+    int note, piri, role;
 } flute_t;
 
 enum { SAN_JING, SAN_BREATH, SAN_REPLY, SAN_TAIL };
@@ -38,8 +40,13 @@ static struct {
     int roll_root, roll_mode, roll_oct;
     float gong_air, reed_air, silk_air, gong_low, reed_low, silk_low, room;
     unsigned room_pos, room_valid;
-    uint32_t seed;
+    uint32_t seed, rosin;
+    float bow[7], stroke, drift;
+    int chime, bowed;
+    float previous_low, offset;
 } temple;
+
+#include "timbre.h"
 
 static inline float temple_noise(void)
 {
@@ -66,6 +73,8 @@ static void temple_reset(void)
     for (unsigned i = 0; i < sizeof temple; i++)
         p[i] = 0;
     temple.seed = 0x52a57u;
+    temple.rosin = 0x9317u;
+    temple.flute.role = -1;
     temple.yard.random = 0xb33f103u;
     temple.yard.rest = 1250;
     temple.gong_age = 30.0f;
@@ -88,7 +97,9 @@ static void jing_strike(float velocity)
      * Keep the lowest partial above 47 Hz across transpositions. */
     base *= base > 126.0f ? 0.75f : 1.0f;
     float shine = 0.5f + 0.01f * (float)par[P_HATS];
-    for (int i = 0; i < 14; i++) {
+    temple.chime = par[P_CHIME];
+    if (temple.chime) chime_start(temple.chime == 2, velocity, shine);
+    else for (int i = 0; i < 14; i++) {
         gong_mode_t *g = &temple.gong[i];
         g->phase = (float)i * 0.331f;
         g->phase -= (int)g->phase;
@@ -107,6 +118,7 @@ static void jing_strike(float velocity)
 
 static inline float jing_sample(float hiss)
 {
+    if (temple.chime) return chime_sample(hiss);
     if (temple.gong_age > 18.0f)
         return 0;
     float sum = 0;
@@ -136,7 +148,7 @@ static inline float jing_sample(float hiss)
 
 /* Creative playing profiles, indexed by pitch relative to the tonic.
  * Latch the gesture on attack. A mode change must not bend ringing notes. */
-enum { SILK_OPEN, SILK_YO, SILK_JEON, SILK_CHU, SILK_TOE, SILK_BREAK };
+enum { SILK_OPEN, SILK_YO, SILK_JEON, SILK_CHU, SILK_TOE, SILK_BREAK, SILK_YUKJA };
 
 static unsigned silk_gesture(int mode, int pc, int strong)
 {
@@ -149,6 +161,9 @@ static unsigned silk_gesture(int mode, int pc, int strong)
         if (pc == 3) return strong ? SILK_YO : SILK_JEON;
         if (pc == 5) return strong ? SILK_CHU : SILK_TOE;
         if (pc == 7) return SILK_YO;
+    } else if (mode == MODE_YUKJA) {
+        if (pc == 0) return SILK_YO;
+        if (pc == 8) return SILK_YUKJA;
     } else if (mode == MODE_MENARI) {
         if (pc == 10 || pc == 5 || pc == 3) return SILK_TOE;
         if (pc == 7) return strong ? SILK_CHU : SILK_JEON;
@@ -168,6 +183,9 @@ static float silk_cents(const silk_t *s, float t)
     case SILK_TOE:
         shape = -165 * smooth01((t - 0.16f) * 2.65f);
         break;
+    case SILK_YUKJA:
+        shape = -100 * smooth01((t - 0.042f) * 6.4f);
+        return shape * fm_minf(1, s->hand * 1.6f);
     case SILK_BREAK:
         shape = 192 * (1 - smooth01((t - 0.072f) * 15))
               - 26 * smooth01((t - 0.138f) * 28) * (1 - smooth01((t - 0.175f) * 10));
@@ -213,6 +231,8 @@ static void silk_pluck(int note, float velocity, int flick)
 
     s->age = s->w = 0;
     s->strength = velocity;
+    s->stick = par[P_PLUCK];
+    s->knock = s->fret = s->bamboo[0] = s->bamboo[1] = 0;
     s->last = s->dc = s->dispersion = s->contact = 0;
     s->attack = 0.16f + 0.24f * btone;
     s->finger = s->bridge = s->prev = s->lag_step = 0;
@@ -225,6 +245,14 @@ static void silk_pluck(int note, float velocity, int flick)
     if (flick) s->gesture = SILK_OPEN;
     float pos = (velocity <= 0.8f && r < 0.45f ? 0.055f : 0.092f) + 0.055f * r;
     if (flick) pos = 0.049f + 0.024f * r;
+    if (s->stick) {
+        /* Suldae hits nearer the bridge. A heavier string damps highs
+         * sooner and the short downward stroke briefly rattles the fret. */
+        pos = .038f + .033f * r;
+        s->attack = .55f + .14f * btone;
+        s->damping = .38f + .28f * btone;
+        s->loss = fm_expf(-6.9f * s->period / (EN_SR * (1.7f + .75f * btone)));
+    }
     s->depth = (mode == MODE_PYEONGJO ? 0.52f : 1.0f) * (0.88f + 0.12f * r)
              * (0.65f + 0.35f * velocity);
     s->hand = 0.01f * (float)par[P_SIGIMSAE];
@@ -242,7 +270,9 @@ static void silk_pluck(int note, float velocity, int flick)
         float tri = t < pos ? t / pos : (1.0f - t) / (1.0f - pos);
         float pulse = t < pos ? t / pos : (t < 2 * pos ? 2 - t / pos : 0);
         rub += 0.42f * (noise - rub);
-        s->line[(512 - k) & 511] = 1.03f * (tri - 0.5f)
+        s->line[(1024 - k) & 1023] = s->stick
+            ? 1.17f * (tri - .5f) + 1.23f * (pulse - pos) + .22f * rub
+            : 1.03f * (tri - 0.5f)
             + (0.68f + 0.38f * btone) * (pulse - pos) + 0.13f * rub;
     }
     en_loop_glow[temple.pick % 4] = 1;
@@ -270,14 +300,14 @@ static inline float silk_sample(silk_t *s, float hiss)
     }
     s->lag += s->lag_step;
     unsigned d = (unsigned)s->lag, r = s->w - d;
-    float a = s->line[r & 511], b = s->line[(r - 1) & 511];
+    float a = s->line[r & 1023], b = s->line[(r - 1) & 1023];
     float x = a + (b - a) * (s->lag - (float)d);
     /* Symmetric three-tap loss with unity DC gain, then a dispersive allpass for the upper modes. */
     float y = s->last + (1 - s->damping) * (0.5f * (x + s->contact) - s->last);
     s->contact = s->last;
     float ap = 0.48f * y + s->dispersion;
     s->dispersion = y - 0.48f * ap;
-    s->line[s->w++ & 511] = s->loss * ap;
+    s->line[s->w++ & 1023] = s->loss * ap;
     s->last = x;
     s->finger += 0.42f * (hiss - s->finger);
     s->bridge += 0.16f * (x - s->prev - s->bridge);
@@ -288,7 +318,23 @@ static inline float silk_sample(silk_t *s, float hiss)
     /* The pluck already peaks near the reed on the FM-1. Bring up
      * the ringing string over 45 ms, leaving the first click intact. */
     float sustain = 1 + 0.31f * fm_minf(1, (float)s->age * (1.0f / 1985));
-    float out = sustain * s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
+    float out;
+    if (s->stick) {
+        s->knock += .14f * (s->finger - s->knock);
+        float buzz = fm_maxf(0, x - .4f);
+        s->fret += .25f * (buzz - s->fret);
+        /* A brief resonant knock followed by a lighter fret contact. */
+        float knock = 0;
+        if (s->age < 2300) {
+            s->bamboo[0] += .235f * s->bamboo[1];
+            s->bamboo[1] += .235f * (s->finger - s->bamboo[0] - .21f * s->bamboo[1]);
+            knock = s->attack * (1.54f * s->bamboo[1] + 1.4f * s->knock);
+        }
+        out = s->strength * ((1.08f + .36f * sustain) * (x - s->dc) + .70f * s->bridge
+            + 1.53f * (buzz - s->fret) + knock);
+    } else {
+        out = sustain * s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
+    }
     if (s->age < 48) out = s->carry + (out - s->carry) * ((float)s->age / 48);
     s->output = out;
     return out;
@@ -306,6 +352,8 @@ static void daegeum_note(int note, int length)
     flute_t *f = &temple.flute;
     if (f->note)
         midi(0x80, f->note, 0);
+    f->piri = par[P_WIND];
+    f->role = par[P_MODE] == MODE_YUKJA ? (note + 12 - par[P_ROOT]) % 12 : -1;
     f->target = tuned(note);
     if (f->amp < 0.02f)
         f->pitch = f->target;
@@ -334,13 +382,18 @@ static void flute_control(flute_t *f, float dt)
     float fall = smooth01(1.0f - left * 3.4f) * smooth01(f->duration - 0.5f);
     float bend = yo * (par[P_MODE] == MODE_PYEONGJO ? 0.25f : 0.42f)
                - (0.78f - 0.54f * f->slur) * rise - (par[P_MODE] == MODE_MENARI ? 0.96f : 0.54f) * fall;
-    f->inc = mtof(f->pitch + bend * f->depth) / EN_SR;
+    if (f->role == 0) bend = .84f * yo - .38f * rise;
+    if (f->role == 5) bend = .075f * yo;
+    if (f->role == 8) bend = -.10f * rise;
+    float turn = f->role == 8 ? smooth01((t - .045f) * 4.8f) * fm_minf(1, f->depth * 1.6f) : 0;
+    f->inc = mtof(f->pitch + bend * f->depth - turn) / EN_SR;
     f->cutoff = fm_clampf(26.0f * f->inc, 0.14f, 0.53f);
     f->membrane_f = fm_clampf(0.145f + 9.8f * f->inc, 0.17f, 0.42f);
     float arc = smooth01(t * 2.3f) * smooth01(left * 2.4f);
     f->pressure = f->gate * (0.66f + 0.35f * arc - 0.21f * rise + 0.075f * yo + 0.06f * sine(f->slow));
     f->flutter = 1.0f - 0.30f * motion * (1.0f - sine(3.11f * f->slow));
     f->bow = 1.0f / (EN_SR * (0.028f + 0.00085f * swell));
+    if (f->piri) f->bow *= 1.85f;
     f->age += dt;
 }
 
@@ -353,6 +406,7 @@ static inline float flute_sample(flute_t *f, float hiss)
     if (f->ph >= 1) f->ph -= 1;
     float wind = f->air_bp;
     f->breath += 0.006f * (hiss - f->breath);
+    if (f->piri) return piri_sample(f, wind);
     float p = f->ph + 1.0f + wind * 0.0026f + 0.042f * f->breath;
     float fundamental = sine(p);
     float body = fundamental + (0.16f + 0.17f * f->amp) * sine(2 * p + 0.15f)
@@ -391,10 +445,11 @@ static void temple_next(void)
  * Degrees are resolved at performance time, including edited pools. */
 static void silk_answer(int base)
 {
-    static const uint8_t line[3][3][5] = {
+    static const uint8_t line[EN_NMODES - MODE_PYEONGJO][3][5] = {
         {{2,3,2,1,0}, {1,2,3,2,0}, {3,2,1,2,0}},
         {{4,3,2,1,0}, {2,1,2,1,0}, {3,4,3,1,0}},
-        {{4,3,2,1,0}, {3,2,1,2,0}, {2,3,2,1,0}}
+        {{4,3,2,1,0}, {3,2,1,2,0}, {2,3,2,1,0}},
+        {{0,1,3,2,1}, {4,3,2,1,0}, {1,3,2,1,0}}
     };
     int density = par[P_DENSITY];
     int mode = par[P_MODE];
@@ -414,6 +469,7 @@ static void silk_answer(int base)
     int n = temple_note(degree % nsteps, base - 12 + 12 * par[P_BOCT]);
     while (n < 45) n += 12;
     while (n > 83) n -= 12;
+    if (par[P_PLUCK] && n >= 48) n -= 12;
     float vel = !i ? 0.96f : last ? 0.71f : (i == temple.roll_at ? 0.62f : 0.76f);
     vel += 0.04f * frand();
     /* Triple subdivisions are suggestions, not a second clock. */
@@ -491,15 +547,21 @@ static void temple_tick(void)
         break;
     case SAN_BREATH: {
         int i = temple.pos, style = temple.rhythm;
-        if (i == 6 || (!style && !temple.row && i == 5)) {
+        if (i == 6 || (!style && !temple.row && i == 5 && par[P_MODE] < MODE_MENARI)) {
             temple_release();
             temple.stage = SAN_REPLY;
             temple.wait = 1 + space / 8;
             break;
         }
         int d = path[temple.row][i];
-        if (par[P_MODE] == MODE_MENARI && temple.row == 3 && i == 1) d = 3;
+        /* Use the low mi as the relative origin. Sol is a passing
+         * tone on the descent. A reduced custom pool still wraps safely. */
+        static const uint8_t menari[2][6] = {{2,3,4,2,1,0},{0,2,3,2,1,0}};
+        static const uint8_t yukja[2][6] = {{0,1,3,2,1,0},{1,4,3,2,1,1}};
+        if (par[P_MODE] == MODE_MENARI) d = menari[temple.row & 1][i];
+        if (par[P_MODE] == MODE_YUKJA) d = yukja[temple.row & 1][i];
         int length = spans[style][i] + (style ? 0 : irand(3) - 1);
+        if (par[P_MODE] == MODE_MENARI && i == 4) length = 2;
         daegeum_note(temple_note(d, base), length);
         temple.flute.gate *= accent[style][i];
         temple.wait = length - 1;
