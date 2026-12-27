@@ -1,0 +1,34 @@
+# Bring in a v0.1 project, including a non-default mode, tempo and second slot.
+wait 300
+turn ALGO 1
+press HOME
+turn SELECT 2 200
+release HOME
+turn PRESET 1
+spin K1 3
+turn PRESET -1
+storev4
+reboot
+wait 300
+expect par20 9
+expect par18 74
+expect par28 65
+listen
+wait 300
+spin K1 35
+wait 400
+said Sigimsae 100
+expect par28 100
+expect par18 74
+shot sigimsae.png
+turn PRESET 1
+expect par18 63
+expect par28 65
+turn PRESET -1
+expect par28 100
+tap SAVE
+reboot
+wait 300
+expect par28 100
+spin K1 -100
+expect par28 0

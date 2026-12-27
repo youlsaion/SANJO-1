@@ -46,6 +46,50 @@ static void check_mode(int mode, int root, uint32_t mask)
     }
 }
 
+static void check_sigimsae(void)
+{
+    pad_t v = {0};
+    apply(P_MODE, MODE_GYEMYEON);
+    apply(P_ROOT, 2);
+    pool_set(EN_MODE_POOL[MODE_GYEMYEON]);
+    apply(P_SIGIMSAE, 100);
+    v.rate = 32.0f / (8.0f * EN_SR);
+    v.peak = 0.9f;
+    v.note = 65.0f;
+    uint32_t seed = rng;
+    for (int i = 0; i < 120; i++)
+        sigimsae(&v);
+    assert(sigimsae(&v) == -55.0f);
+    v.t = 0.2f;
+    float rise = sigimsae(&v);
+    assert(rise > -55.0f && rise < 0.0f);
+    v.t = 0.45f;
+    float lo = 0, hi = 0;
+    for (int i = 0; i < 1500; i++) {
+        float cents = sigimsae(&v);
+        assert(cents >= -35.0f && cents <= 35.0f);
+        lo = fminf(lo, cents);
+        hi = fmaxf(hi, cents);
+    }
+    assert(lo < -20.0f && hi > 20.0f);
+    v.t = 0.8f;
+    assert(sigimsae(&v) == -62.0f);
+    assert(rng == seed);
+    apply(P_SIGIMSAE, 0);
+    for (int i = 0; i < 120; i++)
+        sigimsae(&v);
+    assert(sigimsae(&v) == 0.0f);
+    apply(P_SIGIMSAE, 100);
+    v.note = 62;
+    assert(sigimsae(&v) == 0.0f);
+    v.note = 69;
+    assert(sigimsae(&v) == 0.0f);
+    v.note = 65;
+    v.rate = 32.0f / (0.5f * EN_SR);
+    v.t = 0.5f;
+    assert(sigimsae(&v) == 0.0f);
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -84,6 +128,7 @@ int main(void)
     en_pool(EN_MODE_POOL[MODE_DORIAN]);
     en_render(out, 256, 4096);
     assert(tuned(67) == 67.0f);
-    puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning ok");
+    check_sigimsae();
+    puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

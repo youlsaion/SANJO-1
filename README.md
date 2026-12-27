@@ -15,6 +15,12 @@ SANJO-1 explores how a sustained drone changes the way a melody feels. Four inde
 > Source and WAV demos only. Device installation and web playback are pending. The inherited build settings, storage map and installer links still belong to AMB-1.<br>
 > 현재는 PC에서 검증한 소스와 WAV 음원을 제공합니다. 실기용 패키지와 웹 에뮬레이터는 준비 중입니다. 기존 문서의 설치 링크는 AMB-1용입니다.
 
+## v0.2 development · 시김새
+
+On the three SANJO modes, HOME knob 1 controls Sigimsae (0–100, default 65). Hold HOME and turn SELECT for tempo. The moving pad note rises into pitch, develops a delayed, irregular vibrato and falls away. The drone and bells stay steady.
+
+평조·계면조·메나리에서 HOME의 첫 노브로 추성·농현·퇴성을 함께 조절합니다. 0은 v0.1의 음높이 움직임을 그대로 유지합니다. [비교 음원 제작 방법과 조작 안내](docs/SANJO-1.md#sigimsae)
+
 ## Listen · 같은 소리, 다른 선법
 
 [Two-minute comparison · 2분 비교 듣기](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav)

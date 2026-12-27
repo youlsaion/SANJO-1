@@ -30,9 +30,11 @@ def main():
     with (nullcontext(args.raw) if args.raw else tempfile.TemporaryDirectory()) as tmp:
         work = Path(tmp)
         if not args.raw:
-            for name in ("amb.c", "amb.h"):
-                (work / name).write_bytes(subprocess.check_output(["git", "show", "9157f76:app/dsp/" + name]))
-            for exe, src in [("original", work), ("sanjo", Path("app/dsp"))]:
+            for exe, rev in [("original", "9157f76"), ("sanjo", "v0.1.0")]:
+                src = work / rev
+                src.mkdir()
+                for name in ("amb.c", "amb.h"):
+                    (src / name).write_bytes(subprocess.check_output(["git", "show", f"{rev}:app/dsp/{name}"]))
                 subprocess.run(["cc", "-O2", "-ffp-contract=off", "-std=c99", "-DEN_HOST",
                                 "-Ibase/include", "-I" + str(src), "tools/listen.c", src / "amb.c",
                                 "-lm", "-o", work / exe], check=True)

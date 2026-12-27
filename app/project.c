@@ -112,16 +112,47 @@ static void from_v3(const project_v3_t *o)
         proj.par[p] = p < V3_NPARAMS ? o->par[p] : r.par[p];
 }
 
+/* SANJO-1 v0.1.0 and AMB-1 format 4 had 28 parameters per slot. */
+#define V4_NPARAMS 28
+typedef struct {
+    int16_t par[V4_NPARAMS];
+    uint16_t pool;
+} slot_v4_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V4_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v4_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v4_t;
+
+static void from_v4(const project_v4_t *o)
+{
+    project_defaults();
+    proj.piece = o->piece;
+    proj.leds = o->leds;
+    proj.pool = o->pool;
+    memcpy(proj.par, o->par, sizeof o->par);
+    for (int i = 0; i < NPIECES; i++) {
+        memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
+        proj.slot[i].pool = o->slot[i].pool;
+    }
+}
+
 int project_load(void)
 {
     static union {
         project_t now;
         project_v3_t v3;
+        project_v4_t v4;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(OBJ_PROJ, &buf, sizeof buf);
-    if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 3u)
+    if (n >= (int)sizeof buf.v4 && buf.now.magic == PROJ_MAGIC && buf.now.format == 4u)
+        from_v4(&buf.v4);
+    else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 3u)
         from_v3(&buf.v3);
     else
         proj = buf.now;

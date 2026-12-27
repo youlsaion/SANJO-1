@@ -32,6 +32,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 1, 0},
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},
+    {"Sigimsae", 0, 100, 65},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -60,6 +61,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PIECES[i].v[p];
+    par[P_SIGIMSAE] = PARAMS[P_SIGIMSAE].def;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
 
@@ -410,6 +412,7 @@ typedef struct {
     float ic[4];                                /* the two filters' states */
     float c1[4], c2[4];                         /* their coefficients: a1, a2, a3, k */
     float vib, pan;
+    float sig_phase, sig_slow, sig_depth;
     float hf;                                   /* a handoff's fade: 1 normal */
     uint8_t midi_note, hand;                    /* hand: 1 fading out of the old key, 2 into the new */
     uint8_t voices;                             /* this breath's colour: 0 Rhodes, 1 Voices */
@@ -451,6 +454,8 @@ static void pad_breathe(pad_t *v, int i)        /* a new breath: its length, its
     if (en_playing && v->midi_note)
         midi(0x80, v->midi_note, 0);
     v->note = v->target;
+    v->sig_phase = 0.0f;
+    v->sig_slow = 0.23f * (float)i + 0.5f * (v->peak - 0.6f);
     v->voices = (uint8_t)(par[P_PADTONE] != 0);
     v->midi_note = (uint8_t)v->target;
     if (en_playing)
@@ -490,6 +495,41 @@ static void pad_leave(void)
     }
 }
 
+static float smooth01(float x)
+{
+    x = fm_clampf(x, 0.0f, 1.0f);
+    return x * x * (3.0f - 2.0f * x);
+}
+
+/* Cents on the moving pad note only. Use the audible part of the slow
+ * breath for the two slides. No draws from the sequencer's random stream. */
+static float sigimsae(pad_t *v)
+{
+    const float dt = 32.0f / EN_SR;
+    float target = sanjo() && chord_nt == 3 && (int)v->note % 12 == chord_pcs[2]
+                       ? 0.01f * (float)par[P_SIGIMSAE] : 0.0f;
+    /* Slew a full sweep over 80 ms, settling exactly at zero. */
+    v->sig_depth += fm_clampf(target - v->sig_depth, -dt / 0.08f, dt / 0.08f);
+    float d = v->sig_depth;
+    if (d <= 0.0f || v->rate <= 0.0f)
+        return 0.0f;
+    float t = v->t, age = t * dt / v->rate;
+    float slow = sine(v->sig_slow);
+    float ripple = sine(v->sig_slow * 2.37f + 0.13f);
+    float speed = 3.85f + d * (0.64f * slow + 0.36f * ripple);
+    v->sig_slow += dt * (0.44f + 0.16f * v->peak);
+    v->sig_phase += dt * speed;
+    if (v->sig_phase >= 1.0f)
+        v->sig_phase -= 1.0f;
+    float rise = 1.0f - smooth01((t - 0.12f) * 5.0f);
+    float fall = smooth01((t - 0.60f) * 6.25f);
+    float gate = smooth01((age - 0.60f) * 2.0f) * smooth01((t - 0.26f) * 7.0f) * (1.0f - fall);
+    float depth = par[P_MODE] == MODE_PYEONGJO ? 21.0f : par[P_MODE] == MODE_MENARI ? 27.0f : 35.0f;
+    float vibrato = gate * depth * (0.84f + 0.16f * ripple) * sine(v->sig_phase);
+    float release = par[P_MODE] == MODE_MENARI ? 95.0f : 62.0f;
+    return d * (vibrato - 55.0f * rise - release * fall);
+}
+
 static void pad_coefs(pad_t *v, int i)          /* every 32 samples: the breath, pitch, the vowel */
 {
     float f, vw, f1, f2;
@@ -517,7 +557,7 @@ static void pad_coefs(pad_t *v, int i)          /* every 32 samples: the breath,
     v->vib += (4.6f + 0.4f * (float)i) * 32.0f / EN_SR;
     if (v->vib >= 1.0f)
         v->vib -= 1.0f;
-    f = mtof(tuned((int)v->note) + 0.08f * motion * mod[i].v);
+    f = mtof(tuned((int)v->note) + 0.08f * motion * mod[i].v + 0.01f * sigimsae(v));
     v->inc[0] = f * 0.99856f * (1.0f / EN_SR);  /* -2.5 and +2.5 cents */
     v->inc[1] = f * 1.00144f * (1.0f / EN_SR);
     vw = fm_clampf((float)bright * 0.01f + 0.25f * arcm + 0.2f * motion * mod[(i + 2) % NMOD_PAD].v, 0.0f, 1.0f) * 2.999f;
@@ -1396,6 +1436,7 @@ void en_init(void)
         pad[i].ph[1] = 0.37f;
         pad[i].vib = 0.3f * (float)i;
         pad[i].midi_note = 0;
+        pad[i].sig_depth = 0.0f;
         pad[i].hf = 1.0f;
         pad[i].hand = 0;
     }

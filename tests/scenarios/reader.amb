@@ -3,7 +3,7 @@
 wait 200
 listen
 wait 100
-said Garden page: Tempo 72, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden, D Pyeongjo, growing
+said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden, D Pyeongjo, tempo 72, growing
 # (the garden follows, queued: the chord, how far to the next, the scale from the root up)
 listen
 where
@@ -37,12 +37,12 @@ said Garden page
 spin K4 20
 wait 300
 said Drift 1 minute 8 seconds
-# HOME + SELECT: the tempo (the Garden's first knob says it)
+# HOME + SELECT: the tempo
 press HOME
 turn SELECT 2 200
 release HOME
 wait 300
-said Tempo 74
+said TEMPO 74
 # the keys: a note out of the scale and back in; the root stays
 tapkey w1
 said REMOVED G
@@ -112,4 +112,4 @@ wait 1000
 said Tempo 74
 # WHERE: everything again
 where
-said Garden page: Tempo 74, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Garden, D Pyeongjo, resting
+said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Garden, D Pyeongjo, tempo 74, resting

@@ -2,6 +2,7 @@
  * Compile separately against the reference and working DSP. One process
  * per take keeps the generator, tape and reverb initial states identical. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "amb.h"
 
@@ -16,7 +17,7 @@ int main(int argc, char **argv)
     uint16_t pool;
     int32_t frames[512];
     int mode, i, left, previous = -1;
-    if (argc != 2)
+    if (argc != 2 && argc != 3)
         return 2;
     for (mode = 0; mode < EN_NMODES; mode++)
         if (!strcmp(argv[1], EN_MODE_NAME[mode]))
@@ -26,6 +27,14 @@ int main(int argc, char **argv)
     en_init();
     en_piece(0, params, &pool);
     params[P_MODE] = mode;
+    if (argc == 3) {
+        for (i = 0; i < P_NPARAMS; i++)
+            if (!strcmp(en_param_info(i)->name, "Sigimsae"))
+                break;
+        if (i == P_NPARAMS)
+            return 2;
+        params[i] = (int16_t)atoi(argv[2]);
+    }
     en_seed(101);
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, params[i]);
