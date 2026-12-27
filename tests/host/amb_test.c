@@ -6,7 +6,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "amb.h"
+/* Same private DSP access as sanjo_test.c, for reproducible bell A/Bs. */
+#include "amb.c"
 
 static int fails;
 #define CHECK(c, ...)                                                                                              \
@@ -272,6 +273,13 @@ int main(void)
             int b2, j;
             long z = 0;
             float prev = 0.0f;
+            /* en_seed mixes in entropy. Reset before generating the loops
+             * so all three knob positions play the same pitch pattern. */
+            play_stop();
+            quiet();
+            arc_left = 0;
+            arc = arc_tgt = 0;
+            rng = 0x9E3779B9u;
             en_init();
             en_set(P_PAD, 0);
             en_set(P_BASS, 0);
@@ -292,6 +300,7 @@ int main(void)
             }
             zc[k] = (float)z;
         }
+        printf("bell crossings: %.0f %.0f %.0f\n", (double)zc[0], (double)zc[1], (double)zc[2]);
         CHECK(zc[1] > 2.5f * zc[0], "Bell tone 100 not brighter: %.0f vs %.0f", (double)zc[1], (double)zc[0]);
         CHECK(zc[2] > 1.8f * zc[0], "Bell oct +2 not higher: %.0f vs %.0f", (double)zc[2], (double)zc[0]);
         en_init();

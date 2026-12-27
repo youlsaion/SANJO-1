@@ -168,9 +168,35 @@ static void check_sanmun(void)
     assert(!temple.pick && !temple.flute.note);
     temple_tick();
     assert(temple.pick == 1 && temple.silk[0].note && temple.gong[1].amp > 0);
-    for (int k = 53; k <= 68; k++)
+    for (int k = 53; k <= 68; k++) {
         temple_tick();
-    assert(temple.flute.note && temple.pick == 2);
+        if (temple.repeats) {
+            assert(temple.pick == 2 && temple.repeats == 1);
+            int gap = temple.roll_gap;
+            assert(gap > 2205 && gap < 4851);
+            for (int j = 0; j < gap; ++j) silk_roll();
+            assert(temple.pick == 2);
+            silk_roll();
+            assert(temple.pick == 3 && !temple.repeats);
+        }
+    }
+    assert(temple.flute.note && temple.pick == 5 && !temple.response);
+    assert(temple.silk[0].note == 50 || temple.silk[1].note == 50 || temple.silk[2].note == 50);
+    for (int pass = 0; pass < 3; pass++) {
+        temple_reset();
+        apply(P_DENSITY, 85);
+        silk_answer(62);
+        silk_answer(62);
+        assert(temple.repeats == 2);
+        if (pass == 1) en_frozen = 1;
+        if (pass == 2) apply(P_ROOT, 4);
+        for (int k = 0; k < 10000; ++k)
+            if (temple.repeats) silk_roll();
+        assert(!temple.repeats && temple.pick == (pass ? 2u : 4u));
+        en_frozen = 0;
+        apply(P_ROOT, 2);
+    }
+    apply(P_DENSITY, settings[P_DENSITY]);
     en_freeze(1);
     drain();
     int wait = temple.voice_wait;

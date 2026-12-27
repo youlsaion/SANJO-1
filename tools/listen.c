@@ -46,6 +46,10 @@ int main(int argc, char **argv)
                 if (i != layer) params[i] = 0;
         }
     }
+#ifdef DRY_SILK
+    params[P_REVERB] = params[P_ECHO] = 0;
+    if (getenv("SILK_DENSITY")) params[P_DENSITY] = (int16_t)atoi(getenv("SILK_DENSITY"));
+#endif
     en_seed(101);
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, params[i]);

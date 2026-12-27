@@ -11,7 +11,7 @@ typedef struct {
     float finger, bridge, prev, lag_step;
     float dispersion, damping, contact, rate;
     unsigned w, age, gesture;
-    float depth, hand;
+    float depth, hand, output, carry;
     int note;
 } silk_t;
 typedef struct {
@@ -28,7 +28,10 @@ static struct {
     float body[10];
     flute_t flute;
     int gong_wait, voice_wait, answer_wait, pos, row, response;
-    unsigned phrase, pick;
+    unsigned phrase, pick, answer;
+    int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
+    uint32_t roll_pool;
+    int roll_root, roll_mode, roll_oct;
     uint32_t seed;
 } temple;
 
@@ -182,9 +185,18 @@ static float silk_delay(const silk_t *s, float t)
     return (s->period + 1.35f) * ratio - 1.35f;
 }
 
-static void gayageum_pick(int note, float velocity)
+static void silk_pluck(int note, float velocity, int flick)
 {
-    silk_t *s = &temple.silk[temple.pick++ % 3];
+    /* One sounding voice per string. Reuse the same string for a flick,
+     * otherwise prefer an idle voice, then the oldest ringing string. */
+    silk_t *s = temple.silk;
+    for (int i = 0; i < 3; i++) {
+        silk_t *v = &temple.silk[i];
+        if (v->note == note) { s = v; break; }
+        if (s->note && (!v->note || v->age > s->age)) s = v;
+    }
+    temple.pick++;
+    s->carry = s->note ? s->output : 0;
     if (s->note)
         midi(0x81, s->note, 0);
     s->note = note;
@@ -203,7 +215,9 @@ static void gayageum_pick(int note, float velocity)
     float r = frand();
     int mode = par[P_MODE];
     s->gesture = silk_gesture(mode, (note + 12 - par[P_ROOT]) % 12, velocity > 0.8f);
+    if (flick) s->gesture = SILK_OPEN;
     float pos = (velocity <= 0.8f && r < 0.45f ? 0.055f : 0.092f) + 0.055f * r;
+    if (flick) pos = 0.049f + 0.024f * r;
     s->depth = (mode == MODE_PYEONGJO ? 0.52f : 1.0f) * (0.88f + 0.12f * r)
              * (0.65f + 0.35f * velocity);
     s->hand = 0.01f * (float)par[P_SIGIMSAE];
@@ -226,6 +240,11 @@ static void gayageum_pick(int note, float velocity)
     }
     en_loop_glow[temple.pick % 4] = 1;
     midi(0x91, note, (uint32_t)(100.0f * velocity));
+}
+
+static void gayageum_pick(int note, float velocity)
+{
+    silk_pluck(note, velocity, 0);
 }
 
 static inline float silk_sample(silk_t *s, float hiss)
@@ -259,7 +278,10 @@ static inline float silk_sample(silk_t *s, float hiss)
     s->attack *= 0.9972f;
     s->age++;
     s->dc += 0.005f * (x - s->dc);
-    return s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
+    float out = s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
+    if (s->age < 48) out = s->carry + (out - s->carry) * ((float)s->age / 48);
+    s->output = out;
+    return out;
 }
 
 static inline float wood(float x, float *z, float f)
@@ -353,6 +375,74 @@ static void temple_next(void)
     temple.voice_wait = 0;
 }
 
+/* A short question, a light repeated stroke, then a longer landing.
+ * Degrees are resolved at performance time, including edited pools. */
+static void silk_answer(int base)
+{
+    static const uint8_t line[3][3][5] = {
+        {{2,3,2,1,0}, {1,2,3,2,0}, {3,2,1,2,0}},
+        {{4,3,2,1,0}, {2,1,2,1,0}, {3,4,3,1,0}},
+        {{4,3,2,1,0}, {3,2,1,2,0}, {2,3,2,1,0}}
+    };
+    int density = par[P_DENSITY];
+    int mode = par[P_MODE];
+    int i = temple.response;
+    temple.repeats = 0;
+    if (!i) {
+        int variant = temple.answer ? (temple.motif + 1 + irand(2)) % 3 : 0;
+        temple.motif = variant;
+        temple.count = density < 20 ? 2 : density < 60 ? 4 : 5;
+        temple.roll_at = density < 20 || (temple.answer && irand(100) >= density + 30)
+                       ? -1 : (variant == 1 ? 0 : 1);
+        temple.answer++;
+    }
+    int last = i == temple.count - 1;
+    int index = last ? 4 : i;
+    int degree = line[mode - MODE_PYEONGJO][temple.motif][index];
+    int n = temple_note(degree % nsteps, base - 12 + 12 * par[P_BOCT]);
+    while (n < 45) n += 12;
+    while (n > 83) n -= 12;
+    float vel = !i ? 0.96f : last ? 0.71f : (i == temple.roll_at ? 0.62f : 0.76f);
+    vel += 0.04f * frand();
+    if (i == temple.roll_at) silk_pluck(n, vel, 1);
+    else gayageum_pick(n, vel);
+    if (i == temple.roll_at) {
+        temple.roll_note = n;
+        temple.roll_mode = mode;
+        temple.roll_pool = pool;
+        temple.roll_root = par[P_ROOT];
+        temple.roll_oct = par[P_BOCT];
+        temple.repeats = density >= 70 ? 2 : 1;
+        /* 55..105 ms, below the shortest internal sixteenth. */
+        float gap = fm_minf(0.099f * EN_SR, step_len * 0.42f);
+        temple.roll_gap = temple.roll_left = (int)(gap + EN_SR * (0.003f + 0.003f * frand()));
+    }
+    if (last) {
+        temple.response = 0;
+        temple.answer_wait = 29 + (100 - density) / 3 + irand(18);
+    } else {
+        temple.response++;
+        temple.answer_wait = (!i ? 2 + irand(2) : i == temple.count - 2 ? 2 : 1)
+                           + (int)(swing * 3);
+    }
+}
+
+/* Count audio frames rather than rounding short strokes to the grid.
+ * A stopped or changed performance must never fire a stale repeat. */
+static inline void silk_roll(void)
+{
+    if (!en_playing || en_frozen || temple.roll_pool != pool ||
+        temple.roll_mode != par[P_MODE] || temple.roll_root != par[P_ROOT] ||
+        temple.roll_oct != par[P_BOCT]) {
+        temple.repeats = 0;
+        return;
+    }
+    if (temple.roll_left-- > 0) return;
+    temple.repeats--;
+    silk_pluck(temple.roll_note, temple.repeats ? 0.49f : 0.87f, temple.repeats != 0);
+    temple.roll_left = temple.roll_gap * 4 / 5 - 1;
+}
+
 static void temple_tick(void)
 {
     static const uint8_t path[4][6] = {{2,3,2,1,0,0}, {3,5,4,3,2,0},
@@ -365,20 +455,8 @@ static void temple_tick(void)
         jing_strike(temple.phrase ? 0.76f + 0.22f * frand() : 1.0f);
         temple.gong_wait = 71 + (35 - par[P_HITS]) / 2 + (temple.phrase ? irand(17) : 0);
     }
-    if (temple.answer_wait-- <= 0) {
-        int degree = temple.response ? irand(3) : 2 + irand(3);
-        int n = temple_note(degree, base - 12 + 12 * par[P_BOCT]);
-        while (n < 45) n += 12;
-        while (n > 83) n -= 12;
-        gayageum_pick(n, temple.response ? 0.66f : 0.98f);
-        temple.response++;
-        if (temple.response < 2 + (par[P_DENSITY] >= 60))
-            temple.answer_wait = 2 + irand(4) + (int)(4.0f * swing);
-        else {
-            temple.response = 0;
-            temple.answer_wait = 29 + (100 - par[P_DENSITY]) / 3 + irand(18);
-        }
-    }
+    if (temple.answer_wait-- <= 0)
+        silk_answer(base);
     if (temple.voice_wait-- <= 0) {
         if (temple.pos == 6 || !lengths[temple.row][temple.pos]) {
             temple_release();
@@ -404,6 +482,7 @@ static void render_temple(uint32_t n)
     for (uint32_t j = 0; j < n; j++) {
         if (!(j & 31u))
             flute_control(f, (float)(n - j < 32 ? n - j : 32) / EN_SR);
+        if (temple.repeats) silk_roll();
         float hiss = temple_noise();
         float gong = jing_sample(hiss) * pulse_vol * 2.25f;
         float reed = flute_sample(f, hiss) * pad_vol * 0.76f;
