@@ -1,0 +1,47 @@
+wait 300
+tap HOME
+spin K2 5
+spin K3 2
+tap LFO
+spin K4 3
+storev6
+reboot
+wait 300
+expect par29 55
+expect par30 2
+expect par31 15
+expect par32 70
+expect par33 70
+expect par34 70
+tap LFO
+expect view 3
+tap LFO
+expect view 7
+spin K1 -70
+spin K2 20
+spin K3 -15
+spin K4 -3
+expect par31 12
+expect par32 0
+expect par33 90
+expect par34 55
+wait 600
+shot nature.png
+tap LFO
+expect view 3
+tap SAVE
+reboot
+wait 300
+expect par31 12
+expect par32 0
+expect par33 90
+expect par34 55
+tap LFO
+tap LFO
+turn PRESET 1
+expect view 3
+expect par32 70
+turn PRESET -1
+expect par32 0
+expect par33 90
+expect par34 55

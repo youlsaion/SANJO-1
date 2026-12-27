@@ -120,6 +120,9 @@ static void check_breath(void)
     mixl[0] = mixr[0] = 0;
     courtyard_sample(&temple.yard, 0, 0, 1);
     assert(!temple.yard.frames);
+    apply(P_EAVES, 100);
+    apply(P_STREAM, 100);
+    apply(P_LEAVES, 100);
     uint32_t music_seed = temple.seed;
     float first = 0;
     for (int pass = 0; pass < 2; ++pass) {
@@ -140,6 +143,17 @@ static void check_breath(void)
         courtyard_sample(&temple.yard, 0, 0, 1);
     }
     assert(!rsend[0]);
+    apply(P_EAVES, 0);
+    apply(P_STREAM, 0);
+    apply(P_LEAVES, 0);
+    for (int i = 0; i < EN_SR; ++i) {
+        mixl[0] = mixr[0] = rsend[0] = 0;
+        courtyard_sample(&temple.yard, 0, 0.5f, 1);
+    }
+    assert(!rsend[0] && !mixl[0] && !mixr[0]);
+    apply(P_EAVES, 70);
+    apply(P_STREAM, 70);
+    apply(P_LEAVES, 70);
     temple_reset();
     assert(!mixl[0] && !mixr[0]);
     en_clock(EN_CLK_START);

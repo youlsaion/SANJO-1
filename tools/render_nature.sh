@@ -15,7 +15,7 @@ for v in v041 v05; do
         cc -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Ibase/include -I"$src" "$@" -lm
     }
     flag=
-    if [ "$v" = v05 ]; then flag=-DSANJO_NATURE; fi
+    if [ "$v" = v05 ]; then flag="-DSANJO_NATURE -DSANJO_MIXER"; fi
     compile $flag -DSANJO_BREATH tools/listen.c "$src/amb.c" -o "$out/mix"
     for mode in Pyeongjo Gyemyeon Menari; do
         JANGDAN=1 "$out/mix" "$mode" 65 > "$out/$mode-$v.pcm"

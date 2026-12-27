@@ -577,6 +577,7 @@ static void render_temple(uint32_t n)
     float wet = 0.01f * (float)par[P_REVERB] * rev_in_gain;
     int quiet = temple.stage != SAN_REPLY && f->gate <= 0;
     float air = en_playing && !en_frozen ? 0.005f * (float)par[P_BARAM] : 0;
+    if (!par[P_EAVES] && !par[P_STREAM] && !par[P_LEAVES]) air = 0;
     if (!quiet) air *= 0.44f;
     temple.gong_age += (float)n / EN_SR;
     for (uint32_t j = 0; j < n; j++) {

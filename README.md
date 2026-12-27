@@ -11,9 +11,9 @@ SANJO-1 explores how a sustained drone changes the way a melody feels. Four inde
 
 낮은 중심음 위에 네 개의 테이프 루프가 서로 다른 속도로 선율을 그립니다. 패드가 천천히 부풀고 가라앉는 동안 각 선율은 여섯 번의 발음을 거쳐 중심음으로 돌아옵니다. 국악의 선법과 시김새, 여백에서 영감을 받아 만드는 프로젝트입니다.
 
-> **v0.5.0 · Local build / 산사의 자연음**<br>
-> The Sanmun soundscape adds a wind bell, a stream and rustling leaves. Host audio only. FM-1 playback and the web build remain unverified for this version. The release links above lead to the published v0.1.0 preview.<br>
-> 산문에서 LFO의 네 번째 노브 Baram으로 환경음의 크기를 조절합니다. [v0.5.0 비교 가이드](docs/SANJO-1.md#nature) · [빌드 방법](BUILDING.md)
+> **v0.5.1 · Local build / 자연음 개별 조절**<br>
+> In Sanmun, tap LFO from Bass to mix Eaves, Stream and Leaves independently. Host audio only. FM-1 playback and the web build remain unverified for this version. The release links above lead to the published v0.1.0 preview.<br>
+> 산문에서 LFO로 Bass를 열고 한 번 더 누르면 Nature가 열립니다. K1~K3은 풍경·계곡물·잎새 바람, K4는 전체 음량입니다. [v0.5.1 비교 가이드](docs/SANJO-1.md#courtyard) · [빌드 방법](BUILDING.md)
 
 ## v0.4 · 여백과 장단
 
@@ -59,6 +59,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.4.0** Rhythm and space · 여백과 장단, 바람과 울림 구현
 - **0.4.1** Hardware mix tuning · FM-1 USB 녹음 기반 밸런스 조정 완료
 - **0.5.0** Nature sounds · 처마 끝 풍경, 계곡물, 잎새 바람 합성
+- **0.5.1** Nature mixer · 바람에 따른 풍경의 반동, 물살과 잎새 소리, 개별 음량 조절
 - **0.6** Instruments and regional modes · 거문고·아쟁·피리·편종·편경과 토리
 - **0.7** Display and controls · 산수화와 정간보 기반 화면, 조작과 접근성
 - **0.8** Korean landscape presets · 한국적 풍경 테마의 전용 프리셋

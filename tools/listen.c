@@ -57,8 +57,15 @@ int main(int argc, char **argv)
 #endif
 #ifdef SANJO_NATURE
     if (getenv("SOLO")) {
+#ifdef SANJO_MIXER
+        int mask = atoi(getenv("SOLO"));
+        if (!(mask & 1)) params[P_LEAVES] = 0;
+        if (!(mask & 2)) params[P_STREAM] = 0;
+        if (!(mask & 4)) params[P_EAVES] = 0;
+#else
         extern int nature_mask;
         nature_mask = atoi(getenv("SOLO"));
+#endif
         for (i = P_PAD; i <= P_PULSE; i++) params[i] = 0;
     }
 #endif
