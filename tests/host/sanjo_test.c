@@ -285,7 +285,7 @@ static void check_sanmun(void)
         }
     }
     assert(!temple.flute.note && temple.pick == 5 && !temple.response);
-    assert(temple.silk[0].note == 50 || temple.silk[1].note == 50 || temple.silk[2].note == 50);
+    assert(temple.silk[0].note == 52 || temple.silk[1].note == 52 || temple.silk[2].note == 52);
     for (int pass = 0; pass < 3; pass++) {
         temple_reset();
         apply(P_DENSITY, 85);
@@ -365,6 +365,44 @@ static void check_instruments(void)
         play_stop();
     }
     quiet();
+}
+
+static void check_dialogue(void)
+{
+    apply(P_MODE, MODE_PYEONGJO);
+    pool_set(EN_MODE_POOL[MODE_PYEONGJO]);
+    apply(P_ROOT, 2);
+    apply(P_JANGDAN, 2);
+    apply(P_YEOBAEK, 55);
+    apply(P_DENSITY, 40);
+    arcm = 0;
+    temple_reset();
+    int joined = 0, resumed = 0, silence = 0, led = 0;
+    for (int k = 0; k < 330; k++) {
+        unsigned pick = temple.pick;
+        int degree = temple.degree, pos = temple.pos, gate = temple.flute.note;
+        temple_tick();
+        if (temple.pick != pick && !pick) {
+            assert(!gate && pos == 3 && temple.degree == degree);
+            joined++;
+        }
+        if (!gate && temple.flute.note && !temple.phrase && pos == 3) {
+            assert(joined && temple.degree == 1 && degree == 1);
+            resumed++;
+        }
+        if (temple.clearing) {
+            assert(!temple.flute.note && pick == temple.pick && !temple.repeats);
+            silence++;
+        }
+        if (temple.phrase == 1 && temple.pick != pick && !pos) {
+            assert(!temple.clearing && temple.form == SILK_FIRST);
+            led++;
+            break;
+        }
+    }
+    assert(joined == 1 && resumed == 1 && silence >= 30 && led == 1);
+    temple_reset();
+    assert(!temple.clearing && !temple.response);
 }
 
 static void check_bow_phrasing(void)
@@ -454,6 +492,7 @@ int main(void)
     check_breath();
     check_space();
     check_instruments();
+    check_dialogue();
     check_bow_phrasing();
     puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;

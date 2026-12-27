@@ -11,9 +11,9 @@ SANJO-1 explores how a sustained drone changes the way a melody feels. Four inde
 
 낮은 중심음 위에 네 개의 테이프 루프가 서로 다른 속도로 선율을 그립니다. 패드가 천천히 부풀고 가라앉는 동안 각 선율은 여섯 번의 발음을 거쳐 중심음으로 돌아옵니다. 국악의 선법과 시김새, 여백에서 영감을 받아 만드는 프로젝트입니다.
 
-> **v0.6.1 · Local build / 아쟁 농현과 악기 음색**<br>
-> Ajaeng holds its pitch between brief gestures in the gaps between phrases. Host audio only. FM-1 playback and the web build remain unverified for this version. The release links above lead to the published v0.1.0 preview.<br>
-> 산문에서 ENV를 두 번 누른 뒤 K3에서 Ajaeng을 선택하세요. 여백이 충분할 때만 짧게 농현합니다. [v0.6.1 비교 가이드](docs/SANJO-1.md#refine) · [빌드 방법](BUILDING.md)
+> **v0.7.0 · Local build / 산문 문답과 여백**<br>
+> Wind and strings trade phrases while the low voice fades into the courtyard. Host audio only. FM-1 playback and the web build remain unverified for this version. The release links above lead to the published v0.1.0 preview.<br>
+> 산문에서 여백 55, 굿거리로 시작해 보세요. 현악기가 관악기의 끝음을 받고, 긴 쉼 뒤에는 먼저 다음 구절을 엽니다. [v0.7.0 비교 가이드](docs/SANJO-1.md#dialogue) · [빌드 방법](BUILDING.md)
 
 ## v0.4 · 여백과 장단
 
@@ -62,7 +62,8 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.5.1** Nature mixer · 바람에 따른 풍경의 반동, 물살과 잎새 소리, 개별 음량 조절
 - **0.6.0** Instruments and regional modes · 거문고·아쟁·피리·편종·편경과 토리
 - **0.6.1** Instrument refinement · 아쟁 농현, 거문고 술대, 피리 겹서, 편종과 편경
-- **0.7** Display and controls · 산수화와 정간보 기반 화면, 조작과 접근성
+- **0.7.0** Call and response · 관악기와 현악기의 문답, 자연음과 잔향이 남는 쉼
+- **0.7.x** Display and controls · 산수화와 정간보 기반 화면, 조작과 접근성
 - **0.8** Korean landscape presets · 한국적 풍경 테마의 전용 프리셋
 - **0.9–1.0** Hardware validation and distribution · 실기 검증, 설치 패키지, 웹 데모
 

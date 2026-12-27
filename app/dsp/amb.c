@@ -1753,8 +1753,9 @@ static inline float bass_transition(float x, int change)
 static void render_bass(uint32_t n)
 {
     uint32_t j;
-    const float g = bass_vol * 0.42f, tgt = en_playing && !bass.rest ? 1.0f : 0.0f,
-                rate = tgt > 0.0f ? 1.0f / (2.5f * EN_SR) : 1.0f / (4.0f * EN_SR);
+    int clearing = sanmun() && temple.clearing;
+    const float g = bass_vol * 0.42f, tgt = en_playing && !bass.rest && !clearing ? 1.0f : 0.0f,
+                rate = clearing ? .000029f : tgt > 0.0f ? 1.0f / (2.5f * EN_SR) : 1.0f / (4.0f * EN_SR);
     float ph = bass.ph, amp = bass.amp, inc;
     if (amp < 1e-5f && !en_playing) {
         bass.amp = 0.0f;

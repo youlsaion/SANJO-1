@@ -88,7 +88,7 @@ static void ajaeng_cue(int tail)
     float delay = tail ? 0.94f : fm_minf(room * .4f, 2.45f + .29f * temple.row);
     temple.gesture_time = -delay;
     temple.gesture_length = fm_minf(room - delay - .55f, tail ? 1.09f : 1.54f + .12f * temple.row);
-    temple.gesture_weight = (tail ? .66f : 1) * (par[P_MODE] == MODE_PYEONGJO ? .81f : 1);
+    temple.gesture_weight = (tail ? 1.18f : 1) * (par[P_MODE] == MODE_PYEONGJO ? .81f : 1);
 }
 
 static float ajaeng_bend(float dt)

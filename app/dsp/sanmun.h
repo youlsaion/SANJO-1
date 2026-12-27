@@ -24,7 +24,8 @@ typedef struct {
     int note, piri, role;
 } flute_t;
 
-enum { SAN_JING, SAN_BREATH, SAN_REPLY, SAN_TAIL };
+enum { SAN_JING, SAN_BREATH, SAN_REPLY, SAN_TAIL, SAN_CLEARING };
+enum { WIND_SPLIT, SILK_FIRST, WIND_FULL };
 
 static struct {
     gong_mode_t gong[14];
@@ -33,6 +34,7 @@ static struct {
     float body[10], plate_side;
     flute_t flute;
     int stage, wait, rhythm, pos, row, response, answer_wait;
+    int form, hinge, degree, clearing;
     courtyard_t yard;
     unsigned phrase, pick, answer;
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
@@ -458,6 +460,9 @@ static int temple_note(int degree, int base)
 static void temple_next(void)
 {
     temple_release();
+    temple.form = WIND_FULL;
+    temple.clearing = 0;
+    temple.gesture_length = 0;
     temple.pos = 0;
     temple.row = (temple.row + 1) % 4;
     temple.response = temple.repeats = temple.wait = 0;
@@ -490,6 +495,13 @@ static void silk_answer(int base)
     int last = i == temple.count - 1;
     int index = last ? 4 : i;
     int degree = line[mode - MODE_PYEONGJO][temple.motif][index];
+    /* Answer the caller in a different register. Store scale degrees so
+     * a pool or root edit during the breath cannot leave a stale note. */
+    if (!i && temple.pos) degree = temple.degree % nsteps;
+    /* Leave a mid-sentence answer open, saving the tonic for the wind. */
+    if (last && temple.form == WIND_SPLIT && temple.pos)
+        degree = mode == MODE_YUKJA ? 2 : 1;
+    temple.degree = degree;
     int n = temple_note(degree % nsteps, base - 12 + 12 * par[P_BOCT]);
     while (n < 45) n += 12;
     while (n > 83) n -= 12;
@@ -563,19 +575,33 @@ static void temple_tick(void)
     int space = (int)fm_clampf((float)par[P_YEOBAEK] - 14 * arcm, 0, 100);
     switch (temple.stage) {
     case SAN_JING:
+        temple.clearing = 0;
         temple.rhythm = par[P_JANGDAN];
-        jing_strike(temple.phrase ? 0.76f + 0.22f * frand() : 1.0f);
-        temple.stage = SAN_BREATH;
+        /* A paragraph opens with a gong. Inside it a softer string call
+         * can lead straight out of the previous resonance. */
+        if (!temple.phrase) temple.form = WIND_SPLIT;
+        else if (temple.phrase & 1u) temple.form = SILK_FIRST;
+        else temple.form = irand(2) ? WIND_FULL : WIND_SPLIT;
+        temple.hinge = temple.phrase && irand(2) ? 2 : 3;
+        temple.stage = temple.form == SILK_FIRST ? SAN_REPLY : SAN_BREATH;
         temple.pos = 0;
-        temple.wait = 11 + (space * 4) / 5;
-        ajaeng_cue(0);
+        if (temple.form == SILK_FIRST && space < 75) {
+            temple.wait = 2 + space / 14;
+        } else {
+            jing_strike(temple.phrase ? 0.76f + 0.22f * frand() : 1.0f);
+            temple.wait = 11 + (space * 4) / 5;
+            ajaeng_cue(0);
+        }
         break;
     case SAN_BREATH: {
         int i = temple.pos, style = temple.rhythm;
-        if (i == 6 || (!style && !temple.row && i == 5 && par[P_MODE] < MODE_MENARI)) {
+        int pause = temple.form == WIND_SPLIT && i == temple.hinge;
+        if (pause || i == 6 || (!style && !temple.row && i == 5 && par[P_MODE] < MODE_MENARI)) {
             temple_release();
-            temple.stage = SAN_REPLY;
-            temple.wait = 1 + space / 8;
+            if (pause || temple.form == WIND_FULL) {
+                temple.stage = SAN_REPLY;
+                temple.wait = 1 + space / 12 + irand(3);
+            } else temple.stage = SAN_TAIL;
             break;
         }
         int d = path[temple.row][i];
@@ -585,10 +611,16 @@ static void temple_tick(void)
         static const uint8_t yukja[2][6] = {{0,1,3,2,1,0},{1,4,3,2,1,1}};
         if (par[P_MODE] == MODE_MENARI) d = menari[temple.row & 1][i];
         if (par[P_MODE] == MODE_YUKJA) d = yukja[temple.row & 1][i];
+        int echo = (temple.form == SILK_FIRST && !i) ||
+                   (temple.form == WIND_SPLIT && i == -temple.hinge);
+        if (temple.form == WIND_SPLIT && !temple.row && style &&
+            par[P_MODE] < MODE_MENARI && i == 4) d = 2;
+        if (echo) d = temple.degree % nsteps;
+        temple.degree = d;
         int length = spans[style][i] + (style ? 0 : irand(3) - 1);
         if (par[P_MODE] == MODE_MENARI && i == 4) length = 2;
         daegeum_note(temple_note(d, base), length);
-        temple.flute.gate *= accent[style][i];
+        temple.flute.gate *= accent[style][i] * (echo ? .84f : 1);
         temple.wait = length - 1;
         temple.pos++;
         break;
@@ -596,20 +628,35 @@ static void temple_tick(void)
     case SAN_REPLY:
         /* Always play the first exchange. Later rests omit a whole reply,
          * never interrupt a roll or a cadence. */
-        if (!temple.response && temple.phrase && space > 55 && irand(100) < space - 55) {
+        if (temple.form == WIND_FULL && !temple.response && space > 55 && irand(100) < space - 55) {
             temple.stage = SAN_TAIL;
         } else {
             silk_answer(base);
             if (temple.response) temple.wait = temple.answer_wait;
+            else if (temple.form != WIND_FULL) {
+                /* Resume on the next pulse of the contour, after the
+                 * pluck has decayed. Never retrigger the same hinge. */
+                if (temple.form == WIND_SPLIT) temple.hinge = -temple.hinge;
+                temple.stage = SAN_BREATH;
+                temple.wait = 2 + space / 10 + irand(3);
+            }
             else temple.stage = SAN_TAIL;
         }
         break;
     case SAN_TAIL:
         temple.phrase++;
         temple.row = frand() < evolve ? irand(4) : (int)((temple.phrase + (unsigned)deg) % 4);
-        temple.stage = SAN_JING;
-        temple.wait = 5 + space / 2 + irand(5);
+        temple.stage = space >= 30 && ((temple.phrase & 1u) || space >= 75)
+                     ? SAN_CLEARING : SAN_JING;
+        temple.wait = 6 + space / 4 + irand(5);
         ajaeng_cue(1);
+        break;
+    case SAN_CLEARING:
+        /* Fade only the sustained low voice. Room, nature and all
+         * existing resonators keep running through the silence. */
+        temple.wait = 12 + space / 3 + irand(6);
+        temple.clearing = 1;
+        temple.stage = SAN_JING;
         break;
     }
 }

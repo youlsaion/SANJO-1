@@ -8,8 +8,11 @@ wait 6000
 shot garden.png
 expect par22 2
 expect pad_level <1
-wait 9500
+wait 6000
 expect pad_level >40
+# First wind call yields to the plucked response.
+wait 3500
+expect pad_level <1
 wait 30000
 shot garden30.png
 expect sixteenths >40
