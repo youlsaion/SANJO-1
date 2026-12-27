@@ -3,6 +3,9 @@
 **Generative Korean ambient music for the M-VAVE FM-1**<br>
 **스스로 연주하는 국악 앰비언트 신시사이저**
 
+**[▶ Sanmun · 산문 v0.7.0 듣기 (WAV, 1분 30초)](docs/audio/Sanmun_v0.7.0.wav)**<br>
+대금 · 가야금 · 드론 · 징 — PC에서 펌웨어 DSP로 생성한 연주 / Host rendering of the firmware DSP
+
 [Listen / 비교 음원](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav) · [v0.1.0 release](https://github.com/youlsaion/SANJO-1/releases/tag/v0.1.0) · [개발 로드맵](docs/SANJO-1.md#roadmap)
 
 <img src="docs/img/sanjo-1.png" width="540" alt="SANJO-1 · A gayageum, a brass gong and a wind instrument in the shadow of a lattice window">
