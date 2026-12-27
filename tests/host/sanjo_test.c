@@ -90,6 +90,41 @@ static void check_sigimsae(void)
     assert(sigimsae(&v) == 0.0f);
 }
 
+static void check_gestures(void)
+{
+    silk_t s = {0};
+    s.depth = s.hand = 1;
+    s.gesture = SILK_CHU;
+    assert(silk_cents(&s, 0) < -130 && silk_cents(&s, 0.25f) == 0);
+    s.gesture = SILK_TOE;
+    assert(silk_cents(&s, 0) == 0 && silk_cents(&s, 0.55f) < -160);
+    s.gesture = SILK_BREAK;
+    assert(silk_cents(&s, 0.06f) > 180 && silk_cents(&s, 0.17f) < -20);
+    assert(silk_cents(&s, 0.3f) == 0);
+    assert(silk_gesture(MODE_PYEONGJO, 5, 1) == SILK_CHU);
+    assert(silk_gesture(MODE_GYEMYEON, 10, 1) == SILK_BREAK);
+    assert(silk_gesture(MODE_MENARI, 10, 1) == SILK_TOE);
+    for (int mode = MODE_PYEONGJO; mode <= MODE_MENARI; ++mode) {
+        apply(P_MODE, mode);
+        apply(P_SIGIMSAE, 100);
+        apply(P_TUNE, -50);
+        for (int root = 0; root < 12; ++root) {
+            apply(P_ROOT, root);
+            for (int n = 45; n <= 83; ++n) {
+                temple_reset();
+                gayageum_pick(n, 0.98f);
+                silk_t *v = temple.silk;
+                for (int k = 0; k < 130; ++k) {
+                    float lag = silk_delay(v, 0.01f * k);
+                    assert(lag > 3 && lag < 508);
+                }
+                v->hand = 0;
+                assert(silk_cents(v, 0.1f) == 0 && silk_cents(v, 0.6f) == 0);
+            }
+        }
+    }
+}
+
 static void check_sanmun(void)
 {
     int32_t out[512];
@@ -102,13 +137,15 @@ static void check_sanmun(void)
     en_regrow();
     en_render(out, 256, 4096);
     assert(sanmun());
+    apply(P_MODE, MODE_GYEMYEON);
+    apply(P_ROOT, 2);
     /* Extreme registers and loss settings. The open string settles at
      * its tuned length, while the accented stroke bends and returns. */
     for (int i = 0; i < 2; ++i) {
         temple_reset();
         apply(P_BTONE, 100 * i);
         apply(P_SIGIMSAE, 100 * i);
-        gayageum_pick(i ? 83 : 45, 0.98f);
+        gayageum_pick(i ? 81 : 45, 0.98f);
         silk_t *s = &temple.silk[0];
         float shortest = s->period;
         for (int k = 0; k < 2 * 44100; ++k) {
@@ -120,6 +157,7 @@ static void check_sanmun(void)
         if (i) assert(shortest < 0.94f * s->period);
         assert(fabsf(s->lag - s->period) < 0.002f);
     }
+    apply(P_MODE, settings[P_MODE]);
     apply(P_SIGIMSAE, settings[P_SIGIMSAE]);
     apply(P_BTONE, settings[P_BTONE]);
     temple_reset();
@@ -203,6 +241,7 @@ int main(void)
     assert(tuned(67) == 67.0f);
     check_sigimsae();
     check_sanmun();
+    check_gestures();
     puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

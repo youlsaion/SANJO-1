@@ -8,9 +8,10 @@ typedef struct {
 } gong_mode_t;
 typedef struct {
     float line[512], period, lag, last, loss, attack, strength, dc;
-    float pressure, finger, bridge, prev, lag_step;
+    float finger, bridge, prev, lag_step;
     float dispersion, damping, contact, rate;
-    unsigned w, age, stroke;
+    unsigned w, age, gesture;
+    float depth, hand;
     int note;
 } silk_t;
 typedef struct {
@@ -123,8 +124,64 @@ static inline float jing_sample(float hiss)
     return sum + temple.metal * temple.strike * (0.52f * temple.hit_lp + 1.1f * temple.mallet);
 }
 
-/* Plucked string with fractional delay, a lossy bridge and pitch pressure.
- * Initialize just one travelling period instead of a full noise buffer. */
+/* Creative playing profiles, indexed by pitch relative to the tonic.
+ * Latch the gesture on attack. A mode change must not bend ringing notes. */
+enum { SILK_OPEN, SILK_YO, SILK_JEON, SILK_CHU, SILK_TOE, SILK_BREAK };
+
+static unsigned silk_gesture(int mode, int pc, int strong)
+{
+    if (mode == MODE_PYEONGJO) {
+        if (pc == 5 || (strong && pc == 2)) return SILK_CHU;
+        if (pc == 9) return SILK_TOE;
+        if (strong && pc == 7) return SILK_YO;
+    } else if (mode == MODE_GYEMYEON) {
+        if (pc == 10) return SILK_BREAK;
+        if (pc == 3) return strong ? SILK_YO : SILK_JEON;
+        if (pc == 5) return strong ? SILK_CHU : SILK_TOE;
+        if (pc == 7) return SILK_YO;
+    } else if (mode == MODE_MENARI) {
+        if (pc == 10 || pc == 5 || pc == 3) return SILK_TOE;
+        if (pc == 7) return strong ? SILK_CHU : SILK_JEON;
+    }
+    return SILK_OPEN;
+}
+
+/* Signed cents. A pre-pressed string can relax below the nominal note.
+ * Let the falling tail die there, without a return glide. */
+static float silk_cents(const silk_t *s, float t)
+{
+    float shape;
+    switch (s->gesture) {
+    case SILK_CHU:
+        shape = -140 * (1 - smooth01((t - 0.018f) * 4.6f));
+        break;
+    case SILK_TOE:
+        shape = -165 * smooth01((t - 0.16f) * 2.65f);
+        break;
+    case SILK_BREAK:
+        shape = 192 * (1 - smooth01((t - 0.072f) * 15))
+              - 26 * smooth01((t - 0.138f) * 28) * (1 - smooth01((t - 0.175f) * 10));
+        break;
+    case SILK_JEON:
+        shape = 172 * smooth01((t - 0.024f) * 18) * (1 - smooth01((t - 0.085f) * 8));
+        break;
+    case SILK_YO:
+        if (t >= 1.28f) return 0;
+        shape = smooth01((t - 0.048f) * 6.2f) * (1 - smooth01((t - 0.66f) * 1.64f))
+              * (111 + 74 * sine(s->rate * t + 0.94f * t * t + 0.88f));
+        break;
+    default: return 0;
+    }
+    return shape * s->depth * s->hand;
+}
+
+static float silk_delay(const silk_t *s, float t)
+{
+    float cents = silk_cents(s, t);
+    float ratio = cents == 0 ? 1 : fm_exp2f(-cents / 1200.0f);
+    return (s->period + 1.35f) * ratio - 1.35f;
+}
+
 static void gayageum_pick(int note, float velocity)
 {
     silk_t *s = &temple.silk[temple.pick++ % 3];
@@ -134,7 +191,7 @@ static void gayageum_pick(int note, float velocity)
     /* One sample for averaging, 0.35 for the first-order allpass. */
     float period = EN_SR / mtof(tuned(note));
     s->period = period - 1.35f;
-    s->lag = s->period;
+
     s->age = s->w = 0;
     s->strength = velocity;
     s->last = s->dc = s->dispersion = s->contact = 0;
@@ -144,19 +201,26 @@ static void gayageum_pick(int note, float velocity)
     s->loss = fm_expf(-6.9f * s->period / (EN_SR * (1.45f + low + 0.68f * btone)));
     s->damping = 0.58f + 0.34f * btone;
     float r = frand();
-    s->stroke = velocity > 0.8f ? 0u : (r < 0.45f ? 1u : 2u);
-    float pos = (s->stroke == 1 ? 0.055f : 0.092f) + 0.055f * r;
-    s->pressure = (0.85f + 0.26f * r) * velocity;
+    int mode = par[P_MODE];
+    s->gesture = silk_gesture(mode, (note + 12 - par[P_ROOT]) % 12, velocity > 0.8f);
+    float pos = (velocity <= 0.8f && r < 0.45f ? 0.055f : 0.092f) + 0.055f * r;
+    s->depth = (mode == MODE_PYEONGJO ? 0.52f : 1.0f) * (0.88f + 0.12f * r)
+             * (0.65f + 0.35f * velocity);
+    s->hand = 0.01f * (float)par[P_SIGIMSAE];
     s->rate = 2.6f + 1.35f * r;
+    s->lag = silk_delay(s, 0);
     /* A displaced string plus a narrow travelling release pulse. Keep
      * the noise draw count independent of stroke and pressure. */
     int len = (int)(period - 0.5f) + 4;
+    int fill = (int)s->lag + 4;
     float rub = 0;
-    for (int k = 1; k <= len; k++) {
-        float t = (float)k / s->period;
+    for (int k = 1; k <= len || k <= fill; k++) {
+        float noise = k <= len ? temple_noise() : 0;
+        if (k > fill) continue;
+        float t = (float)k / s->lag;
         float tri = t < pos ? t / pos : (1.0f - t) / (1.0f - pos);
         float pulse = t < pos ? t / pos : (t < 2 * pos ? 2 - t / pos : 0);
-        rub += 0.42f * (temple_noise() - rub);
+        rub += 0.42f * (noise - rub);
         s->line[(512 - k) & 511] = 1.03f * (tri - 0.5f)
             + (0.68f + 0.38f * btone) * (pulse - pos) + 0.13f * rub;
     }
@@ -174,18 +238,8 @@ static inline float silk_sample(silk_t *s, float hiss)
     }
     if (!(s->age & 31u)) {
         float t = (float)s->age / EN_SR;
-        /* The accented string is pressed in waves. Answers vary
-         * between a quick press/release and an open string. */
-        float bend = 0;
-        if (!s->stroke) {
-            float press = smooth01((t - 0.048f) * 6.2f) * (1 - smooth01((t - 0.66f) * 1.64f));
-            float yo = sine(s->rate * t + 0.94f * t * t - 0.12f);
-            bend = press * (0.065f + 0.042f * yo);
-        } else if (s->stroke == 1) {
-            bend = 0.128f * smooth01((t - 0.024f) * 18) * (1 - smooth01((t - 0.085f) * 8));
-        }
-        bend *= 0.01f * (float)par[P_SIGIMSAE] * s->pressure;
-        float goal = s->period * (1.0f - bend - 0.038f * s->attack);
+        s->hand += 0.055f * (0.01f * (float)par[P_SIGIMSAE] - s->hand);
+        float goal = silk_delay(s, t) - s->period * 0.038f * s->attack;
         s->lag_step = (goal - s->lag) / 32.0f;
     }
     s->lag += s->lag_step;
