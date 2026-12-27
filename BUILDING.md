@@ -49,13 +49,13 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
-## SANJO-1 v0.7.0 local candidate
+## SANJO-1 v0.7.1 local candidate
 
 From a recursive checkout, with the compiler and SDK above, use a Linux shell with LF line endings.
 
 ```
-sh build.sh --release 0.7.0
-SANJO_PACKAGE=app/build/sanjo-0.7.0.fwsc sh tests/run_tests.sh
+sh build.sh --release 0.7.1
+SANJO_PACKAGE=app/build/sanjo-0.7.1.fwsc sh tests/run_tests.sh
 ```
 
 For the host WAV comparisons, run `sh tools/render_dialogue.sh` then `python3 tools/dialogue.py` with NumPy installed and commit `71d25f1` available locally. Outputs are in `build/v07`.

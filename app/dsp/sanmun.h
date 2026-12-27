@@ -35,6 +35,8 @@ static struct {
     flute_t flute;
     int stage, wait, rhythm, pos, row, response, answer_wait;
     int form, hinge, degree, clearing;
+    int last_pick, last_stick;
+    uint32_t pick_frames;
     courtyard_t yard;
     unsigned phrase, pick, answer;
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
@@ -224,6 +226,9 @@ static void silk_pluck(int note, float velocity, int flick)
         if (s->note && (!v->note || v->age > s->age)) s = v;
     }
     temple.pick++;
+    temple.last_pick = note;
+    temple.last_stick = par[P_PLUCK];
+    temple.pick_frames = EN_SR;
     s->carry = s->note ? s->output : 0;
     if (s->note)
         midi(0x81, s->note, 0);
@@ -739,4 +744,17 @@ static void render_temple(uint32_t n)
         courtyard_sample(&temple.yard, j, air, quiet);
     }
     en_pad_level = f->amp;
+    /* Read-only feedback for the LCD. No UI reads of live voice structs. */
+    uint32_t age = (uint32_t)fm_minf(48, temple.gong_age * 10);
+    uint32_t scene = SCENE_GAP;
+    if (temple.clearing) scene = SCENE_AIR;
+    else if (f->gate && par[P_PAD])
+        scene = SCENE_WIND | ((uint32_t)f->note << 8) | ((uint32_t)f->piri << 24);
+    else if (temple.pick_frames && par[P_BELLS])
+        scene = SCENE_PLUCK | ((uint32_t)temple.last_pick << 8) | ((uint32_t)temple.last_stick << 24);
+    else if (age < 48 && par[P_PULSE])
+        scene = SCENE_STRIKE | ((uint32_t)temple.chime << 24);
+    else if (par[P_BASS] && !bass.rest) scene = SCENE_LOW | ((uint32_t)par[P_BOW] << 24);
+    temple.pick_frames = temple.pick_frames > n ? temple.pick_frames - n : 0;
+    en_scene = scene | ((par[P_PULSE] ? age : 48u) << 16);
 }

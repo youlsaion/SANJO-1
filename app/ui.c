@@ -1,17 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal */
-/* AMB-1 UI: the panel and the screen. Part of the unity build (after gfx.c and project.c); the host
- * simulator includes it too.
- *
- *   keys           the scale: each key adds or removes its note from the pool (the root stays)
- *   PLAY           the garden grows / rests        ARP   the next chord, now
- *   REC            FREEZE: the chord holds, the reverb rings on    OCT- / OCT+   the bells' octave
- *   ENV            the pad's colour: Rhodes / Voices (lit: Voices), kept with the piece
- *   SELECT tempo   ALGORITHM mode (loads a pool)   PRESETS the piece (Root is on the Setup page)
- *   HOME SEQ FX SEL GLO   the pages: LAYERS, MOTION, SPACE, TONE, SETUP (EDIT steps through them)
- *   KNOB 1-4       the page's four values
- *   SAVE           saves (it also saves by itself a few seconds after a change, while resting);
- *                  held 1.5 s: the piece back to its recipe */
+/* SANJO-1 panel. Included after gfx.c and project.c.
+ * SELECT changes page, HOME + SELECT sets tempo. In Sanmun,
+ * a second ENV or LFO press opens Timbre or Nature respectively.
+ * Hold SEL for the shortcut card. PLAY acts on press. */
 #include "fastmath.h"
 
 /* the pages, one a layer (a button each); SELECT steps through them in this order */
@@ -43,25 +35,23 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Wind", "Pluck", "Low", "Strike"},
 };
 
-/* the screen's colours: the cover of Ambient 1: Music for Airports (1978), as the web app and the site.
- * The map's paper, its ink; the land's greens for the pad (the chord) and the scale, its rivers for the
- * bells; the bass and the pulse in darker inks. Each layer has a pale tint for the shapes at rest. */
-#define K_BG RGB(246, 238, 181)
-#define K_PANEL RGB(255, 251, 224)
-#define K_LINE RGB(208, 214, 150)
-#define K_DIM RGB(112, 106, 58)
-#define K_TEXT RGB(29, 27, 2)
-#define K_ACC RGB(64, 128, 124)          /* the accent: the page, the knob being turned, a message's word */
-#define K_BELL RGB(84, 153, 149)
-#define K_BELL_T RGB(176, 214, 206)
-#define K_PAD RGB(112, 142, 62)
-#define K_PAD_T RGB(208, 220, 146)
-#define K_PULSE RGB(70, 66, 28)
-#define K_PULSE_T RGB(214, 214, 160)
-#define K_BASS RGB(138, 128, 52)
-#define K_BASS_T RGB(222, 218, 160)
-#define K_FROST RGB(60, 132, 160)
-#define K_FROST_T RGB(170, 210, 216)
+/* Night ink, celadon, paper and brass, in RGB565. */
+#define K_BG RGB(9,22,32)
+#define K_PANEL RGB(35,57,69)
+#define K_LINE RGB(48,73,86)
+#define K_DIM RGB(166,194,201)
+#define K_TEXT RGB(249,242,218)
+#define K_ACC RGB(255,191,99)
+#define K_BELL RGB(98,200,214)
+#define K_BELL_T RGB(36,78,92)
+#define K_PAD RGB(109,217,186)
+#define K_PAD_T RGB(40,83,79)
+#define K_PULSE RGB(255,166,114)
+#define K_PULSE_T RGB(91,62,55)
+#define K_BASS RGB(228,190,107)
+#define K_BASS_T RGB(92,78,58)
+#define K_FROST RGB(140,210,255)
+#define K_FROST_T RGB(53,91,117)
 
 static struct {
     uint8_t view;
@@ -376,7 +366,7 @@ static void button(int b)
         {
             char t[8];
             en_param_text(P_BOCT, proj.par[P_BOCT], t);
-            say("BELL OCTAVE", t);
+            say(temple_mode() ? "PLUCK OCTAVE" : "BELL OCTAVE", t);
         }
         break;
     case B_SAVE:
@@ -407,7 +397,7 @@ static void midi_in(void)
 
 /* HELP CARDS (X0X's): hold one button alone for HELP_HOLD and a card says what it does. A key, a
  * turn or another button puts it away; letting go after its card does nothing else. PLAY acts on
- * its press, and SEL has no job here: neither has a card. */
+ * its press. SEL has a shortcut card in Sanmun. */
 #define HELP_HOLD 900u
 #define RESET_HOLD 1500u
 static void help_tick(uint32_t btn, uint32_t keys)
@@ -423,7 +413,7 @@ static void help_tick(uint32_t btn, uint32_t keys)
     if (!btn || (btn & (btn - 1u)) || keys)
         return;
     for (i = 0; i < NB; i++)
-        if (btn == 1u << i && i != B_PLAY && i != B_SEL && !(ui.btn_used & btn) && now - ui.down_t[i] >= HELP_HOLD &&
+        if (btn == 1u << i && i != B_PLAY && (i != B_SEL || temple_mode()) && !(ui.btn_used & btn) && now - ui.down_t[i] >= HELP_HOLD &&
             (int32_t)(ui.turn_t - ui.down_t[i]) <= 0) {
             ui.help = (uint8_t)(i + 1);
             ui.btn_used |= btn;                  /* its release now does nothing */
@@ -703,7 +693,7 @@ static const char *batt_words(int b)
 }
 
 /* the header: the piece in a tag, its root and mode; on the right, the battery, the tempo with a slow
- * beat light (a play triangle while resting) and a dot while there is something unsaved. Messages take
+ * beat light (pause bars while resting) and a dot while there is something unsaved. Messages take
  * its place for a moment. */
 static void draw_header(void)
 {
@@ -732,7 +722,7 @@ static void draw_header(void)
             x -= 6;
         }
         if (ui.dirty) {                            /* unsaved */
-            cv_round(x - 5, 12, 5, 5, 2, K_DIM);
+            cv_round(x - 5, 12, 5, 5, 2, K_ACC);
             x -= 11;
         }
         if (en_ext) {
@@ -757,9 +747,8 @@ static void draw_header(void)
             int on = ((en_bars / 4u) & 1u) == 0u;
             cv_round(x, 9, 10, 10, 5, on ? K_PAD : K_PAD_T);
         } else {
-            int32_t j;                            /* resting: a play triangle */
-            for (j = 0; j < 5; j++)
-                cv_rect(x + 2 + j, 9 + j, 1, 11 - 2 * j, K_DIM);
+            cv_rect(x, 9, 3, 10, K_DIM);
+            cv_rect(x + 6, 9, 3, 10, K_DIM);
         }
         w = text_w(&FONT_B, piece_name(proj.piece)) + 12;   /* the piece, in a coral tag */
         cv_round(4, 4, w, 20, 6, K_TEXT);
@@ -906,6 +895,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
+    case B_SEL:
+        L("ENV TWICE: TIMBRE"); L("LFO TWICE: NATURE");
+        L("HOME + SELECT: TEMPO"); L("ALGO: MODE"); break;
     case B_HOME:
         if (temple_mode()) {
             L("SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -930,9 +922,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
     case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
-    case B_REC: L(sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
-    case B_OCTDN: L("THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
-    case B_OCTUP: L("THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
+    case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
+    case B_OCTDN: L(temple_mode() ? "PLUCK AN OCTAVE DOWN" : "THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
+    case B_OCTUP: L(temple_mode() ? "PLUCK AN OCTAVE UP" : "THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL EIGHT PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
     default: break;
     }
@@ -949,8 +941,11 @@ static void draw_help(void)
     cv_rect(16, 34, 208, 6, K_TEXT);
     text_c(120, 18, &FONT_B, BTN_LABEL[ui.help - 1], K_BG);
     for (k = 0; k < n; k++)
-        text_c(120, 56 + k * 20, &FONT_S, l[k] + (l[k][0] == ' '), K_TEXT);
+        text_c(120, 54 + k * 19, text_w(&FONT_S, l[k]) > 200 ? &FONT_XS : &FONT_S,
+               l[k] + (l[k][0] == ' '), K_TEXT);
 }
+
+#include "landscape.h"
 
 static void draw_main(void)
 {
@@ -966,6 +961,17 @@ static void draw_main(void)
             draw_help();
             cv_blit(0, MAIN_Y);
         }
+        return;
+    }
+    if (temple_mode()) {
+        uint32_t scene = en_playing ? en_scene : 0;
+        h = hash(h, scene);
+        for (i = 0; i < EN_NLOOP; ++i) h = hash(h, en_loop_pos[i]);
+        if (h == ui.sig[1]) return;
+        ui.sig[1] = h;
+        cv_begin(240, MAIN_H, K_BG);
+        draw_landscape(scene);
+        cv_blit(0, MAIN_Y);
         return;
     }
     for (i = 0; i < EN_NPAD; i++)
@@ -1009,12 +1015,32 @@ static void draw_knobs(void)
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)knob_get(view_knob(ui.view, i)));
-    h = hash(h, (uint32_t)now_touch | (uint32_t)sanjo_mode() << 1);
+    h = hash(h, (uint32_t)now_touch | (uint32_t)sanjo_mode() << 1 | (uint32_t)temple_mode() << 2);
+    for (i = P_WIND; i <= P_CHIME; ++i) h = hash(h, proj.par[i]);
     if (h == ui.sig[2])
         return;
     ui.sig[2] = h;
     cv_begin(240, KNB_H, K_BG);
-    {   /* the rule; at its right end, where you are: the page, then the dots */
+    if (temple_mode()) {
+        static const char *const hint[] = {"HOLD SEL  HELP", "ENV > TIMBRE", "OCT - / +",
+            "LFO > NATURE", "SEQ", "FX", "GLO", "LFO > LOW", "ENV > WIND"};
+        const char *tip = hint[ui.view];
+        char name[16];
+        caps(name, view_name(ui.view), sizeof name);
+        cv_rect(0, 0, 240, 15, K_PANEL);
+        cv_text(7, 1, &FONT_XS, name, K_ACC);
+        if (now_touch && ui.touched >= 0) {
+            char num[] = "K1";
+            char value[16];
+            int k = view_knob(ui.view, ui.touched);
+            num[1] += ui.touched;
+            knob_text(k, value);
+            const char *full = k == P_CHIME ? view_name(V_PULSE) : value;
+            int x = 233 - text_w(&FONT_XS, full);
+            cv_text(x, 1, &FONT_XS, full, K_TEXT);
+            cv_text(x - 19, 1, &FONT_XS, num, K_ACC);
+        } else cv_text(233-text_w(&FONT_XS, tip), 1, &FONT_XS, tip, K_TEXT);
+    } else {   /* the rule; at its right end, where you are: the page, then the dots */
         char t[12];
         int k;
         int32_t xd = 237 - NVIEWS * 6, xt;
@@ -1032,6 +1058,29 @@ static void draw_knobs(void)
         uint16_t bg = hot ? K_PANEL : K_BG, fill = hot ? K_ACC : K_PAD;
         if (k == K_NONE)
             continue;
+        if (temple_mode()) {
+            if (hot) cv_rect(x, 16, 60, 52, K_PANEL);
+            if (i) cv_rect(x, 20, 1, 43, K_LINE);
+            knob_range(k, &lo, &hi);
+            v = knob_get(k);
+            text_c(cx, 18, &FONT_XS, view_label(ui.view, i), hot ? K_ACC : K_DIM);
+            knob_text(k, t);
+            if (text_w(&FONT_B, t) > 56) text_c(cx, 36, &FONT_XS, t, hot ? K_ACC : K_TEXT);
+            else text_c(cx, 34, &FONT_B, t, hot ? K_ACC : K_TEXT);
+            if (hi > lo) {
+                if (hi-lo < 6) {
+                    int step = 48/(hi-lo+1);
+                    for (int j=lo; j<=hi; ++j)
+                        cv_rect(x+7+(j-lo)*step, 56, step-3, 4, j==v ? fill : K_LINE);
+                } else {
+                    int pos=46*(v-lo)/(hi-lo), origin=lo<0 ? -46*lo/(hi-lo) : 0;
+                    cv_rect(x+7,57,46,2,K_LINE);
+                    cv_rect(x+7+(pos<origin?pos:origin),57,pos<origin?origin-pos:pos-origin,2,fill);
+                    cv_rect(x+5+pos,55,4,6,fill);
+                }
+            }
+            continue;
+        }
         if (i)
             cv_rect(x, 16, 1, 46, K_LINE);
         if (hot)
@@ -1064,6 +1113,7 @@ static void leds(void)
         b |= 1u << B_PLAY;
     if (en_frozen)
         b |= 1u << B_REC;
+    if (ui.dirty) b |= 1u << B_SAVE;
     if (proj.leds)
         for (i = 0; i < NKEYS; i++)
             if (ap >> ((5u + i) % 12u) & 1u)
@@ -1134,6 +1184,7 @@ static void sp_value(int k)
 {
     char t[16];
     knob_text(k, t);
+    if (k == P_CHIME && temple_mode()) { sp_cat(view_name(V_PULSE)); return; }
     if (k == P_DRIFT) {
         uint32_t m = 0, s = 0, i;
         for (i = 0; t[i] >= '0' && t[i] <= '9'; i++)
@@ -1237,14 +1288,23 @@ static void sp_garden(void)
     int i, last = -1;
     sp_n = 0;
     sp_buf[0] = 0;
-    sp_cat(sanjo_mode() ? "Pad note " : "Chord ");
-    sp_chord();
-    if (en_frozen) {
-        sp_cat(", frozen");
+    if (temple_mode()) {
+        uint32_t scene = en_scene;
+        sp_cat(scene_name(scene));
+        if (en_playing && !en_frozen && ((scene >> 8) & 255u)) {
+            sp_cat(" ");
+            sp_cat(EN_NOTE_NAME[((scene >> 8) & 255u) % 12]);
+        }
     } else {
-        sp_cat(sanjo_mode() ? ", next phrase " : ", next chord ");
-        sp_int((uint32_t)(fm_clampf(en_drift, 0.0f, 1.0f) * 100.0f + 0.5f));
-        sp_cat("% of the way");
+        sp_cat(sanjo_mode() ? "Pad note " : "Chord ");
+        sp_chord();
+        if (en_frozen) {
+            sp_cat(", frozen");
+        } else {
+            sp_cat(sanjo_mode() ? ", next phrase " : ", next chord ");
+            sp_int((uint32_t)(fm_clampf(en_drift, 0.0f, 1.0f) * 100.0f + 0.5f));
+            sp_cat("% of the way");
+        }
     }
     sp_cat(". Scale");
     for (i = 0; i < 12; i++) {
@@ -1255,7 +1315,7 @@ static void sp_garden(void)
             last = pc;
         }
     }
-    if (en_pulse_rest && proj.par[P_PULSE])
+    if (!temple_mode() && en_pulse_rest && proj.par[P_PULSE])
         sp_cat(". Pulse resting");
 }
 
@@ -1395,6 +1455,7 @@ static void speak(void)
         sp_knob(ui.view, changed);
         ann_later(sp_buf, ANN_NOW, 120u, now);
     }
+    if (temple_mode()) return;   /* WHERE reads the live voice on demand. */
     c = sp_chord_sig();
     if (c != sp.chord) {                              /* the chord moved: queued, after what is being said */
         sp.chord = c;

@@ -1,0 +1,99 @@
+# Landscape and transport snapshots on the production 240 x 240 canvas
+wait 400
+listen
+where
+said Jing. Scale
+shot title.png
+wait 2300
+shot gong.png
+wait 9300
+where
+said Daegeum
+shot wind.png
+wait 4900
+shot strings.png
+wait 12400
+where
+said Yeobaek. Scale
+shot air.png
+tap ENV
+wait 200
+shot wind_page.png
+tap ENV
+spin K1 1
+spin K2 1
+spin K3 1
+spin K4 2
+wait 300
+expect view 8
+where
+said Timbre page: Wind Piri, Pluck Geomungo, Low Ajaeng, Strike Pyeongyeong
+shot voices.png
+tap LFO
+tap LFO
+spin K2 4
+wait 300
+expect view 7
+shot stream.png
+tap HOME
+spin K3 2
+wait 250
+shot touch.png
+tap REC
+wait 1700
+shot freeze.png
+tap REC
+tap PLAY
+wait 1700
+shot stop.png
+tap SAVE
+wait 250
+expect dirty 0
+shot saved.png
+press ENV
+wait 1100
+shot hint.png
+release ENV
+tap GLO
+wait 1800
+shot settings.png
+
+tap HOME
+press SEL
+wait 1100
+shot shortcuts.png
+said SEL button. ENV TWICE: TIMBRE
+release SEL
+expect view 0
+expect dirty 0
+tap SEQ
+wait 250
+shot chime.png
+tap ENV
+tap ENV
+turn ALGO 1
+wait 1700
+shot long.png
+tap PLAY
+wait 1900
+shot stone.png
+tap HOME
+tapkey b3
+tapkey b4
+tapkey b1
+tapkey b2
+wait 1900
+shot custom.png
+tap FX
+wait 200
+shot effects.png
+tap ARP
+wait 200
+shot pluck.png
+tap LFO
+wait 200
+shot low.png
+tap HOME
+turn PRESET 1
+wait 2000
+shot legacy.png

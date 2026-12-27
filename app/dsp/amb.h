@@ -91,6 +91,10 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 
 /* state for the screen (UI) */
 extern volatile uint8_t en_playing, en_frozen, en_ext;
+/* One aligned snapshot per block. Low byte = foreground, next = MIDI
+ * pitch, then strike age (tenths, capped), then actual instrument index. */
+enum { SCENE_GAP, SCENE_STRIKE, SCENE_WIND, SCENE_PLUCK, SCENE_LOW, SCENE_AIR };
+extern volatile uint32_t en_scene;
 extern volatile uint8_t en_chord[EN_NPAD];     /* the chord's notes (MIDI), pad voices' targets */
 extern volatile uint8_t en_chord_root;         /* the chord's root, MIDI pitch class 0..11 */
 extern volatile uint8_t en_colour;             /* SANJO pad's moving pitch class */

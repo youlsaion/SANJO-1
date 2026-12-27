@@ -80,9 +80,9 @@ said GROWING
 wait 300
 unsaid RESTING
 tap OCT+
-said BELL OCTAVE +1
+said PLUCK OCTAVE +1
 tap OCT-
-said BELL OCTAVE 0
+said PLUCK OCTAVE 0
 tap EDIT
 said NEXT PHRASE ON THE BAR
 # a help card: its button, then its lines
@@ -94,12 +94,14 @@ tap SAVE
 said SAVED
 press REC
 wait 1000
-said REC button. FREEZE: THE PAD HOLDS AND THE REVERB RINGS ON. AGAIN: THAW
+said REC button. FREEZE: THE PHRASE HOLDS AND THE REVERB RINGS ON. AGAIN: THAW
 release REC
 wait 100
-# the chord moving by itself: queued (said after what is being said)
+# The current Sanmun voice is read on request.
 wait 8000
-said Pad note
+where
+said Scale D, E, G, A, B
+unsaid Pad note
 # a MIDI clock arriving, and start / stop from it
 midi FA 00 00
 midi F8 00 00
