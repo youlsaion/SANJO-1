@@ -32,6 +32,8 @@ static struct {
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
     uint32_t roll_pool;
     int roll_root, roll_mode, roll_oct;
+    float gong_air, reed_air, silk_air, gong_low, reed_low, silk_low, room;
+    unsigned room_pos, room_valid;
     uint32_t seed;
 } temple;
 
@@ -475,9 +477,55 @@ static void temple_tick(void)
     }
 }
 
+/* Three short, feed-forward paths before the shared 30 ms plate.
+ * Keep delay memory outside temple_reset's audio-thread clear. Only read
+ * samples written after reset. No synthetic side signal or feedback. */
+static float room_line[3][1024];
+
+static inline float room_tap(unsigned voice, unsigned lag)
+{
+    return temple.room_valid >= lag ? room_line[voice][(temple.room_pos - lag) & 1023u] : 0;
+}
+
+static inline void sanmun_space(unsigned j, float gong, float reed, float pluck, float wet)
+{
+    /* Dampen the reflections independently. Keep very low frequencies
+     * out of the late field so the drone and the jing can coexist. */
+    temple.gong_air += 0.22f * (gong - temple.gong_air);
+    temple.reed_air += 0.43f * (reed - temple.reed_air);
+    temple.silk_air += 0.32f * (pluck - temple.silk_air);
+    temple.gong_low += 0.016f * (temple.gong_air - temple.gong_low);
+    temple.reed_low += 0.026f * (temple.reed_air - temple.reed_low);
+    temple.silk_low += 0.034f * (temple.silk_air - temple.silk_low);
+    float g = temple.gong_air - 0.66f * temple.gong_low;
+    float r = temple.reed_air - 0.83f * temple.reed_low;
+    float p = temple.silk_air - 0.87f * temple.silk_low;
+    unsigned w = temple.room_pos;
+    room_line[0][w] = g;
+    room_line[1][w] = r;
+    room_line[2][w] = p;
+    /* A distant, broad jing, breath on the left, fingers on the right.
+     * A longer direct-to-reflection gap leaves the double pluck clear. */
+    float gl = room_tap(0, 277), gr = room_tap(0, 439);
+    float rl = room_tap(1, 743), rr = room_tap(1, 557);
+    float pl = room_tap(2, 853), pr = room_tap(2, 997);
+    temple.room_pos = (w + 1) & 1023u;
+    if (temple.room_valid < 1024) temple.room_valid++;
+    temple.room += 0.002f * (wet - temple.room);
+    float depth = temple.room;
+    float far = 0.34f * temple.gong_air - 0.49f * gong;
+    mixl[j] += 0.71f * gong + 0.74f * reed + 0.52f * pluck
+             + depth * (far + 0.23f * gl + 0.12f * rl + 0.090f * pl + 0.050f * reed + 0.060f * pluck);
+    mixr[j] += 0.77f * gong + 0.62f * reed + 0.86f * pluck
+             + depth * (far + 0.19f * gr + 0.17f * rr + 0.056f * pr - 0.096f * reed + 0.095f * pluck);
+    rsend[j] += 1.03f * g + 0.16f * (gl + gr) + 0.79f * r + 0.10f * (rl + rr) + 0.38f * p;
+    esend[j] += 0.13f * g + 0.32f * r + 0.19f * p;
+}
+
 static void render_temple(uint32_t n)
 {
     flute_t *f = &temple.flute;
+    float wet = 0.01f * (float)par[P_REVERB] * rev_in_gain;
     temple.gong_age += (float)n / EN_SR;
     for (uint32_t j = 0; j < n; j++) {
         if (!(j & 31u))
@@ -499,10 +547,7 @@ static void render_temple(uint32_t n)
                    + 0.11f * wood(force, temple.body + 6, 0.183f);
         temple.body[9] += 0.41f * (force - temple.body[9]);
         float pluck = 1.65f * bell_vol * (0.62f * temple.body[9] + body);
-        mixl[j] += 0.71f * gong + 0.74f * reed + 0.52f * pluck;
-        mixr[j] += 0.77f * gong + 0.62f * reed + 0.86f * pluck;
-        rsend[j] += 0.80f * gong + 0.61f * reed + 0.72f * pluck;
-        esend[j] += 0.26f * gong + 0.45f * reed + 0.62f * pluck;
+        sanmun_space(j, gong, reed, pluck, wet);
     }
     en_pad_level = f->amp;
 }

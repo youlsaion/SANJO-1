@@ -90,6 +90,28 @@ static void check_sigimsae(void)
     assert(sigimsae(&v) == 0.0f);
 }
 
+static void check_space(void)
+{
+    const int first[3] = {277, 557, 853};
+    for (int v = 0; v < 3; ++v) {
+        temple_reset();
+        for (int i = 0; i <= 2048; ++i) {
+            mixl[0] = mixr[0] = rsend[0] = esend[0] = 0;
+            sanmun_space(0, i == 0 && v == 0, i == 0 && v == 1, i == 0 && v == 2, 1);
+            assert(isfinite(mixl[0]) && isfinite(mixr[0]));
+            if (i > 120 && i < first[v])
+                assert(fabsf(mixl[0]) + fabsf(mixr[0]) < 1e-8f);
+            if (i == first[v]) assert(fabsf(mixl[0]) + fabsf(mixr[0]) > 0.001f);
+        }
+    }
+    temple_reset();
+    for (int i = 0; i < 1100; i++) {
+        mixl[0] = mixr[0] = rsend[0] = esend[0] = 0;
+        sanmun_space(0, 0, 0, 0, 1);
+        assert(!mixl[0] && !mixr[0] && !rsend[0] && !esend[0]);
+    }
+}
+
 static void check_gestures(void)
 {
     silk_t s = {0};
@@ -268,6 +290,7 @@ int main(void)
     check_sigimsae();
     check_sanmun();
     check_gestures();
+    check_space();
     puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }
