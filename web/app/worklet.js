@@ -42,6 +42,7 @@ class Amb extends AudioWorkletProcessor {
       case "next": ex.app_next(); break;
       case "freeze": ex.app_freeze(m.v ? 1 : 0); break;
       case "seed": ex.app_seed(m.v | 0); break;
+      case "score": ex.app_score(m.v); break;
       case "regrow": ex.app_regrow(); break;
       case "gain": this.gain = m.v | 0; break;
       case "vis": this.visible = !!m.v; break;

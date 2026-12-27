@@ -25,6 +25,7 @@ API void app_play(int on) { en_play(on); }
 API void app_next(void) { en_next(); }
 API void app_freeze(int on) { en_freeze(on); }
 API void app_seed(int s) { en_seed((uint32_t)s); }
+API void app_score(int piece) { en_score(piece); }
 API void app_regrow(void) { en_regrow(); }
 API void app_panic(void) { en_panic(); }
 

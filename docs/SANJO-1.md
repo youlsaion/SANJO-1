@@ -53,11 +53,11 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 ## 버전별 로드맵 · Roadmap
 
-**현재 로컬 버전은 [v0.8.1 부팅과 업데이트 화면](#title)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
+**현재 로컬 버전은 [v0.8.2 죽림](#bamboo)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
 
-**EN** · The current local build is v0.8.1. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
+**EN** · The current local build is v0.8.2. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
 
-### v0.8.1까지의 개발 이력 · Version history
+### v0.8.2까지의 개발 이력 · Version history
 
 **EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display. Version 0.8 added Seoul and a distinct scene for each piece.
 
@@ -82,6 +82,26 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 | **[0.7.1 화면과 조작](#landscape)** | 악구와 조작 상태를 한눈에 확인한다 | 산수화, 위상 격자, 노브, LED, 음성 안내 | 240×240 시뮬레이터와 두 편성 PCM 비교 통과 |
 | **[0.8.0 서울](#seoul)** | 아홉 곡에 각기 다른 풍경을 배정한다 | 한강 야경과 빠른 세마치 문답 | 곡별 화면, 기존 설정 불러오기와 저장·재시작 검사 |
 | **[0.8.1 타이틀](#title)** | 첫 소리와 표지를 함께 보여 준다 | 페이드, 즉시 조작, 업데이트 진행률 | 부팅 입력과 업데이트 로더 모의 검사 |
+| **[0.8.2 죽림](#bamboo)** | 대금 독주와 바람 | 메나리 하행과 긴 쉼 | 선율, 화면, 서울 설정 이전 검사 |
+
+<a id="expansion"></a>
+
+### v0.8.2–v0.8.9 국악 앰비언트 작품 확장 · New Korean ambient pieces
+
+각 작품에 독립적인 선율 생성 규칙과 연주 순서, 여백, 풍경을 부여한다. 매 버전에서 단독 WAV와 비교 음원을 듣고, 곡 전환과 저장 데이터 이전을 확인한다. 기존 일곱 곡은 우선 유지한다. 0.8.9에서 국악 아홉 작품을 한데 묶고 기존 곡의 접근 방법을 정리한다.
+
+**EN** · Each piece has its own phrase rules, form, rests and scene. Check solo and comparative renders, switching and save migration at each step. Retain the seven legacy pieces while developing the nine-piece Korean collection.
+
+| 버전 · Version | 작품 · Piece | 음악과 화면 · Music and scene |
+|---|---|---|
+| **[0.8.2 죽림](#bamboo)** | Bamboo · 로컬 구현 / Local build | 안개 낀 대숲에서 대금의 하행 종지와 잎새 소리 / Solo daegeum, falling cadences and leaves in mist |
+| 0.8.3 월하 | Moon | 달빛 아래 정자, 가야금의 연튕김에 느린 농현으로 응답 / Gayageum rolls answered by sustained bends under moonlight |
+| 0.8.4 우중 | Rain | 한옥 처마의 빗방울 밀도에 따라 쉬어 가는 거문고와 저음 / Geomungo and a low drone pause with rain on a tiled roof |
+| 0.8.5 궁 | Palace | 단청과 궁궐, 편종과 편경이 서로 다른 주기로 교대 / Bronze and stone chimes alternate in a palace courtyard |
+| 0.8.6 해무 | Sea | 동해의 물결에 맞춰 긴 아쟁 활과 계면조 종지 / Long ajaeng strokes and Gyemyeon cadences over waves |
+| 0.8.7 설경 | Snow | 눈 덮인 산사에서 풍경의 잔향 뒤에 드문 가야금 한 음 / Sparse plucks follow fading chimes in a snowy temple |
+| 0.8.8 강산 | River | 굽이진 강을 따라 굿거리로 피리와 대금이 주고받기 / Piri and daegeum exchange Gutgeori phrases along the river |
+| 0.8.9 아홉 작품 통합 | Collection | 산문과 서울의 전개 보강, 작품별 음량·전환·저장 검증 / Refine Sanmun and Seoul, balance and test the full set |
 
 ### 다음 개발 계획 · Next milestones
 
@@ -679,6 +699,29 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 
 
 **EN** · Request WHERE for the current voice, note, scale and transport state. A gold dot and the SAVE LED indicate unsaved edits. The simulator and two 90-second PCM comparisons passed. Physical LCD, LED and speech behavior still need a hardware check.
+<a id="bamboo"></a>
+
+## v0.8.2 죽림 · Bamboo
+
+![죽림 시뮬레이터 화면 · Bamboo in the simulator](img/v08/Bamboo.png)
+
+산문에서 PRESETS를 왼쪽으로 두 칸 돌린다. E 메나리, 66 BPM, 자유 호흡으로 시작한다. 짧은 부름에서 높은 음으로 올랐다가 낮은 미로 내려온다. 가끔 높은 악구를 생략한다. 대금이 쉴 때는 잎새가 앞으로 나오고, 긴 종지 뒤에는 바람을 더 오래 남긴다. 기본 설정에서는 징·가야금·저음·풍경·물소리를 끈다.
+
+**EN** · Turn PRESETS two steps left from Sanmun. Bamboo starts in E Menari at 66 BPM with free phrasing. A solo flute sometimes skips the upper phrase and descends to E. Leaves swell between calls, with a longer rest after the final cadence.
+
+형식 10은 기존 여덟 슬롯을 보존하고 서울을 인덱스 8에서 9로 옮긴다. 빈자리에 죽림을 넣어 총 열 곡이 된다. v0.8.1에서 저장한 서울의 설정과 현재 곡을 시뮬레이터에서 이전했다. 실기와 웹 전체 빌드 검증은 남아 있다.
+
+**EN** · Format 10 preserves slots 0–7 and moves Seoul from index 8 to 9, placing Bamboo at 8. The simulator verified migration of the active Seoul preset and saved settings. Device and full web builds still need runtime checks.
+
+Linux에서 아래 명령으로 펌웨어 DSP를 렌더링한다. 비교 파일은 산문과 죽림을 각 30초씩 담는다. 86초 독주는 다음 악구가 시작되기 전 바람에서 끝난다.
+
+**EN** · Run on Linux with a C compiler and NumPy. The host DSP writes an 86-second solo and a 60-second comparison (Sanmun then Bamboo, 30 seconds each) under `build/v082`.
+
+```sh
+sh tools/render_bamboo.sh
+python3 tools/bamboo.py
+```
+
 <a id="title"></a>
 
 ## v0.8.1 부팅과 업데이트 화면 · Startup and update screens

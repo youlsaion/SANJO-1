@@ -27,7 +27,7 @@ reboot
 wait 2600
 turn PRESET -1
 expect title 0
-expect piece 8
+expect piece 9
 reboot
 wait 100
 turn SELECT 1

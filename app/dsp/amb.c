@@ -39,7 +39,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
-/* the pieces: nine recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
+/* the pieces: ten recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
  * MIDI out are taken from here by neither: they belong to the player, not the piece */
 /*                     Pad Bel Bas Pul  Den Evo Dri Hit  Ech ET Rev Siz  Bri Swe Ton Mot  Tun MI Tem Rt Md Oc  PT  BO Gli Fif  Swi Hat
  * (PT: the pad's colour, 0 Rhodes, 1 Voices; BO: the bass's octave) */
@@ -55,6 +55,9 @@ static const struct {
     {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30}},
     {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85}},
     {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50}},
+    {"Bamboo",       {69, 0, 0, 0, 32, 58, 22, 0, 21, 2, 69, 84, 47, 58, 40, 40,
+                      0, 1, 66, 4, MODE_MENARI, 0, 2, 0, 20, 35, 0, 50,
+                      61, 64, 0, 32, 0, 0, 94, 0, 0, 0, 0}},
     /* Seoul at dusk: short semachi answers over a bowed low voice. */
     {"Seoul",        {51, 67, 36, 32, 74, 63, 21, 35, 35, 2, 61, 77, 44, 48, 62, 57,
                       0, 1, 96, 7, MODE_PYEONGJO, 0, 2, 0, 24, 35, 12, 55,
@@ -68,7 +71,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PIECES[i].v[p];
-    for (p = i == EN_SEOUL ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
+    for (p = (i == EN_SEOUL || i == EN_BAMBOO) ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
         par[p] = PARAMS[p].def;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
@@ -292,7 +295,8 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SCORE };
+static int score;
 #define QN 64u
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
@@ -306,6 +310,7 @@ static void post(uint32_t c, int a, int b)
     q_w = w + 1;
 }
 void en_set(int p, int v) { post(C_SET, p, v); }
+void en_score(int piece) { post(C_SCORE, piece, 0); }
 void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
 void en_play(int on) { post(C_PLAY, on, 0); }
 void en_next(void) { post(C_NEXT, 0, 0); }
@@ -1460,6 +1465,7 @@ static void quiet(void)
 void en_init(void)
 {
     int i;
+    score = 0;
     temple_reset();
     for (i = 0; i <= SN; i++)
         sint[i] = fm_sinf((float)i * (FM_TWO_PI / (float)SN));
@@ -1573,6 +1579,7 @@ static void drain(void)
             if (a < P_NPARAMS)
                 apply(a, b);
             break;
+        case C_SCORE: score = a; break;
         case C_POOL: pool_set((uint32_t)b & 0xFFFu); break;
         case C_PLAY:
             if (a && !en_playing)

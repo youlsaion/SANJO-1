@@ -55,15 +55,15 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
-## 로컬 후보 빌드 · SANJO-1 v0.8.1 local candidate
+## 로컬 후보 빌드 · SANJO-1 v0.8.2 local candidate
 
-**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v0.8.1 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
+**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v0.8.2 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
 
 From a recursive checkout, with the compiler and SDK above, use a Linux shell with LF line endings.
 
 ```
-sh build.sh --release 0.8.1
-SANJO_PACKAGE=app/build/sanjo-0.8.1.fwsc sh tests/run_tests.sh
+sh build.sh --release 0.8.2
+SANJO_PACKAGE=app/build/sanjo-0.8.2.fwsc sh tests/run_tests.sh
 ```
 
 **한국어** · 비교 음원은 NumPy와 기준 커밋 `71d25f1`이 필요합니다. 아래 두 스크립트를 순서대로 실행하면 `build/v07/`에 생성됩니다. 현재 체크아웃의 DSP를 사용하므로 과거 버전 재현 시 해당 커밋에서 실행하세요.
@@ -93,9 +93,9 @@ help cards, the screen reader, an AMB-1 0.9 project carried over), with audio an
 
 ## 설치 · Install
 
-**한국어** · 아래 명령은 기기에 실제로 씁니다. `pip3 install mido python-rtmidi`로 의존성을 설치하고 빌드한 파일 이름을 확인하세요. 버전 빌드는 `app/build/sanjo-0.8.1.fwsc`처럼 버전이 붙은 파일 경로를 사용합니다. 업데이트 모드 진입은 OCT−와 OCT+를 5초간 함께 누릅니다.
+**한국어** · 아래 명령은 기기에 실제로 씁니다. `pip3 install mido python-rtmidi`로 의존성을 설치하고 빌드한 파일 이름을 확인하세요. 버전 빌드는 `app/build/sanjo-0.8.2.fwsc`처럼 버전이 붙은 파일 경로를 사용합니다. 업데이트 모드 진입은 OCT−와 OCT+를 5초간 함께 누릅니다.
 
-For a versioned package, replace the filename below with the actual build output, for example `app/build/sanjo-0.8.1.fwsc`. From the command line (needs `pip3 install mido python-rtmidi`):
+For a versioned package, replace the filename below with the actual build output, for example `app/build/sanjo-0.8.2.fwsc`. From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
 python3 base/tools/fm1_install.py app/build/sanjo.fwsc

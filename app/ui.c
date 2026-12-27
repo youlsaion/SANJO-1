@@ -918,7 +918,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("HOME + SELECT: TEMPO"); L("ALGO: MODE"); break;
     case B_HOME:
         if (temple_mode()) {
-            L(proj.piece == EN_SEOUL ? "SEOUL" : "SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
+            L(proj.piece == EN_BAMBOO ? "BAMBOO" : proj.piece == EN_SEOUL ? "SEOUL" : "SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
         }
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:

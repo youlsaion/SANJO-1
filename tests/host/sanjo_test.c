@@ -448,6 +448,45 @@ static void check_bow_phrasing(void)
     quiet();
 }
 
+static void check_bamboo(void)
+{
+    int16_t settings[P_NPARAMS];
+    uint16_t mask;
+    en_init();
+    en_piece(EN_BAMBOO, settings, &mask);
+    assert(settings[P_MODE] == MODE_MENARI && settings[P_LEAVES] > 0);
+    assert(!settings[P_PULSE] && !settings[P_BELLS] && !settings[P_BASS]);
+    en_score(EN_BAMBOO);
+    for (int i = 0; i < P_NPARAMS; i++) en_set(i, settings[i]);
+    en_pool(mask);
+    en_regrow();
+    drain();
+    temple_tick();
+    assert(temple.clearing && !temple.flute.note);
+    int prev = 0, gaps = 0;
+    for (int i = 0; i < 900; i++) {
+        if (temple.wait) { temple_tick(); continue; }
+        temple_tick();
+        int note = temple.flute.note;
+        if (note) {
+            assert(note != prev && note >= 64 && note <= 76);
+            assert(mask & (1u << ((note - 64) % 12)));
+        } else {
+            assert(temple.clearing && temple.wait >= 4);
+            if (!temple.row) assert(prev == 64);
+            gaps++;
+        }
+        assert(!temple.pick_frames && temple.gong_age >= 30);
+        prev = note;
+    }
+    assert(gaps > 8);
+    en_score(0);
+    en_regrow();
+    drain();
+    temple_tick();
+    assert(temple.gong_age == 0);
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -494,6 +533,7 @@ int main(void)
     check_instruments();
     check_dialogue();
     check_bow_phrasing();
+    check_bamboo();
     puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

@@ -561,6 +561,56 @@ static inline void silk_roll(void)
 
 /* One scheduler for all three voices. All waits count sixteenths,
  * including when driven by MIDI. Resting never clears the plate or tails. */
+/* Bamboo: air, an unaccompanied call, a higher crest, a low answer.
+ * Count sixteenths, so tempo changes and external clock also stretch rests. */
+static void bamboo_tick(int base, int space)
+{
+    static const uint8_t contour[4][6] = {
+        {0,2,3,2,0,0}, {2,3,4,5,3,2}, {3,4,3,2,1,0}, {2,1,0,0,0,0}
+    };
+    static const uint8_t span[4][6] = {
+        {10,4,6,11,0,0}, {6,3,4,9,3,6}, {8,3,5,5,2,10}, {6,2,14,0,0,0}
+    };
+    static const int count[] = {4,6,6,3};
+    if (temple.stage == SAN_JING) {
+        temple.clearing = 1;
+        if (par[P_PULSE]) jing_strike(.52f);
+        temple.wait = 3 + space / 9;
+        temple.stage = SAN_BREATH;
+        return;
+    }
+    int row = temple.row, i = temple.pos;
+    if (i >= count[row]) {
+        temple_release();
+        temple.clearing = 1;
+        temple.pos = 0;
+        temple.phrase++;
+        temple.row = (row + 1) % 4;
+        if (row == 0 && frand() < evolve * .5f) temple.row = 2;
+        if (par[P_BELLS] && row == 2) gayageum_pick(temple_note(2, base), .53f);
+        if (par[P_PULSE] && row == 3) jing_strike(.48f);
+        temple.wait = 4 + space / 5 + irand(6) + (row == 3 ? space / 4 : 0);
+        return;
+    }
+    temple.clearing = 0;
+    int degree = contour[row][i];
+    /* Vary the entire contour so a short passing note never doubles
+     * the landing pitch. Keep the descent to the low final intact. */
+    if (!i) temple.motif = frand() < evolve;
+    if (temple.motif && row == 0 && i >= 2) degree++;
+    if (temple.motif && row == 1 && i >= 1 && i <= 3)
+        degree = i == 2 ? 5 : 4;
+    int length = span[row][i];
+    if (length > 4) {
+        int pulse = par[P_JANGDAN];
+        length += pulse ? 3 - 2 * pulse : irand(5) - 2;
+    }
+    daegeum_note(temple_note(degree, base), length);
+    temple.flute.gate *= (i + 1 == count[row]) ? .70f : row == 1 ? .98f : .86f;
+    temple.wait = length - 1;
+    temple.pos++;
+}
+
 static void temple_tick(void)
 {
     static const uint8_t path[4][6] = {{2,3,2,1,0,0}, {3,5,4,3,2,0},
@@ -578,6 +628,10 @@ static void temple_tick(void)
     int base = 60 + par[P_ROOT];
     if (base > 67) base -= 12;
     int space = (int)fm_clampf((float)par[P_YEOBAEK] - 14 * arcm, 0, 100);
+    if (score == EN_BAMBOO) {
+        bamboo_tick(base, space);
+        return;
+    }
     switch (temple.stage) {
     case SAN_JING:
         temple.clearing = 0;
@@ -718,7 +772,7 @@ static void render_temple(uint32_t n)
     int quiet = temple.stage != SAN_REPLY && f->gate <= 0;
     float air = en_playing && !en_frozen ? 0.005f * (float)par[P_BARAM] : 0;
     if (!par[P_EAVES] && !par[P_STREAM] && !par[P_LEAVES]) air = 0;
-    if (!quiet) air *= 0.44f;
+    if (!quiet) air *= score == EN_BAMBOO ? 0.30f : 0.44f;
     temple.gong_age += (float)n / EN_SR;
     for (uint32_t j = 0; j < n; j++) {
         if (!(j & 31u))

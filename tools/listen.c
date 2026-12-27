@@ -85,6 +85,7 @@ int main(int argc, char **argv)
         }
     }
 #endif
+    en_score(piece);
     en_seed(101);
     if (getenv("SANJO_TRACE")) trace = params[P_MIDI] = 1;
     for (i = 0; i < P_NPARAMS; i++)

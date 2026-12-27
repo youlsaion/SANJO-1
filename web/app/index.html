@@ -180,7 +180,13 @@ function recipe(i) {
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s && Array.isArray(s.slots) && s.slots.length === 8 && W.app_npieces() === 9) s.slots.push(recipe(8));
+    if (s && Array.isArray(s.slots) && W.app_npieces() === 10) {
+      if (s.slots.length === 8) s.slots.push(recipe(9));
+      if (s.slots.length === 9) {
+        s.slots.splice(8, 0, recipe(8));
+        if (s.piece === 8) s.piece = 9;
+      }
+    }
     if (s && s.slots && s.slots.length === W.app_npieces() && s.slots.every((x) => x.par.length <= W.app_nparams())) {
       s.slots.forEach((x, i) => {      // kept before the bass and the pulse had their own settings: those from the recipe
         const r = recipe(i).par;
@@ -203,6 +209,7 @@ const par = (p) => (p === P.TUNE ? S.tune : cur().par[p]);
 let ac = null, node = null, queue = [], ready = false, playing = true, frozen = false;
 function send(m) { if (ready) node.port.postMessage(m); else queue.push(m); }
 function sendAll() {
+  send({ t: "score", v: S.piece });
   for (let p = 0; p < W.app_nparams(); p++) send({ t: "set", p, v: par(p) });
   send({ t: "set", p: P.MIDI, v: 0 });
   send({ t: "pool", v: cur().pool });

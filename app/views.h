@@ -114,9 +114,47 @@ static void coastal_view(int tide)
     }
 }
 
+/* Mist between three stands, with light entering from the right. */
+static void bamboo_grove(void)
+{
+    sky_wash(RGB(35,89,87),RGB(197,222,191),109);
+    for (int i=0;i<22;i++) {
+        int x=(i*71)%237;
+        for (int y=0;y<109;y+=4)
+            cv_rect(x+(i%5-2)*y/22,y,2+i%3,y==108?1:4,
+                    mix(RGB(47,104,99),RGB(199,222,193),4+y/10));
+    }
+    disc(153,42,17,RGB(255,233,168));
+    for (int i=0;i<9;i++) {
+        static const int stem[] = {21,65,102,181,217,3,45,201,236};
+        uint16_t dark = i<5 ? RGB(36,91,76) : RGB(9,46,43);
+        uint16_t rim = i<5 ? RGB(94,149,104) : RGB(51,101,65);
+        int w=i<5?5:10, lean=i%2?1:-1;
+        for (int y=0;y<109;y++) {
+            int x=stem[i]+lean*y/9;
+            int joint=(y+13*i)%39;
+            cv_rect(x-(joint==0),y,w+2*(joint==0),1,joint==1?rim:dark);
+            cv_rect(x+(x<150?w-2:1),y,1,1,rim);
+            if (joint || y<6) continue;
+            int side=(i+y)%2?1:-1;
+            for (int j=0;j<30;j++) {
+                int bx=x+w/2+side*j, by=y-j/2;
+                cv_rect(bx,by,2,1,dark);
+                if (j<7 || j%7) continue;
+                for (int k=0;k<15;k++) {
+                    int h=1+k*(14-k)/15;
+                    int dy=j%2?k/2:-k;
+                    cv_rect(bx+side*k,by+dy-h/2,1,h,dark);
+                }
+            }
+        }
+    }
+}
+
 static void piece_view(int piece, unsigned beat)
 {
     if (!piece) { sanjo_hills(); return; }
+    if (piece==EN_BAMBOO) { bamboo_grove(); return; }
     if (piece==EN_SEOUL) { seoul_night(beat); return; }
     if (piece==5 || piece==7) { coastal_view(piece==7); return; }
     if (piece==1) { /* Departures: terminal windows and a jet climbing out. */
