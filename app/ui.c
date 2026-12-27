@@ -150,6 +150,7 @@ static uint32_t pool_abs(void)                 /* the pool as absolute pitch cla
     uint32_t p = proj.pool, r = (uint32_t)proj.par[P_ROOT];
     return ((p << r) | (p >> (12u - r))) & 0xFFFu;
 }
+static int sanjo_mode(void) { return proj.par[P_MODE] >= MODE_PYEONGJO; }
 static const char *mode_name(void)
 {
     return proj.pool == EN_MODE_POOL[proj.par[P_MODE]] ? EN_MODE_NAME[proj.par[P_MODE]] : "Custom";
@@ -309,7 +310,7 @@ static void button(int b)
     switch (b) {
     case B_EDIT:
         en_next();
-        say("NEXT CHORD", en_playing ? "ON THE BAR" : 0);
+        say(sanjo_mode() ? "NEXT PHRASE" : "NEXT CHORD", en_playing ? "ON THE BAR" : 0);
         break;
     case B_PLAY:
         sp_tp.playing = !en_playing;
@@ -747,6 +748,13 @@ static void polar(int32_t cx, int32_t cy, float r, int i, int n, int32_t *x, int
 static const char *chord_now(char *nm)          /* the chord's name, as the garden shows it ("Em7") */
 {
     int pcs[EN_NPAD + 1], k;
+    if (sanjo_mode()) {
+        const char *s = EN_NOTE_NAME[en_colour % 12u];
+        nm[0] = s[0];
+        nm[1] = s[1];
+        nm[2] = 0;
+        return nm;
+    }
     pcs[0] = en_chord_root;
     for (k = 0; k < EN_NPAD; k++)
         pcs[k + 1] = en_chord[k] % 12;
@@ -861,8 +869,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_SEQ: L("THE PULSE"); L("LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
     case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
-    case B_EDIT: L("THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
-    case B_REC: L("FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
+    case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
+    case B_REC: L(sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L("THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL EIGHT PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
@@ -1109,6 +1117,10 @@ static void sp_chord(void)                     /* the chord in the middle of the
 {
     char nm[16];
     const char *q = chord_now(nm), *r = EN_NOTE_NAME[en_chord_root % 12u];
+    if (sanjo_mode()) {
+        sp_cat(q);
+        return;
+    }
     while (*r && *q == *r)
         q++, r++;
     sp_chord_q(en_chord_root % 12u, q);
@@ -1162,12 +1174,12 @@ static void sp_garden(void)
     int i, last = -1;
     sp_n = 0;
     sp_buf[0] = 0;
-    sp_cat("Chord ");
+    sp_cat(sanjo_mode() ? "Pad note " : "Chord ");
     sp_chord();
     if (en_frozen) {
         sp_cat(", frozen");
     } else {
-        sp_cat(", next chord ");
+        sp_cat(sanjo_mode() ? ", next phrase " : ", next chord ");
         sp_int((uint32_t)(fm_clampf(en_drift, 0.0f, 1.0f) * 100.0f + 0.5f));
         sp_cat("% of the way");
     }
@@ -1324,7 +1336,7 @@ static void speak(void)
     if (c != sp.chord) {                              /* the chord moved: queued, after what is being said */
         sp.chord = c;
         sp_n = 0;
-        sp_cat("Chord ");
+        sp_cat(sanjo_mode() ? "Pad note " : "Chord ");
         sp_chord();
         ann_say(sp_buf, 0, 0);
     }

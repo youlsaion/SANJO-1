@@ -3,11 +3,11 @@
 wait 200
 listen
 wait 100
-said Garden page: Tempo 72, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden, D Dorian, growing
+said Garden page: Tempo 72, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden, D Pyeongjo, growing
 # (the garden follows, queued: the chord, how far to the next, the scale from the root up)
 listen
 where
-said Scale D, E, F, G, A, B, C
+said Scale D, E, G, A, B
 # a page settles before it is said
 tap ENV
 wait 300
@@ -56,15 +56,15 @@ tapkey w5
 said THE ROOT STAYS (SETUP)
 # the encoders: the mode, the piece (with its key and tempo)
 turn ALGO 1
-said MODE Phrygian
+said MODE Gyemyeon
 turn ALGO -1
-said MODE Dorian
+said MODE Pyeongjo
 turn PRESET 1
 said PIECE Departures, C# Ionian, tempo 60
 wait 300
 unsaid Level
 turn PRESET -1
-said PIECE Garden, D Dorian, tempo 74
+said PIECE Garden, D Pyeongjo, tempo 74
 wait 300
 # the buttons' messages, said once
 tap REC
@@ -84,7 +84,7 @@ said BELL OCTAVE +1
 tap OCT-
 said BELL OCTAVE 0
 tap EDIT
-said NEXT CHORD ON THE BAR
+said NEXT PHRASE ON THE BAR
 # a help card: its button, then its lines
 press SAVE
 wait 1000
@@ -94,12 +94,12 @@ tap SAVE
 said SAVED
 press REC
 wait 1000
-said REC button. FREEZE: THE CHORD HOLDS AND THE REVERB RINGS ON. AGAIN: THAW
+said REC button. FREEZE: THE PAD HOLDS AND THE REVERB RINGS ON. AGAIN: THAW
 release REC
 wait 100
 # the chord moving by itself: queued (said after what is being said)
 wait 8000
-said Chord
+said Pad note
 # a MIDI clock arriving, and start / stop from it
 midi FA 00 00
 midi F8 00 00
@@ -112,4 +112,4 @@ wait 1000
 said Tempo 74
 # WHERE: everything again
 where
-said Garden page: Tempo 74, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Garden, D Dorian, resting
+said Garden page: Tempo 74, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Garden, D Pyeongjo, resting

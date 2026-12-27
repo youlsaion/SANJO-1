@@ -1,5 +1,19 @@
 # the keys are the scale: toggles, the root stays, three notes at least; modes and the root
 wait 300
+expect par20 8
+expect pool 0x2A5
+turn ALGO 1
+expect par20 9
+expect pool 0x4A9
+turn ALGO 1
+expect par20 10
+expect pool 0x4A9
+tap SAVE
+reboot
+wait 300
+expect par20 10
+turn ALGO 2
+expect par20 1
 # D Dorian: D E F G A B C. F#3 is key 1: add F# (relative 4)
 tapkey 1
 expect pool 0x6BD

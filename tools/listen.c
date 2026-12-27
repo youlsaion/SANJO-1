@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Compile separately against the reference and working DSP. One process
+ * per take keeps the generator, tape and reverb initial states identical. */
+#include <stdio.h>
+#include <string.h>
+#include "amb.h"
+
+void en_midi_out(uint32_t st, uint32_t a, uint32_t b)
+{
+    (void)st; (void)a; (void)b;
+}
+
+int main(int argc, char **argv)
+{
+    int16_t params[P_NPARAMS];
+    uint16_t pool;
+    int32_t frames[512];
+    int mode, i, left, previous = -1;
+    if (argc != 2)
+        return 2;
+    for (mode = 0; mode < EN_NMODES; mode++)
+        if (!strcmp(argv[1], EN_MODE_NAME[mode]))
+            break;
+    if (mode == EN_NMODES)
+        return 2;
+    en_init();
+    en_piece(0, params, &pool);
+    params[P_MODE] = mode;
+    en_seed(101);
+    for (i = 0; i < P_NPARAMS; i++)
+        en_set(i, params[i]);
+    en_pool(EN_MODE_POOL[mode]);
+    en_regrow();
+    en_play(1);
+    for (left = 90 * 44100; left; ) {
+        int n = left < 256 ? left : 256;
+        en_render(frames, n, 4096);
+        if (previous != en_chord_root) {
+            previous = en_chord_root;
+            fprintf(stderr, "%s %.2f s root %s\n", argv[1], 90.0 - left / 44100.0, EN_NOTE_NAME[previous]);
+        }
+        if (fwrite(frames, sizeof(int32_t) * 2, n, stdout) != (size_t)n)
+            return 1;
+        left -= n;
+    }
+    return 0;
+}

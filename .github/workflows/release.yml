@@ -18,6 +18,9 @@ concurrency:
 
 jobs:
   prepare:
+    # SANJO-1 previews contain source and audio only. The inherited builder
+    # still targets AMB-1's package identity and flash layout.
+    if: github.repository == 'charlesvestal/fm1-amb'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

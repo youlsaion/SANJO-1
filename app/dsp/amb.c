@@ -13,11 +13,12 @@
 
 const char *const EN_NOTE_NAME[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 const char *const EN_MODE_NAME[EN_NMODES] = {"Ionian", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Aeolian",
-                                             "Pent maj", "Pent min"};
+                                             "Pent maj", "Pent min", "Pyeongjo", "Gyemyeon", "Menari"};
 #define B(a, b, c, d, e, f, g) (1u << (a) | 1u << (b) | 1u << (c) | 1u << (d) | 1u << (e) | 1u << (f) | 1u << (g))
 const uint16_t EN_MODE_POOL[EN_NMODES] = {
     B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 9, 10), B(0, 1, 3, 5, 7, 8, 10), B(0, 2, 4, 6, 7, 9, 11),
-    B(0, 2, 4, 5, 7, 9, 10), B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 4, 7, 9, 9, 9),  B(0, 3, 5, 7, 10, 10, 10)};
+    B(0, 2, 4, 5, 7, 9, 10), B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 4, 7, 9, 9, 9),  B(0, 3, 5, 7, 10, 10, 10),
+    [MODE_PYEONGJO] = 0x2A5, [MODE_GYEMYEON] = 0x4A9, [MODE_MENARI] = 0x4A9};
 #undef B
 const uint8_t EN_LOOP_LEN[EN_NLOOP] = {13, 17, 23, 29};
 const uint8_t EN_DRUM_N[EN_NDRUM] = {16, 12, 7};
@@ -42,7 +43,7 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50}},
+    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, MODE_PYEONGJO, 0, 0, 0, 20, 35, 0, 50}},
     {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40}},
     {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40}},
     {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65}},
@@ -340,6 +341,26 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
 
 static float mtof(float n) { return 440.0f * tunefac * fm_exp2f((n - 69.0f) * (1.0f / 12.0f)); }
 
+/* SANJO-1 v0.1. Creative tunings relative to the tonic, in cents.
+ * Unlisted notes added on the keyboard stay at equal temperament. */
+int en_mode_cents(int mode, int relative_pc)
+{
+    static const int8_t cents[EN_NMODES][12] = {
+        [MODE_PYEONGJO] = {[2] = 4, [5] = -2, [7] = 2, [9] = -16},
+        [MODE_GYEMYEON] = {[3] = 16, [5] = -2, [7] = 2, [10] = -4},
+        [MODE_MENARI]   = {[3] = 10, [5] = -2, [7] = 2, [10] = -12}
+    };
+    return (unsigned)mode < EN_NMODES && (unsigned)relative_pc < 12 ? cents[mode][relative_pc] : 0;
+}
+
+static int sanjo(void) { return par[P_MODE] >= MODE_PYEONGJO; }
+
+static float tuned(int note)
+{
+    int pc = (note + 12 - par[P_ROOT]) % 12;
+    return (float)note + 0.01f * (float)en_mode_cents(par[P_MODE], pc);
+}
+
 /* a sine table: 1024 points a turn, plus one */
 #define SN 1024
 static float sint[SN + 1];
@@ -496,7 +517,7 @@ static void pad_coefs(pad_t *v, int i)          /* every 32 samples: the breath,
     v->vib += (4.6f + 0.4f * (float)i) * 32.0f / EN_SR;
     if (v->vib >= 1.0f)
         v->vib -= 1.0f;
-    f = mtof(v->note + 0.08f * motion * mod[i].v);                          /* a slow drift, as tape */
+    f = mtof(tuned((int)v->note) + 0.08f * motion * mod[i].v);
     v->inc[0] = f * 0.99856f * (1.0f / EN_SR);  /* -2.5 and +2.5 cents */
     v->inc[1] = f * 1.00144f * (1.0f / EN_SR);
     vw = fm_clampf((float)bright * 0.01f + 0.25f * arcm + 0.2f * motion * mod[(i + 2) % NMOD_PAD].v, 0.0f, 1.0f) * 2.999f;
@@ -570,11 +591,33 @@ static void scale_set(void)
     nsteps = en_scale(pool, steps);
 }
 
-static int bell_note(int l, int off)            /* a loop slot's note, from the chord's degree */
+/* Each tape advances on its own sounding slots. The loop offset chooses
+ * a variant at the start of a phrase. Entries are relative semitones,
+ * 12 is the upper tonic. Menari passes through 10 only on the way down. */
+volatile uint8_t en_colour;
+static uint8_t phrase_pos[EN_NLOOP], variant[EN_NLOOP];
+static int phrase_step(int l, int off)
+{
+    static const uint8_t paths[3][2][6] = {
+        {{0, 2, 5, 9, 7, 0}, {5, 7, 9, 7, 5, 0}},
+        {{7, 5, 3, 5, 3, 0}, {3, 7, 10, 7, 3, 0}},
+        {{5, 7, 12, 10, 7, 0}, {7, 12, 10, 7, 5, 0}}
+    };
+    int pos = phrase_pos[l], s;
+    if (!pos)
+        variant[l] = (uint8_t)((off + l + deg) & 1);
+    s = paths[par[P_MODE] - MODE_PYEONGJO][variant[l]][pos];
+    phrase_pos[l] = (uint8_t)((pos + 1) % 6);
+    if (s == 12 || (pool & (1u << s)))
+        return s;
+    return steps[off % nsteps];
+}
+
+static int bell_note(int l, int off)
 {
     int d = deg + off, oct = d / nsteps, s = steps[d % nsteps], base, root = par[P_ROOT], n;
     base = LOOP_BASE[l] - ((LOOP_BASE[l] - root) % 12 + 12) % 12;   /* the root at or below the register */
-    n = base + s + 12 * oct + 12 * par[P_BOCT];
+    n = base + (sanjo() ? phrase_step(l, off) : s + 12 * oct) + 12 * par[P_BOCT];
     while (n > 103)
         n -= 12;
     while (n < 36)
@@ -585,7 +628,25 @@ static int bell_note(int l, int off)            /* a loop slot's note, from the 
 static void pad_retarget(void)                  /* the chord's tones to the four voices */
 {
     int from[4], to[4], i;
-    chord_nt = en_chord_tones(pool, par[P_ROOT], deg, chord_pcs);
+    if (sanjo()) {
+        /* Sustain the tonic and fifth, move one colour tone per breath.
+         * When the player edits the pool, only use the remaining degrees. */
+        static const uint8_t colour[3][4] = {{5, 9, 5, 2}, {3, 5, 10, 5}, {5, 10, 5, 3}};
+        int root = par[P_ROOT], anchor = (pool & (1u << 7)) ? 7 : steps[nsteps - 1];
+        int s = colour[par[P_MODE] - MODE_PYEONGJO][deg % 4];
+        chord_pcs[0] = root;
+        chord_nt = 1;
+        if (anchor)
+            chord_pcs[chord_nt++] = (root + anchor) % 12;
+        if (!(pool & (1u << s)) || s == anchor)
+            s = 0;
+        for (i = 1; !s && i < nsteps; i++)
+            if (steps[i] != anchor)
+                s = steps[i];
+        if (s)
+            chord_pcs[chord_nt++] = (root + s) % 12;
+    } else
+        chord_nt = en_chord_tones(pool, par[P_ROOT], deg, chord_pcs);
     for (i = 0; i < EN_NPAD; i++)
         from[i] = (int)(pad[i].target + 0.5f);
     en_voice_lead(from, chord_pcs, chord_nt, to, 48, 77);
@@ -594,13 +655,14 @@ static void pad_retarget(void)                  /* the chord's tones to the four
         en_chord[i] = (uint8_t)to[i];
     }
     en_chord_root = (uint8_t)chord_pcs[0];
+    en_colour = (uint8_t)chord_pcs[chord_nt - 1];
     en_chord_n = (uint8_t)chord_nt;
 }
 
 static void bass_to(int pc)
 {
     int n = 36 + pc % 12 + 12 * par[P_BASSOCT];     /* C2..B2, an octave down or up */
-    bass.target = (float)n;
+    bass.target = tuned(n);
     if (en_playing && bass.midi_note != n) {
         midi(0x82, bass.midi_note, 0);
         midi(0x92, (uint32_t)n, 80);
@@ -618,8 +680,19 @@ static void drift_reset(void)
     fifth_done = 0;
 }
 
-static void chord_change(void)                  /* to another degree: the near, strong moves first */
+static void chord_change(int manual)            /* EDIT also starts fresh bell phrases */
 {
+    if (sanjo()) {
+        int l;
+        deg = (deg + 1) % 4;
+        if (manual)
+            for (l = 0; l < EN_NLOOP; l++)
+                phrase_pos[l] = 0;
+        pad_retarget();
+        pad_leave();
+        drift_reset();
+        return;
+    }
     static const float W7[7] = {4.0f, 2.0f, 1.0f, 3.0f, 3.0f, 3.0f, 0.4f};
     float w[12], sum = 0.0f, r;
     int i;
@@ -754,7 +827,7 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
     v->note = (uint8_t)n;
     v->loop = (uint8_t)l;
     v->cph = v->mph = 0.0f;
-    v->cinc = mtof((float)n) * (1.0f / EN_SR);
+    v->cinc = mtof(tuned(n)) * (1.0f / EN_SR);
     ri = par[P_BTONE] * 5 / 101 + LOOP_RAT[l];
     v->minc = v->cinc * RATIO[ri < 0 ? 0 : ri > 4 ? 4 : ri];
     v->amp = vel;
@@ -914,8 +987,8 @@ static void tick(void)
         }
     }
     if ((sixteenth & 15u) == 0u && change_pending && !en_frozen) {   /* chords move on the bar */
+        chord_change(change_pending == 2);
         change_pending = 0;
-        chord_change();
     }
     sixteenth++;
     en_bars = sixteenth;
@@ -1155,6 +1228,14 @@ static uint32_t ext_age;
 
 static void tempo_set(void) { step_len = EN_SR * 60.0f / ((float)par[P_TEMPO] * 4.0f); }
 
+static void phrase_reset(void)
+{
+    int l;
+    deg = 0;
+    for (l = 0; l < EN_NLOOP; l++)
+        phrase_pos[l] = 0;
+}
+
 static void apply(int p, int v)
 {
     const en_param_t *pi = &PARAMS[p];
@@ -1215,7 +1296,12 @@ static void apply(int p, int v)
         tempo_set();
         echo_time();
         break;
+    case P_MODE:
     case P_ROOT:
+        if (p == P_MODE || sanjo())
+            phrase_reset();
+        if (sanjo())
+            bass.rest = 0;
         if (nsteps) {
             pad_retarget();
             pad_handoff();
@@ -1234,7 +1320,9 @@ static void pool_set(uint32_t p)
 {
     pool = (p | 1u) & 0xFFFu;
     scale_set();
-    if (deg >= nsteps)
+    if (sanjo())
+        phrase_reset();
+    else if (deg >= nsteps)
         deg = 0;
     pad_retarget();
     pad_handoff();
@@ -1248,7 +1336,7 @@ static void regrow(void)                        /* a new piece: fresh loops, hom
         loop_regrow(l);
         loop_rest[l] = 0;
     }
-    deg = 0;
+    phrase_reset();
     pad_retarget();
     pad_handoff();
     bass_to(chord_pcs[0]);
@@ -1399,9 +1487,9 @@ static void drain(void)
             break;
         case C_NEXT:
             if (en_playing)
-                change_pending = 1;
+                change_pending = 2;
             else
-                chord_change();
+                chord_change(1);
             break;
         case C_FREEZE: en_frozen = (uint8_t)(a != 0); break;
         case C_SEED:
@@ -1734,7 +1822,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     rev_in_gain += ((en_frozen ? 0.0f : 1.0f) - rev_in_gain) * 0.01f;
     if (en_playing && !en_frozen && !change_pending) {
         drift_left -= (float)n;
-        if (!fifth_done && drift_left < 0.5f * drift_total) {
+        if (!sanjo() && !fifth_done && drift_left < 0.5f * drift_total) {
             fifth_done = 1;                      /* halfway: the bass may lean on the fifth */
             if (frand() < (float)par[P_FIFTH] * 0.01f && chord_nt >= 3)
                 bass_to(chord_pcs[2]);

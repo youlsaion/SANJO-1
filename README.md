@@ -1,58 +1,70 @@
-# AMB-1 for the M-VAVE FM-1
+# SANJO-1 · 산조-1
 
-AMB-1 turns the M-VAVE FM-1 into a generative ambient machine, inspired by Brian Eno's
-*Music for Airports*. It plays itself from the moment it's switched on: breathing voices, soft
-bells on tape loops of unequal length, a gliding bass and quiet Euclidean percussion, all through
-a tape echo, a long tape loop and a plate reverb. You don't perform it, you tend it: pick a piece
-and a scale, take notes out, put them back, and let it grow.
+**Generative Korean ambient music for the M-VAVE FM-1**<br>
+**스스로 연주하는 국악 앰비언트 신시사이저**
 
-![AMB-1's screen: the garden](docs/img/screen-garden.png) ![Voices](docs/img/screen-voices.png) ![Frozen](docs/img/screen-frozen.png)
+[Listen / 비교 음원](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav) · [v0.1.0 release](https://github.com/youlsaion/SANJO-1/releases/tag/v0.1.0) · [개발 로드맵](docs/SANJO-1.md)
 
-- **Try it in your browser** (no FM-1 needed): <https://charlesvestal.github.io/fm1-amb/emu/>
-- **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://charlesvestal.github.io/fm1-amb/install/>
-- **Read the manual**: <https://charlesvestal.github.io/fm1-amb/manual/> (source: [docs/MANUAL.md](docs/MANUAL.md))
-- **Download the firmware file**: [releases](https://github.com/charlesvestal/fm1-amb/releases)
+<img src="docs/img/sanjo-1.png" width="540" alt="SANJO-1 · A brass gong and a wind instrument in the shadow of a lattice window">
 
-Installing it is at your own risk, though it's hard to get stuck: the web installer can put
-M-VAVE's own firmware back, and an FM-1 that fails to start twice comes up in a safe mode the
-installer can reach.
+SANJO-1 explores how a sustained drone changes the way a melody feels. Four independent tape loops play short phrases over a breathing pad. Each phrase finds its way back to the tonic. The project builds on [Charles Vestal’s AMB-1](https://github.com/charlesvestal/fm1-amb).
 
-## In short
+낮은 중심음 위에 네 개의 테이프 루프가 서로 다른 속도로 선율을 그립니다. 패드가 천천히 부풀고 가라앉는 동안 각 선율은 여섯 번의 발음을 거쳐 중심음으로 돌아옵니다. 국악의 선법과 시김새, 여백에서 영감을 받아 만드는 프로젝트입니다.
 
-| | |
-|---|---|
-| Keys | The scale: each key adds its note or takes it out |
-| PLAY · REC · EDIT | Grow / rest · freeze · the next chord |
-| HOME · ENV · ARP · LFO · SEQ · FX · GLO | The pages: Garden, Pad, Bells, Bass, Pulse, Space, Setup; KNOB 1–4 set their values, a layer's level on KNOB 1 |
-| SELECT | The previous or next page; with HOME held, the tempo |
-| ALGORITHM · PRESETS | The mode · the piece (eight of them) |
-| OCT− / OCT+ | The bells' octave |
-| SAVE | Saves; held, puts the piece back to its recipe |
+> **v0.1.0 · Audio preview / 청취용 개발판**<br>
+> Source and WAV demos only. Device installation and web playback are pending. The inherited build settings, storage map and installer links still belong to AMB-1.<br>
+> 현재는 PC에서 검증한 소스와 WAV 음원을 제공합니다. 실기용 패키지와 웹 에뮬레이터는 준비 중입니다. 기존 문서의 설치 링크는 AMB-1용입니다.
 
-Hold any button for a second and a card says what it does.
+## Listen · 같은 소리, 다른 선법
 
-AMB-1 also tells the [FM-1 Screen Reader](https://charlesvestal.github.io/fm1-reader/) what its screen
-shows, over USB: the page and its knobs, a knob's value as it turns, the piece, the chord as it moves,
-and what each button did.
+[Two-minute comparison · 2분 비교 듣기](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav)
 
-The [manual](https://charlesvestal.github.io/fm1-amb/manual/) has the rest.
+| Start | Full take · 각 90초 | Listen for · 청취 포인트 |
+|---|---|---|
+| 0:00 | [AMB-1 · Dorian](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/AMB-1_Dorian.wav) | The bass moves from D to G halfway through this excerpt. 저음의 이동 |
+| 0:30 | [SANJO-1 · 평조](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_Pyeongjo.wav) | D E G A B over a steady D. 중심음과 열린 울림 |
+| 1:00 | [SANJO-1 · 계면조](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_Gyemyeon.wav) | D F G A C with a raised F relative to equal temperament. 음별 미세조율 |
+| 1:30 | [SANJO-1 · 메나리](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_Menari.wav) | Hear C on the descent from upper D. 하행하는 선율 |
 
-## Building and testing
+The comparison joins seconds 15–45 of each render at matched RMS levels. All four use Garden at 72 BPM with the same seed input, timbres and effects. The tunings are creative interpretations.<br>
+각 원본의 15~45초를 같은 평균 실효 음량으로 맞췄습니다. 미세조율 값은 각 선법의 성격을 탐색하기 위해 정했습니다.
 
-AMB-1 is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (`base/`, a git submodule); clone with
-`--recursive`. The toolchain and prerequisites are in [BUILDING.md](BUILDING.md):
+## Controls · 조작
 
+| Control | Function | 기능 |
+|---|---|---|
+| ALGORITHM | Select a mode | 새 Garden에서 평조 → 계면조 → 메나리 순으로 선택 |
+| Keys | Edit the note pool | 중심음을 유지하며 허용음 편집 |
+| EDIT | Request a new phrase | 다음 마디에 새 문장 시작 |
+| PLAY / REC | Play or rest / freeze | 재생·쉼 / 패드와 잔향 유지 |
+| PRESETS | Choose a piece | 기존 AMB-1 프리셋 선택 |
+
+## Roadmap · 개발 계획
+
+- **0.1** Modal engine, microtuning and drone · 선법, 음별 센트 보정, 중심음 드론
+- **0.2** Sigimsae · 농현, 추성, 퇴성
+- **0.3** Temple Gate · 징, 대금, 가야금 합성
+- **0.4–0.6** Rhythm, space, instruments and display · 장단, 여백, 악기 확장, 화면
+- **0.9–1.0** Hardware validation and distribution · 실기 검증, 설치 패키지, 웹 데모
+
+## Development · 개발 환경
+
+Clone with submodules. On Linux, the listening tool needs Git history including commit 9157f76, a C compiler, Python 3 and NumPy. See [BUILDING.md](BUILDING.md) for host simulator prerequisites.
+
+```sh
+git clone --recursive https://github.com/youlsaion/SANJO-1.git
+cd SANJO-1
+python3 tools/listen.py
+sh tests/run_tests.sh
 ```
-sh tests/run_tests.sh                                  # the instrument, the app in a simulator, the web builds
-./build.sh                                             # app/build/amb.fwsc
-python3 base/tools/fm1_install.py app/build/amb.fwsc   # install it over USB
-```
 
-`app/build/host/amb_host SCRIPT OUTDIR` runs the whole app on a computer from a script
-(`tests/scenarios/*.amb`), with audio and screenshots coming out. `./build.sh --web` builds the same code for the
-browser (the emulator); `web/app/build.sh` builds the engine alone into a web app for phone and desktop.
+WAV files are written to `build/audio/`. The `main` branch tracks published previews. Work continues on `develop`.
 
-## Credits
+## Credits and license
+
+SANJO-1 is a fork of AMB-1 by Charles Vestal. See the [MPL-2.0 license](LICENSE) and [upstream attribution](LICENSING.md).
+
+### Original AMB-1 credits
 
 The idea comes from Brian Eno's generative music: *Music for Airports*' tape loops of unequal
 length, and the echo chain of *Discreet Music*. The reverb is Jon Dattorro's plate ("Effect Design,
