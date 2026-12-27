@@ -76,6 +76,8 @@ static int project_valid(void)                  /* an older format: the recipes 
     return 1;
 }
 
+/* Old records have exactly eight slots, even after new pieces are added. */
+#define OLD_PIECES 8
 /* format 3 (0.9 before the layer pages): 23 settings a piece. Carried over: each piece's own, the
  * new ones from its recipe */
 #define V3_NPARAMS (P_PADTONE + 1)
@@ -88,7 +90,7 @@ typedef struct {
     int16_t par[V3_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
-    slot_v3_t slot[NPIECES];
+    slot_v3_t slot[OLD_PIECES];
     uint8_t rsv[16];
 } project_v3_t;
 
@@ -96,12 +98,12 @@ static void from_v3(const project_v3_t *o)
 {
     slot_t r;
     int i, p;
-    proj.magic = PROJ_MAGIC;
+    project_defaults();
     proj.format = PROJ_FORMAT;
     proj.pool = o->pool;
     proj.leds = o->leds;
-    proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (i = 0; i < NPIECES; i++) {
+    proj.piece = o->piece < OLD_PIECES ? o->piece : 0;
+    for (i = 0; i < OLD_PIECES; i++) {
         recipe(i, &r);
         for (p = 0; p < P_NPARAMS; p++)
             proj.slot[i].par[p] = p < V3_NPARAMS ? o->slot[i].par[p] : r.par[p];
@@ -123,7 +125,7 @@ typedef struct {
     int16_t par[V4_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
-    slot_v4_t slot[NPIECES];
+    slot_v4_t slot[OLD_PIECES];
     uint8_t rsv[16];
 } project_v4_t;
 
@@ -134,7 +136,7 @@ static void from_v4(const project_v4_t *o)
     proj.leds = o->leds;
     proj.pool = o->pool;
     memcpy(proj.par, o->par, sizeof o->par);
-    for (int i = 0; i < NPIECES; i++) {
+    for (int i = 0; i < OLD_PIECES; i++) {
         memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
         proj.slot[i].pool = o->slot[i].pool;
     }
@@ -151,7 +153,7 @@ typedef struct {
     int16_t par[V5_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
-    slot_v5_t slot[NPIECES];
+    slot_v5_t slot[OLD_PIECES];
     uint8_t rsv[16];
 } project_v5_t;
 
@@ -162,7 +164,7 @@ static void from_v5(const project_v5_t *o)
     proj.leds = o->leds;
     proj.pool = o->pool;
     memcpy(proj.par, o->par, sizeof o->par);
-    for (int i = 0; i < NPIECES; i++) {
+    for (int i = 0; i < OLD_PIECES; i++) {
         memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
         proj.slot[i].pool = o->slot[i].pool;
     }
@@ -179,7 +181,7 @@ typedef struct {
     int16_t par[V6_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
-    slot_v6_t slot[NPIECES];
+    slot_v6_t slot[OLD_PIECES];
     uint8_t rsv[16];
 } project_v6_t;
 
@@ -190,7 +192,7 @@ static void from_v6(const project_v6_t *o)
     proj.leds = o->leds;
     proj.pool = o->pool;
     memcpy(proj.par, o->par, sizeof o->par);
-    for (int i = 0; i < NPIECES; i++) {
+    for (int i = 0; i < OLD_PIECES; i++) {
         memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
         proj.slot[i].pool = o->slot[i].pool;
     }
@@ -207,7 +209,7 @@ typedef struct {
     int16_t par[V7_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
-    slot_v7_t slot[NPIECES];
+    slot_v7_t slot[OLD_PIECES];
     uint8_t rsv[16];
 } project_v7_t;
 
@@ -218,7 +220,30 @@ static void from_v7(const project_v7_t *o)
     proj.leds = o->leds;
     proj.pool = o->pool;
     memcpy(proj.par, o->par, sizeof o->par);
-    for (int i = 0; i < NPIECES; i++) {
+    for (int i = 0; i < OLD_PIECES; i++) {
+        memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
+        proj.slot[i].pool = o->slot[i].pool;
+    }
+}
+
+/* Format 8 has the same parameter layout, followed by 16 reserved bytes. */
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[39];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    struct { int16_t par[39]; uint16_t pool; } slot[OLD_PIECES];
+    uint8_t rsv[16];
+} project_v8_t;
+
+static void from_v8(const project_v8_t *o)
+{
+    project_defaults();
+    proj.piece = o->piece;
+    proj.leds = o->leds;
+    proj.pool = o->pool;
+    memcpy(proj.par, o->par, sizeof o->par);
+    for (int i = 0; i < OLD_PIECES; i++) {
         memcpy(proj.slot[i].par, o->slot[i].par, sizeof o->slot[i].par);
         proj.slot[i].pool = o->slot[i].pool;
     }
@@ -233,11 +258,15 @@ int project_load(void)
         project_v5_t v5;
         project_v6_t v6;
         project_v7_t v7;
+        project_v8_t v8;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(OBJ_PROJ, &buf, sizeof buf);
-    if (n >= (int)sizeof buf.v7 && buf.now.magic == PROJ_MAGIC && buf.now.format == 7u)
+    if (n >= (int)sizeof buf.v8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 8u &&
+        buf.v8.piece < OLD_PIECES)
+        from_v8(&buf.v8);
+    else if (n >= (int)sizeof buf.v7 && buf.now.magic == PROJ_MAGIC && buf.now.format == 7u)
         from_v7(&buf.v7);
     else if (n >= (int)sizeof buf.v6 && buf.now.magic == PROJ_MAGIC && buf.now.format == 6u)
         from_v6(&buf.v6);

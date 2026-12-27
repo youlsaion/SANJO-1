@@ -53,13 +53,13 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 ## 버전별 로드맵 · Roadmap
 
-**현재 로컬 버전은 [v0.7.1 화면과 조작](#landscape)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
+**현재 로컬 버전은 [v0.8.0 서울과 아홉 가지 풍경](#seoul)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
 
-**EN** · The current local build is v0.7.1. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
+**EN** · The current local build is v0.8.0. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
 
-### v0.7.1까지의 개발 이력 · Version history
+### v0.8.0까지의 개발 이력 · Version history
 
-**EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display.
+**EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display. Version 0.8 added Seoul and a distinct scene for each piece.
 
 | 버전 | 들려줄 변화 | 구현 범위 | 완료 기준 |
 |---|---|---|---|
@@ -80,14 +80,14 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 | **[0.6.1 악기 음색 정교화](#refine)** | 아쟁이 여백에서만 짧게 농현한다 | 거문고 타격·피리 겹서·편종·편경 조정 | 기존 편성 PCM 일치, 4개 선법과 5개 단독 음색 비교 |
 | **[0.7.0 문답과 여백](#dialogue)** | 관악기와 현악기가 선율을 주고받는다 | 악구 중간 답주, 현악기 선창, 저음이 빠지는 쉼 | 첫 문답의 음계 연결과 쉼 검증, 4개 선법 비교 |
 | **[0.7.1 화면과 조작](#landscape)** | 악구와 조작 상태를 한눈에 확인한다 | 산수화, 위상 격자, 노브, LED, 음성 안내 | 240×240 시뮬레이터와 두 편성 PCM 비교 통과 |
+| **[0.8.0 서울](#seoul)** | 아홉 곡에 각기 다른 풍경을 배정한다 | 한강 야경과 빠른 세마치 문답 | 곡별 화면, 기존 설정 불러오기와 저장·재시작 검사 |
 
 ### 다음 개발 계획 · Next milestones
 
-**EN** · Planned milestones include scene presets in 0.8, an hour-long hardware test and recovery checks in 0.9, then a documented public release in 1.0.
+**EN** · Planned milestones include an hour-long hardware test and recovery checks in 0.9, then a documented public release in 1.0.
 
 | 버전 | 목표 | 구현 범위 | 완료 기준 |
 |---|---|---|---|
-| **0.8 한국적 풍경 프리셋** | 장면을 바꾸면 선법과 악기 편성, 공간감이 함께 달라진다 | ‘산사의 새벽’, ‘안개 낀 산문’, ‘깊은 산속’을 후보로 장단·여백·환경음·울림 조합 설계 | 프리셋별 비교 음원으로 차이를 확인하고 장면 전환·저장·재부팅 후 설정 유지 검증 |
 | **0.9 실기 베타** | 실제 FM-1에서 오래 켜 두고 듣는다 | 저장 격리, 패키지 식별자 검증, USB 녹음·MIDI·Freeze·Panic, 프리셋별 레벨 조정 | 실기 60분 연속 재생 중 드롭아웃 0회. 저장 후 재시작, 최대 잔향과 빠른 전환, 업데이트·복구 경로 확인 |
 | **1.0 공개판** | 설치 직후 ‘산문’이 연주된다 | 검증된 프리셋, 한·영 조작표, 웹 데모, 설치 파일, 변경 이력과 원작 크레딧 | 깨끗한 클론에서 빌드·테스트 재현. 실제 배포 파일과 설치 링크, [라이선스 안내](../LICENSING.md) 대조 |
 
@@ -678,3 +678,37 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 
 
 **EN** · Request WHERE for the current voice, note, scale and transport state. A gold dot and the SAVE LED indicate unsaved edits. The simulator and two 90-second PCM comparisons passed. Physical LCD, LED and speech behavior still need a hardware check.
+<a id="seoul"></a>
+
+## v0.8.0 서울과 아홉 가지 풍경 · Seoul and nine scenes
+
+산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울로 이동한다. 남산 N서울타워와 롯데월드타워, 한강의 아치교를 한 화면에 재구성했다. 연주가 진행되면 차량 불빛이 서로 반대 방향으로 흐른다. 풍경은 곡에 따라 정해지므로 선법이나 음색을 바꿔도 남는다.
+
+**EN** · Turn PRESETS one step left from Sanmun. Seoul combines N Seoul Tower, Lotte World Tower and an arched bridge across the Han River. Headlights move with the beat. Scenes follow the piece even when you change its mode or timbre.
+
+| Sanmun · 산문 | Departures · 공항 | Voices · 오로라 |
+|---|---|---|
+| ![Sanmun](img/v08/Sanmun.png) | ![Departures](img/v08/Departures.png) | ![Voices](img/v08/Voices.png) |
+| **Afternoon · 기와담** | **Night Bus · 심야 버스** | **Shoreline · 등대** |
+| ![Afternoon](img/v08/Afternoon.png) | ![Night Bus](img/v08/NightBus.png) | ![Shoreline](img/v08/Shoreline.png) |
+| **Glass · 유리** | **Tides · 밤바다** | **Seoul · 한강 야경** |
+| ![Glass](img/v08/Glass.png) | ![Tides](img/v08/Tides.png) | ![Seoul](img/v08/Seoul.png) |
+
+서울은 G 평조, 세마치, 96 BPM, 여백 24, 밀도 74, 시김새 49, 울림 61로 시작한다. 편경의 밝은 타격 뒤에 피리와 가야금이 번갈아 들어오며 아쟁이 저음을 잇는다. 더 느긋하게 만들려면 HOME K2로 여백을 늘리거나 ARP K2로 밀도를 낮춘다.
+
+**EN** · Seoul starts in G Pyeongjo at 96 BPM with Semachi, Yeobaek 24, Density 74, Sigimsae 49 and Ullim 61. Pyeongyeong opens the scene, piri and gayageum exchange phrases and ajaeng sustains the low register. Raise HOME K2 or lower ARP K2 to give the voices more room.
+
+저장 형식 9는 형식 3~8의 여덟 슬롯을 유지하고 서울을 마지막에 추가한다. 구버전은 형식 9를 읽지 못한다. 기본 편성에서 산문과 서울은 SEL 길게 누르기로 도움말을 열며, 다른 일곱 곡은 SEL을 짧게 눌러 원형 보기로 전환할 수 있다.
+
+**EN** · Format 9 imports the eight slots from formats 3–8 and appends Seoul. Older versions cannot read format 9. With default sounds, hold SEL for help in Sanmun and Seoul. Tap SEL in the other seven pieces to toggle the original rings.
+
+### 비교 청취 · Listening comparison
+
+Linux에서 C 컴파일러와 Python 3, NumPy로 다음 명령을 실행한다. 시드 101의 호스트 렌더이며 실기 녹음과 CPU 측정은 별도다.
+
+**EN** · On Linux, use a C compiler and Python 3 with NumPy. The host renders use seed 101. The two 90-second files and the 30 + 30 second comparison are in `build/v08/`, Sanmun first. Hardware audio and CPU remain unverified.
+
+```sh
+sh tools/render_seoul.sh
+python3 tools/seoul.py
+```

@@ -39,7 +39,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
-/* the pieces: eight recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
+/* the pieces: nine recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
  * MIDI out are taken from here by neither: they belong to the player, not the piece */
 /*                     Pad Bel Bas Pul  Den Evo Dri Hit  Ech ET Rev Siz  Bri Swe Ton Mot  Tun MI Tem Rt Md Oc  PT  BO Gli Fif  Swi Hat
  * (PT: the pad's colour, 0 Rhodes, 1 Voices; BO: the bass's octave) */
@@ -55,6 +55,10 @@ static const struct {
     {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30}},
     {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85}},
     {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50}},
+    /* Seoul at dusk: short semachi answers over a bowed low voice. */
+    {"Seoul",        {51, 67, 36, 32, 74, 63, 21, 35, 35, 2, 61, 77, 44, 48, 62, 57,
+                      0, 1, 96, 7, MODE_PYEONGJO, 0, 2, 0, 24, 35, 12, 55,
+                      49, 24, 3, 9, 41, 74, 35, 1, 0, 1, 2}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -64,7 +68,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PIECES[i].v[p];
-    for (p = P_SIGIMSAE; p < P_NPARAMS; p++)
+    for (p = i == EN_SEOUL ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
         par[p] = PARAMS[p].def;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }

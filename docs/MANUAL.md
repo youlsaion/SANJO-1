@@ -4,6 +4,16 @@
 
 **EN** · Start with the Sanmun controls below. Chapters 1–12 document the original AMB-1 firmware. Their installer and packages install AMB-1. For SANJO-1 builds and installation, see the [build guide](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md).
 
+## 서울로 이동 · Find Seoul
+
+v0.8.0에서는 산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울이 나옵니다. 오른쪽 한 칸으로 산문에 돌아옵니다. 풍경은 곡을 따라갑니다. 원작에서 이어받은 일곱 곡은 기본 설정에서 SEL을 짧게 눌러 풍경과 원형 루프를 전환합니다.
+
+**EN** · In v0.8.0 turn PRESETS one step left from Sanmun to reach Seoul, then one step right to return. The background follows the piece. In the seven legacy presets with their default sounds, tap SEL to switch between the scene and the loop display.
+
+저장 형식 9는 기존 여덟 곡을 불러오고 서울을 추가합니다. 이전 버전은 형식 9를 읽지 못하므로 업데이트 전에 기존 설정을 기록해 두세요.
+
+**EN** · Save format 9 imports the eight existing pieces and adds Seoul. Older firmware cannot read format 9. Record your previous settings before updating.
+
 ## 산문 빠른 시작 · Sanmun quick start
 
 산문에서 징이 울리면 다음 악기까지 잠시 기다리세요. HOME의 여백을 줄이면 응답이 빨라집니다. PRESETS로 Sanmun을 고르고 ALGORITHM으로 선법을 바꾸세요.

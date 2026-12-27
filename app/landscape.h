@@ -88,14 +88,20 @@ static void sanjo_hills(void)
     }
 }
 
-static void draw_landscape(uint32_t s)
+#include "views.h"
+
+static void draw_landscape(uint32_t s, unsigned beat)
 {
-    sanjo_hills();
+    piece_view(proj.piece,beat);
+    char chord[16];
+    const char *label = temple_mode() || !en_playing || en_frozen ? scene_name(s) : chord_now(chord);
+    if (proj.piece && proj.piece != EN_SEOUL)
+        cv_round(5,4,37+text_w(&FONT_B,"SANJO-1"),44,4,K_BG);
     sanjo_seal();
     cv_text(35,8,&FONT_B,"SANJO-1",K_TEXT);
-    cv_text(35,26,&FONT_S,scene_name(s),RGB(255,231,181));
+    cv_text(35,26,&FONT_S,label,RGB(255,231,181));
     int age=(int)((s>>16)&255u);
-    if (en_playing && !en_frozen && age<48) {
+    if (temple_mode() && en_playing && !en_frozen && age<48 && (proj.piece==0 || proj.piece==EN_SEOUL)) {
         /* Expanding elliptical ripples below the sun. */
         for (int a=age; a>=0; a-=12) {
             int r=5+a*3/2;

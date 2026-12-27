@@ -1,0 +1,79 @@
+wait 400
+shot Sanmun.png
+tap ENV
+spin K1 -4
+tap HOME
+turn PRESET 1
+wait 1900
+expect piece 1
+shot Departures.png
+turn PRESET 1
+wait 1900
+expect piece 2
+shot Voices.png
+turn PRESET 1
+wait 1900
+expect piece 3
+shot Afternoon.png
+turn PRESET 1
+wait 1900
+expect piece 4
+shot NightBus.png
+turn PRESET 1
+wait 1900
+expect piece 5
+shot Shoreline.png
+turn PRESET 1
+wait 1900
+expect piece 6
+shot Glass.png
+turn PRESET 1
+wait 1900
+expect piece 7
+shot Tides.png
+tap SEL
+wait 1700
+shot loops.png
+tap SEL
+tap ENV
+spin K1 -3
+expect par0 52
+storev8
+reboot
+wait 300
+expect piece 7
+expect par0 52
+tap HOME
+listen
+turn PRESET 1
+wait 2000
+expect piece 8
+expect par18 96
+expect par19 7
+expect par29 24
+expect par30 3
+expect par35 1
+expect par38 2
+shot Seoul.png
+where
+said Piece Seoul, G Pyeongjo, tempo 96
+spin K2 3
+expect par29 27
+tap SAVE
+reboot
+wait 300
+expect piece 8
+expect par29 27
+turn PRESET 1
+expect piece 0
+expect par0 56
+turn PRESET -1
+expect piece 8
+expect par29 27
+press SAVE
+wait 1700
+release SAVE
+expect par29 24
+turn PRESET -1
+expect piece 7
+expect par0 52

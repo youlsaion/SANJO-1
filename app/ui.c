@@ -55,6 +55,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
 
 static struct {
     uint8_t view;
+    uint8_t rings;
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
@@ -314,6 +315,7 @@ static void set_mode(int m)
 
 static void set_piece(int i)                    /* the piece playing kept as it is; piece i as it was left */
 {
+    ui.rings = 0;
     project_piece(i);
     project_apply();
     en_seed(plat_ms());
@@ -341,6 +343,12 @@ static void button(int b)
             return;
         }
     switch (b) {
+    case B_SEL:
+        if (!temple_mode()) {
+            ui.rings = !ui.rings;
+            say(ui.rings ? "LOOPS" : "SCENE", 0);
+        }
+        break;
     case B_EDIT:
         en_next();
         say(sanjo_mode() ? "NEXT PHRASE" : "NEXT CHORD", en_playing ? "ON THE BAR" : 0);
@@ -900,7 +908,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("HOME + SELECT: TEMPO"); L("ALGO: MODE"); break;
     case B_HOME:
         if (temple_mode()) {
-            L("SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
+            L(proj.piece == EN_SEOUL ? "SEOUL" : "SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
         }
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:
@@ -925,7 +933,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L(temple_mode() ? "PLUCK AN OCTAVE DOWN" : "THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L(temple_mode() ? "PLUCK AN OCTAVE UP" : "THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
-    case B_SAVE: L("SAVES ALL EIGHT PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
+    case B_SAVE: L("SAVES ALL NINE PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
     default: break;
     }
 #undef L
@@ -963,14 +971,21 @@ static void draw_main(void)
         }
         return;
     }
-    if (temple_mode()) {
-        uint32_t scene = en_playing ? en_scene : 0;
+    if (temple_mode() || !ui.rings) {
+        uint32_t scene = en_playing && temple_mode() ? en_scene : 0;
+        unsigned beat = proj.piece == EN_SEOUL && en_playing && !en_frozen ? en_bars : 0;
+        h = hash(h, beat);
+        h = hash(h, temple_mode());
+        if (!temple_mode()) {
+            h = hash(h, en_chord_root | ((uint32_t)en_colour<<8));
+            for (i=0; i<EN_NPAD; ++i) h = hash(h,en_chord[i]);
+        }
         h = hash(h, scene);
         for (i = 0; i < EN_NLOOP; ++i) h = hash(h, en_loop_pos[i]);
         if (h == ui.sig[1]) return;
         ui.sig[1] = h;
         cv_begin(240, MAIN_H, K_BG);
-        draw_landscape(scene);
+        draw_landscape(scene,beat);
         cv_blit(0, MAIN_Y);
         return;
     }
@@ -1015,6 +1030,7 @@ static void draw_knobs(void)
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)knob_get(view_knob(ui.view, i)));
+    h = hash(h, ui.rings);
     h = hash(h, (uint32_t)now_touch | (uint32_t)sanjo_mode() << 1 | (uint32_t)temple_mode() << 2);
     for (i = P_WIND; i <= P_CHIME; ++i) h = hash(h, proj.par[i]);
     if (h == ui.sig[2])
@@ -1046,7 +1062,8 @@ static void draw_knobs(void)
         int32_t xd = 237 - NVIEWS * 6, xt;
         caps(t, view_name(ui.view), sizeof t);
         xt = xd - 5 - text_w(&FONT_XS, t);
-        cv_rect(4, 5, xt - 9, 1, K_LINE);
+        cv_text(6, -1, &FONT_XS, ui.rings ? "SEL > SCENE" : "SEL > LOOPS", K_DIM);
+        cv_rect(78, 5, xt - 83, 1, K_LINE);
         cv_text(xt, -1, &FONT_XS, t, K_ACC);
         for (k = 0; k < NVIEWS; k++)
             cv_round(xd + k * 6, 3, 4, 4, 2, k == ui.view ? K_ACC : K_LINE);

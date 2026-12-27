@@ -58,6 +58,22 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
         return 1;
     }
+    if (!strcmp(cmd, "storev8")) {
+        project_v8_t o = {0};
+        keep();
+        o.magic = PROJ_MAGIC;
+        o.format = 8u;
+        memcpy(o.par, proj.par, sizeof o.par);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (int i = 0; i < OLD_PIECES; i++) {
+            memcpy(o.slot[i].par, proj.slot[i].par, sizeof o.slot[i].par);
+            o.slot[i].pool = proj.slot[i].pool;
+        }
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
     if (!strcmp(cmd, "storev7")) {
         project_v7_t o = {0};
         keep();
@@ -67,7 +83,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
-        for (int i = 0; i < NPIECES; i++) {
+        for (int i = 0; i < OLD_PIECES; i++) {
             memcpy(o.slot[i].par, proj.slot[i].par, sizeof o.slot[i].par);
             o.slot[i].pool = proj.slot[i].pool;
         }
@@ -83,7 +99,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
-        for (int i = 0; i < NPIECES; i++) {
+        for (int i = 0; i < OLD_PIECES; i++) {
             memcpy(o.slot[i].par, proj.slot[i].par, sizeof o.slot[i].par);
             o.slot[i].pool = proj.slot[i].pool;
         }
@@ -99,7 +115,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
-        for (int i = 0; i < NPIECES; i++) {
+        for (int i = 0; i < OLD_PIECES; i++) {
             memcpy(o.slot[i].par, proj.slot[i].par, sizeof o.slot[i].par);
             o.slot[i].pool = proj.slot[i].pool;
         }
@@ -115,7 +131,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
-        for (int i = 0; i < NPIECES; i++) {
+        for (int i = 0; i < OLD_PIECES; i++) {
             memcpy(o.slot[i].par, proj.slot[i].par, sizeof o.slot[i].par);
             o.slot[i].pool = proj.slot[i].pool;
         }
@@ -134,7 +150,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
-        for (i = 0; i < NPIECES; i++) {
+        for (i = 0; i < OLD_PIECES; i++) {
             for (k = 0; k < V3_NPARAMS; k++)
                 o.slot[i].par[k] = proj.slot[i].par[k];
             o.slot[i].pool = proj.slot[i].pool;

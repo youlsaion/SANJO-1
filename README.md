@@ -14,13 +14,15 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 
 **EN** · SANJO-1 builds on Charles Vestal’s AMB-1. In Sanmun, a gong opens the piece. Wind and plucked strings pick up each other’s last notes, leaving room for stream sounds, wind and fading resonance.
 
-> **v0.7.1 · 산문 화면과 조작 / Display and controls**<br>
+> **v0.8.0 · 서울과 아홉 가지 풍경 / Seoul and nine scenes**<br>
+> 산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울이 열립니다. 한강 야경 위로 피리와 가야금이 짧은 가락을 주고받습니다.<br>
+> **EN** · Turn PRESETS one step left from Sanmun for Seoul. Piri and gayageum trade short phrases over the Han River at night. [풍경 모음 · Gallery](docs/SANJO-1.md#seoul)<br>
 > SEL을 길게 눌러 단축키를 확인하세요. 시뮬레이터에서 검증했으며 기기와 웹 확인은 남아 있습니다.<br>
 > **EN** · Hold SEL for shortcuts. The simulator passed. Hardware and web checks are pending.
 
 [빠른 시작 · Quick start](docs/MANUAL.md) · [조작표 · Controls](docs/SANJO-1.md#landscape) · [문답 연주 · Call and response](docs/SANJO-1.md#dialogue) · [빌드 · Build](BUILDING.md)
 
-![산문](docs/img/v071/gong.png) ![음색](docs/img/v071/voices.png) ![도움말](docs/img/v071/shortcuts.png)
+![서울 · Seoul](docs/img/v08/Seoul.png) ![음색](docs/img/v071/voices.png) ![도움말](docs/img/v071/shortcuts.png)
 
 ## v0.4 · 여백과 장단 / Space and rhythm
 
@@ -73,7 +75,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.6.1** Instrument refinement · 아쟁 농현, 거문고 술대, 피리 겹서, 편종과 편경
 - **0.7.0** Call and response · 관악기와 현악기의 문답, 자연음과 잔향이 남는 쉼
 - **0.7.1** Display and controls · 산수화와 정간보 기반 화면, 조작과 접근성
-- **0.8** Korean landscape presets · 한국적 풍경 테마의 전용 프리셋
+- **0.8.0** Seoul and nine scenes · 서울 프리셋과 곡별 풍경
 - **0.9–1.0** Hardware validation and distribution · 실기 검증, 설치 패키지, 웹 데모
 
 ## 문서 작성 · Documentation

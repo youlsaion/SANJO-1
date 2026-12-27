@@ -27,7 +27,9 @@ int main(int argc, char **argv)
     if (mode == EN_NMODES)
         return 2;
     en_init();
-    en_piece(0, params, &pool);
+    int piece = getenv("SANJO_PIECE") ? atoi(getenv("SANJO_PIECE")) : 0;
+    if (piece < 0 || piece >= EN_NPIECES) return 2;
+    en_piece(piece, params, &pool);
     params[P_MODE] = mode;
     if (argc >= 3) {
         for (i = 0; i < P_NPARAMS; i++)
