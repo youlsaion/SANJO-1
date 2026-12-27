@@ -29,7 +29,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Echo", 0, 100, 45},     {"Echo time", 0, 5, 3},   {"Reverb", 0, 100, 65},   {"Size", 0, 100, 80},
     {"Bright", 0, 100, 40},   {"Swell", 0, 100, 60},    {"Bell tone", 0, 100, 50}, {"Motion", 0, 100, 50},
     {"Tune", -50, 50, 0},     {"MIDI out", 0, 1, 1},    {"Tempo", 30, 120, 72},   {"Root", 0, 11, 2},
-    {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 1, 0},
+    {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 2, 0},
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},
     {"Sigimsae", 0, 100, 65},
@@ -44,7 +44,7 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, MODE_PYEONGJO, 0, 0, 0, 20, 35, 0, 50}},
+    {"Sanmun",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, MODE_PYEONGJO, 0, 2, 0, 20, 35, 0, 50}},
     {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40}},
     {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40}},
     {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65}},
@@ -97,7 +97,7 @@ void en_param_text(int i, int v, char *b)
     else if (i == P_MIDI)
         s = ONOFF[v ? 1 : 0];
     else if (i == P_PADTONE)
-        s = v ? "Voices" : "Rhodes";
+        s = v == 2 ? "Sanmun" : v ? "Voices" : "Rhodes";
     else if (i == P_MODE)
         s = EN_MODE_NAME[(unsigned)v < EN_NMODES ? v : 0];
     else if (i == P_ROOT)
@@ -356,6 +356,11 @@ int en_mode_cents(int mode, int relative_pc)
 }
 
 static int sanjo(void) { return par[P_MODE] >= MODE_PYEONGJO; }
+static int sanmun(void) { return par[P_PADTONE] == 2 && sanjo(); }
+static void temple_reset(void);
+static void temple_tick(void);
+static void temple_next(void);
+static void temple_release(void);
 
 static float tuned(int note)
 {
@@ -725,6 +730,8 @@ static void chord_change(int manual)            /* EDIT also starts fresh bell p
     if (sanjo()) {
         int l;
         deg = (deg + 1) % 4;
+        if (sanmun() && manual)
+            temple_next();
         if (manual)
             for (l = 0; l < EN_NLOOP; l++)
                 phrase_pos[l] = 0;
@@ -994,7 +1001,7 @@ static void drums_wait_step(int32_t k)          /* k samples went by: hits whose
 
 /* the grid: one call a sixteenth (MIDI clock: 6 ticks) */
 static uint32_t sixteenth;
-static void tick(void)
+static void garden_tick(void)
 {
     int d, l;
     const float pa = fm_clampf(1.0f + 1.3f * arcm, 0.3f, 1.15f);   /* the arc: the pulse fades (never out) */
@@ -1026,6 +1033,17 @@ static void tick(void)
             }
         }
     }
+}
+
+static void tick(void)
+{
+    if (sanmun()) {
+        if (!en_frozen)
+            temple_tick();
+        for (int l = 0; l < EN_NLOOP; l++)
+            en_loop_pos[l] = (uint8_t)((sixteenth / 4u) % EN_LOOP_LEN[l]);
+    } else
+        garden_tick();
     if ((sixteenth & 15u) == 0u && change_pending && !en_frozen) {   /* chords move on the bar */
         chord_change(change_pending == 2);
         change_pending = 0;
@@ -1278,12 +1296,21 @@ static void phrase_reset(void)
 
 static void apply(int p, int v)
 {
+    int was_temple = sanmun();
     const en_param_t *pi = &PARAMS[p];
     if (v < pi->lo)
         v = pi->lo;
     if (v > pi->hi)
         v = pi->hi;
     par[p] = (int16_t)v;
+    if (was_temple != sanmun()) {
+        temple_reset();
+        if (en_playing) {
+            midi(0xB0, 123, 0);
+            midi(0xB1, 123, 0);
+            midi(0xB9, 123, 0);
+        }
+    }
     switch (p) {
     case P_PAD: pad_vol = (float)(v * v) * 0.0001f; break;
     case P_BELLS: bell_vol = (float)(v * v) * 0.0001f; break;
@@ -1321,7 +1348,7 @@ static void apply(int p, int v)
     case P_PADTONE: pad_handoff(); break;        /* the voices cross over as they did for a new key */
     case P_MOTION: motion = (float)v * 0.01f; break;
     case P_BOCT:                                 /* let it be heard now: a bell from the first loop */
-        if (en_playing && nsteps) {
+        if (en_playing && nsteps && !sanmun()) {
             int l, k;
             for (l = 0; l < EN_NLOOP; l++)
                 for (k = 0; k < EN_LOOP_LEN[l]; k++)
@@ -1372,6 +1399,8 @@ static void pool_set(uint32_t p)
 static void regrow(void)                        /* a new piece: fresh loops, home chord, patterns home */
 {
     int l;
+    if (sanmun())
+        temple_reset();
     for (l = 0; l < EN_NLOOP; l++) {
         loop_regrow(l);
         loop_rest[l] = 0;
@@ -1399,6 +1428,7 @@ static void notes_off(void)
 static void quiet(void)
 {
     int i;
+    temple_reset();
     for (i = 0; i < NBELL; i++)
         bell[i].on = 0;
     for (i = 0; i < EN_NDRUM; i++)
@@ -1412,6 +1442,7 @@ static void quiet(void)
 void en_init(void)
 {
     int i;
+    temple_reset();
     for (i = 0; i <= SN; i++)
         sint[i] = fm_sinf((float)i * (FM_TWO_PI / (float)SN));
     plate_init();
@@ -1482,7 +1513,9 @@ static void play_start(int from_top)
     pulse_left = 0.0f;
     en_playing = 1;
     pad_gate = 1.0f;
-    for (i = 0; i < EN_NPAD; i++)               /* from silence: the breaths start over, overlapping */
+    if (sanmun() && from_top)
+        temple_reset();
+    for (i = 0; !sanmun() && i < EN_NPAD; i++)  /* from silence: the breaths start over, overlapping */
         if (pad[i].amp < 1e-4f) {
             pad[i].t = START_T[i];
             pad[i].midi_note = 0;
@@ -1498,6 +1531,8 @@ static void play_start(int from_top)
 static void play_stop(void)
 {
     int d;
+    if (sanmun())
+        temple_release();
     for (d = 0; d < EN_NDRUM; d++)
         drum[d].wait = 0;                        /* a swung hit still waiting stays unplayed */
     en_playing = 0;
@@ -1509,6 +1544,7 @@ static void play_stop(void)
 
 static void drain(void)
 {
+    int was_temple = sanmun(), was_playing = en_playing;
     while (q_r != q_w) {
         uint32_t c = q[q_r % QN];
         int a = (int)(c >> 16 & 0xFFu), b = (int)(int16_t)(c & 0xFFFFu);
@@ -1557,11 +1593,27 @@ static void drain(void)
         case C_REGROW: regrow(); break;
         }
     }
+    /* Sanmun has no running legacy pad envelopes. Restart them only after
+     * the whole preset (including the note pool) has arrived. */
+    if (was_temple && was_playing && en_playing && !sanmun()) {
+        for (int i = 0; i < EN_NPAD; i++) {
+            pad[i].hand = pad[i].midi_note = 0;
+            pad[i].hf = 1.0f;
+            pad[i].t = START_T[i];
+            pad_breathe(&pad[i], i);
+        }
+    } else if (!was_temple && sanmun()) {
+        for (int i = 0; i < NBELL; i++)
+            bell[i].on = 0;
+        for (int i = 0; i < EN_NDRUM; i++)
+            drum[i].on = drum[i].wait = 0;
+    }
 }
 
 /* --------------------------------------------------------------- render --- */
 #define BLK 256
 static float mixl[BLK], mixr[BLK], rsend[BLK], esend[BLK];
+#include "sanmun.h"
 
 /* the pad's bus: a 12 dB low-pass, darker than it sounds on paper (Brian Eno darkened everything: the
  * Synthi's filter below half, then tape). No chorus: a modulated delay against pure tones beats (on
@@ -1823,10 +1875,15 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     const float rg = rev_send * rev_in_gain * (1.0f - 0.25f * arcm), eg = echo_send;
     for (j = 0; j < n; j++)
         mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
-    render_pad(n);
-    render_bass(n);
-    render_bells(n);
-    render_drums(n);
+    if (sanmun()) {
+        render_temple(n);
+        render_bass(n);
+    } else {
+        render_pad(n);
+        render_bass(n);
+        render_bells(n);
+        render_drums(n);
+    }
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
         echoes(esend[j] * eg, &el, &er, &xl, &xr);

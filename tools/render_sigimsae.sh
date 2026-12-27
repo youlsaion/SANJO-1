@@ -18,9 +18,9 @@ compile -Iapp/dsp tools/listen.c app/dsp/amb.c -o "$out/v02"
 compile -Iapp/dsp tools/solo.c -o "$out/solo"
 for mode in Pyeongjo Gyemyeon Menari; do
     "$out/v01" "$mode" > "$out/$mode-01.pcm"
-    "$out/v02" "$mode" 0 > "$out/bypass.pcm"
+    "$out/v02" "$mode" 0 rhodes > "$out/bypass.pcm"
     cmp "$out/$mode-01.pcm" "$out/bypass.pcm"
-    "$out/v02" "$mode" > "$out/$mode-02.pcm"
+    "$out/v02" "$mode" 65 rhodes > "$out/$mode-02.pcm"
 done
 for depth in 0 50 100; do
     "$out/solo" "$depth" > "$out/solo-$depth.pcm"

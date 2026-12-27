@@ -151,12 +151,26 @@ static uint32_t pool_abs(void)                 /* the pool as absolute pitch cla
     return ((p << r) | (p >> (12u - r))) & 0xFFFu;
 }
 static int sanjo_mode(void) { return proj.par[P_MODE] >= MODE_PYEONGJO; }
+static int temple_mode(void) { return sanjo_mode() && proj.par[P_PADTONE] == 2; }
+static const char *view_name(int view)
+{
+    if (temple_mode()) {
+        if (view == V_PAD) return "Daegeum";
+        if (view == V_BELLS) return "Gayageum";
+        if (view == V_PULSE) return "Jing";
+    }
+    return VIEW_NAME[view];
+}
 static int view_knob(int view, int i)
 {
     return view == V_GARDEN && !i && sanjo_mode() ? P_SIGIMSAE : VIEW_KNOB[view][i];
 }
 static const char *view_label(int view, int i)
 {
+    if (temple_mode() && view == V_PULSE) {
+        static const char *const labels[] = {"Level", "Hits", "Swing", "Shine"};
+        return labels[i];
+    }
     return view_knob(view, i) == P_SIGIMSAE ? "Sigimsae" : KNOB_LABEL[view][i];
 }
 static const char *mode_name(void)
@@ -871,10 +885,10 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_HOME: L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
-    case B_ARP: L("THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
+    case B_ENV: L(temple_mode() ? "DAEGEUM" : "THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
+    case B_ARP: L(temple_mode() ? "GAYAGEUM" : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO: L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH"); break;
-    case B_SEQ: L("THE PULSE"); L("LEVEL, HITS, SWING, HATS"); break;
+    case B_SEQ: L(temple_mode() ? "JING" : "THE PULSE"); L(temple_mode() ? "LEVEL, HITS, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
     case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
@@ -966,7 +980,7 @@ static void draw_knobs(void)
         char t[12];
         int k;
         int32_t xd = 237 - NVIEWS * 6, xt;
-        caps(t, VIEW_NAME[ui.view], sizeof t);
+        caps(t, view_name(ui.view), sizeof t);
         xt = xd - 5 - text_w(&FONT_XS, t);
         cv_rect(4, 5, xt - 9, 1, K_LINE);
         cv_text(xt, -1, &FONT_XS, t, K_ACC);
@@ -1140,7 +1154,7 @@ static void sp_page(int all)
     int i;
     sp_n = 0;
     sp_buf[0] = 0;
-    sp_cat(VIEW_NAME[ui.view]);
+    sp_cat(view_name(ui.view));
     sp_cat(" page");
     for (i = 0; i < 4; i++) {
         sp_cat(i ? ", " : ": ");

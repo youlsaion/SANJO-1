@@ -90,6 +90,59 @@ static void check_sigimsae(void)
     assert(sigimsae(&v) == 0.0f);
 }
 
+static void check_sanmun(void)
+{
+    int32_t out[512];
+    int16_t settings[P_NPARAMS];
+    uint16_t mask;
+    en_piece(0, settings, &mask);
+    for (int i = 0; i < P_NPARAMS; i++)
+        en_set(i, settings[i]);
+    en_pool(mask);
+    en_regrow();
+    en_render(out, 256, 4096);
+    assert(sanmun());
+    temple_reset();
+    temple_tick();
+    assert(temple.strike > 0 && !temple.pick && !temple.flute.note);
+    for (int k = 1; k < 52; k++)
+        temple_tick();
+    assert(!temple.pick && !temple.flute.note);
+    temple_tick();
+    assert(temple.pick == 1 && temple.silk[0].note && temple.gong[1].amp > 0);
+    for (int k = 53; k <= 68; k++)
+        temple_tick();
+    assert(temple.flute.note && temple.pick == 2);
+    en_freeze(1);
+    drain();
+    int wait = temple.voice_wait;
+    tick();
+    assert(wait == temple.voice_wait);
+    en_freeze(0);
+    drain();
+    for (int root = 0; root < 12; root++) {
+        apply(P_ROOT, root);
+        apply(P_BOCT, root % 2 ? -2 : 2);
+        pool_set(0x43);
+        temple_reset();
+        for (int k = 0; k < 350; k++) {
+            temple_tick();
+            int note = temple.flute.note;
+            assert(!note || (pool & (1u << ((note + 12 - root) % 12))));
+            for (int i = 0; i < 3; i++) {
+                silk_t *s = &temple.silk[i];
+                assert(!s->note || (s->period < 508 && s->period > 2));
+                assert(!s->note || (pool & (1u << ((s->note + 12 - root) % 12))));
+            }
+            render_chunk(out, 256, 2);
+        }
+    }
+    play_stop();
+    assert(!temple.flute.gate);
+    quiet();
+    assert(!temple.strike && !temple.silk[0].note && !temple.flute.note);
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -129,6 +182,7 @@ int main(void)
     en_render(out, 256, 4096);
     assert(tuned(67) == 67.0f);
     check_sigimsae();
+    check_sanmun();
     puts("sanjo: 3 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

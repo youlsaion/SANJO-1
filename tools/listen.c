@@ -17,7 +17,7 @@ int main(int argc, char **argv)
     uint16_t pool;
     int32_t frames[512];
     int mode, i, left, previous = -1;
-    if (argc != 2 && argc != 3)
+    if (argc < 2 || argc > 4)
         return 2;
     for (mode = 0; mode < EN_NMODES; mode++)
         if (!strcmp(argv[1], EN_MODE_NAME[mode]))
@@ -27,13 +27,24 @@ int main(int argc, char **argv)
     en_init();
     en_piece(0, params, &pool);
     params[P_MODE] = mode;
-    if (argc == 3) {
+    if (argc >= 3) {
         for (i = 0; i < P_NPARAMS; i++)
             if (!strcmp(en_param_info(i)->name, "Sigimsae"))
                 break;
         if (i == P_NPARAMS)
             return 2;
         params[i] = (int16_t)atoi(argv[2]);
+    }
+    if (argc == 4) {
+        if (!strcmp(argv[3], "rhodes")) {
+            params[P_PADTONE] = 0;
+        } else {
+            int layer = !strcmp(argv[3], "jing") ? P_PULSE : !strcmp(argv[3], "daegeum") ? P_PAD
+                      : !strcmp(argv[3], "gayageum") ? P_BELLS : -1;
+            if (layer < 0) return 2;
+            for (i = P_PAD; i <= P_PULSE; i++)
+                if (i != layer) params[i] = 0;
+        }
     }
     en_seed(101);
     for (i = 0; i < P_NPARAMS; i++)

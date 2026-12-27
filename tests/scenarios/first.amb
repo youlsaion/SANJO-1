@@ -6,6 +6,9 @@ expect par20 8
 expect pool 0x2A5
 wait 6000
 shot garden.png
+expect par22 2
+expect pad_level <1
+wait 9500
 expect pad_level >40
 wait 30000
 shot garden30.png

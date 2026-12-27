@@ -15,7 +15,13 @@ SANJO-1 explores how a sustained drone changes the way a melody feels. Four inde
 > Source and WAV demos only. Device installation and web playback are pending. The inherited build settings, storage map and installer links still belong to AMB-1.<br>
 > 현재는 PC에서 검증한 소스와 WAV 음원을 제공합니다. 실기용 패키지와 웹 에뮬레이터는 준비 중입니다. 기존 문서의 설치 링크는 AMB-1용입니다.
 
-## v0.2 development · 시김새
+## v0.3 development · 산문 Sanmun
+
+The first preset now opens with a beating gong, a short plucked response and a breath-driven solo. ENV controls the daegeum, ARP the gayageum, SEQ the jing and LFO the drone. To hear the previous arrangement, select Rhodes on ENV knob 4.
+
+새 프로젝트의 첫 프리셋에서 징이 울리고 가야금과 대금이 차례로 들어옵니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Sanmun으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
+
+## v0.2 · 시김새
 
 On the three SANJO modes, HOME knob 1 controls Sigimsae (0–100, default 65). Hold HOME and turn SELECT for tempo. The moving pad note rises into pitch, develops a delayed, irregular vibrato and falls away. The drone and bells stay steady.
 

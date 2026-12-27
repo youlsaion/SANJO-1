@@ -3,7 +3,7 @@
 wait 200
 listen
 wait 100
-said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden, D Pyeongjo, tempo 72, growing
+said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 39 seconds. Piece Sanmun, D Pyeongjo, tempo 72, growing
 # (the garden follows, queued: the chord, how far to the next, the scale from the root up)
 listen
 where
@@ -11,7 +11,7 @@ said Scale D, E, G, A, B
 # a page settles before it is said
 tap ENV
 wait 300
-said Pad page: Level 60, Swell 60, Bright 40, Colour Rhodes
+said Daegeum page: Level 60, Swell 60, Bright 40, Colour Sanmun
 tap GLO
 wait 300
 said Setup page: Root D, Tune 0, MIDI out On, Lights On
@@ -64,7 +64,7 @@ said PIECE Departures, C# Ionian, tempo 60
 wait 300
 unsaid Level
 turn PRESET -1
-said PIECE Garden, D Pyeongjo, tempo 74
+said PIECE Sanmun, D Pyeongjo, tempo 74
 wait 300
 # the buttons' messages, said once
 tap REC
@@ -112,4 +112,4 @@ wait 1000
 said Tempo 74
 # WHERE: everything again
 where
-said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Garden, D Pyeongjo, tempo 74, resting
+said Garden page: Sigimsae 65, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Sanmun, D Pyeongjo, tempo 74, resting
