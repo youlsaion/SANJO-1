@@ -9,7 +9,8 @@ typedef struct {
 typedef struct {
     float line[512], period, lag, last, loss, attack, strength, dc;
     float pressure, finger, bridge, prev, lag_step;
-    unsigned w, age;
+    float dispersion, damping, contact, rate;
+    unsigned w, age, stroke;
     int note;
 } silk_t;
 typedef struct {
@@ -23,7 +24,7 @@ static struct {
     gong_mode_t gong[14];
     float strike, bloom, metal, gong_age, hit_lp, mallet, flex, halo;
     silk_t silk[3];
-    float body[6];
+    float body[10];
     flute_t flute;
     int gong_wait, voice_wait, answer_wait, pos, row, response;
     unsigned phrase, pick;
@@ -130,23 +131,34 @@ static void gayageum_pick(int note, float velocity)
     if (s->note)
         midi(0x81, s->note, 0);
     s->note = note;
-    s->period = EN_SR / mtof(tuned(note)) - 0.5f;
+    /* One sample for averaging, 0.35 for the first-order allpass. */
+    float period = EN_SR / mtof(tuned(note));
+    s->period = period - 1.35f;
     s->lag = s->period;
     s->age = s->w = 0;
     s->strength = velocity;
-    s->last = s->dc = 0;
-    s->attack = 0.12f + 0.23f * btone;
+    s->last = s->dc = s->dispersion = s->contact = 0;
+    s->attack = 0.16f + 0.24f * btone;
     s->finger = s->bridge = s->prev = s->lag_step = 0;
-    s->loss = fm_expf(-6.2f * s->period / (EN_SR * (2.48f + btone)));
-    int len = (int)s->period + 4;
-    float pos = 0.085f + 0.095f * frand();
-    s->pressure = (velocity > 0.8f ? 1.0f : 0.54f) * (0.83f + pos);
+    float low = fm_minf(1.0f, s->period / 300.0f);
+    s->loss = fm_expf(-6.9f * s->period / (EN_SR * (1.45f + low + 0.68f * btone)));
+    s->damping = 0.58f + 0.34f * btone;
+    float r = frand();
+    s->stroke = velocity > 0.8f ? 0u : (r < 0.45f ? 1u : 2u);
+    float pos = (s->stroke == 1 ? 0.055f : 0.092f) + 0.055f * r;
+    s->pressure = (0.85f + 0.26f * r) * velocity;
+    s->rate = 2.6f + 1.35f * r;
+    /* A displaced string plus a narrow travelling release pulse. Keep
+     * the noise draw count independent of stroke and pressure. */
+    int len = (int)(period - 0.5f) + 4;
+    float rub = 0;
     for (int k = 1; k <= len; k++) {
         float t = (float)k / s->period;
         float tri = t < pos ? t / pos : (1.0f - t) / (1.0f - pos);
-        float nail = temple_noise();
-        s->line[(512 - k) & 511] = (tri - 0.5f) * 1.57f + 0.095f * nail
-                                 + 0.12f * sine(2.0f * t + pos) + 0.065f * sine(3.0f * t);
+        float pulse = t < pos ? t / pos : (t < 2 * pos ? 2 - t / pos : 0);
+        rub += 0.42f * (temple_noise() - rub);
+        s->line[(512 - k) & 511] = 1.03f * (tri - 0.5f)
+            + (0.68f + 0.38f * btone) * (pulse - pos) + 0.13f * rub;
     }
     en_loop_glow[temple.pick % 4] = 1;
     midi(0x91, note, (uint32_t)(100.0f * velocity));
@@ -162,25 +174,38 @@ static inline float silk_sample(silk_t *s, float hiss)
     }
     if (!(s->age & 31u)) {
         float t = (float)s->age / EN_SR;
-        float press = smooth01((t - 0.065f) * 5.7f) * (1 - smooth01((t - 0.44f) * 1.8f));
-        float yo = sine(3.15f * t + 0.85f * t * t);
-        float bend = 0.01f * (float)par[P_SIGIMSAE] * s->pressure * press * (0.033f + 0.014f * yo);
-        float goal = s->period * (1.0f - bend - 0.022f * s->attack);
+        /* The accented string is pressed in waves. Answers vary
+         * between a quick press/release and an open string. */
+        float bend = 0;
+        if (!s->stroke) {
+            float press = smooth01((t - 0.048f) * 6.2f) * (1 - smooth01((t - 0.66f) * 1.64f));
+            float yo = sine(s->rate * t + 0.94f * t * t - 0.12f);
+            bend = press * (0.065f + 0.042f * yo);
+        } else if (s->stroke == 1) {
+            bend = 0.128f * smooth01((t - 0.024f) * 18) * (1 - smooth01((t - 0.085f) * 8));
+        }
+        bend *= 0.01f * (float)par[P_SIGIMSAE] * s->pressure;
+        float goal = s->period * (1.0f - bend - 0.038f * s->attack);
         s->lag_step = (goal - s->lag) / 32.0f;
     }
     s->lag += s->lag_step;
     unsigned d = (unsigned)s->lag, r = s->w - d;
     float a = s->line[r & 511], b = s->line[(r - 1) & 511];
     float x = a + (b - a) * (s->lag - (float)d);
-    s->line[s->w++ & 511] = s->loss * (0.5f * (x + s->last));
+    /* Symmetric three-tap loss with unity DC gain, then a dispersive allpass for the upper modes. */
+    float y = s->last + (1 - s->damping) * (0.5f * (x + s->contact) - s->last);
+    s->contact = s->last;
+    float ap = 0.48f * y + s->dispersion;
+    s->dispersion = y - 0.48f * ap;
+    s->line[s->w++ & 511] = s->loss * ap;
     s->last = x;
-    s->finger += 0.25f * (hiss - s->finger);
-    s->bridge += 0.54f * (x - s->prev - s->bridge);
+    s->finger += 0.42f * (hiss - s->finger);
+    s->bridge += 0.16f * (x - s->prev - s->bridge);
     s->prev = x;
-    s->attack *= 0.9979f;
+    s->attack *= 0.9972f;
     s->age++;
     s->dc += 0.005f * (x - s->dc);
-    return s->strength * (x - s->dc + 1.6f * s->bridge + s->finger * s->attack);
+    return s->strength * (x - s->dc + 1.25f * s->bridge + 0.68f * s->finger * s->attack);
 }
 
 static inline float wood(float x, float *z, float f)
@@ -331,9 +356,16 @@ static void render_temple(uint32_t n)
         float x = 0;
         for (int i = 0; i < 3; i++)
             x += silk_sample(&temple.silk[i], hiss);
-        float pluck = 1.28f * bell_vol * (0.85f * x + 0.31f * wood(x, temple.body, 0.029f)
-                        + 0.34f * wood(x, temple.body + 2, 0.052f)
-                        + 0.23f * wood(x, temple.body + 4, 0.101f));
+        /* Anjok transfer ahead of the shared soundboard. The narrow
+         * upper bands carry the finger release, even on the bass strings. */
+        temple.body[8] += 0.026f * (x - temple.body[8]);
+        float force = x - 0.84f * temple.body[8];
+        float body = 0.34f * wood(force, temple.body, 0.027f)
+                   + 0.32f * wood(force, temple.body + 2, 0.049f)
+                   + 0.22f * wood(force, temple.body + 4, 0.094f)
+                   + 0.11f * wood(force, temple.body + 6, 0.183f);
+        temple.body[9] += 0.41f * (force - temple.body[9]);
+        float pluck = 1.65f * bell_vol * (0.62f * temple.body[9] + body);
         mixl[j] += 0.71f * gong + 0.74f * reed + 0.52f * pluck;
         mixr[j] += 0.77f * gong + 0.62f * reed + 0.86f * pluck;
         rsend[j] += 0.80f * gong + 0.61f * reed + 0.72f * pluck;

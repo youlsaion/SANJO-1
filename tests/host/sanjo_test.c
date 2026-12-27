@@ -102,6 +102,26 @@ static void check_sanmun(void)
     en_regrow();
     en_render(out, 256, 4096);
     assert(sanmun());
+    /* Extreme registers and loss settings. The open string settles at
+     * its tuned length, while the accented stroke bends and returns. */
+    for (int i = 0; i < 2; ++i) {
+        temple_reset();
+        apply(P_BTONE, 100 * i);
+        apply(P_SIGIMSAE, 100 * i);
+        gayageum_pick(i ? 83 : 45, 0.98f);
+        silk_t *s = &temple.silk[0];
+        float shortest = s->period;
+        for (int k = 0; k < 2 * 44100; ++k) {
+            float x = silk_sample(s, temple_noise());
+            assert(fabsf(x) < 8 && s->lag > 2 && s->lag < 508);
+            if (k > 4410 && s->lag < shortest) shortest = s->lag;
+        }
+        assert(shortest / s->period > (i ? 0.86f : 0.999f));
+        if (i) assert(shortest < 0.94f * s->period);
+        assert(fabsf(s->lag - s->period) < 0.002f);
+    }
+    apply(P_SIGIMSAE, settings[P_SIGIMSAE]);
+    apply(P_BTONE, settings[P_BTONE]);
     temple_reset();
     temple_tick();
     assert(temple.strike > 0 && !temple.pick && !temple.flute.note);
