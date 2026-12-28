@@ -8,6 +8,7 @@
  * (the project as AMB-1 0.9 before the layer pages wrote it, format 3, the playing piece's Pad at N); battery N (the
  * battery read as N, plat.h's plat_battery: -1..4; "battery off" the simulator's own, full). */
 
+static int remembered_piece;
 int app_expect(const char *what, int *got)
 {
     int g;
@@ -23,6 +24,12 @@ int app_expect(const char *what, int *got)
         g = ui.tour;
     else if (!strcmp(what, "tour_hint"))
         g = ui.tour_hint && plat_ms() < ui.msg_until;
+    else if (!strcmp(what, "same_piece"))
+        g = remembered_piece == proj.piece;
+    else if (!strcmp(what, "order"))
+        g = proj.order;
+    else if (!strcmp(what, "dimmed"))
+        g = ui.dimmed;
     else if (!strcmp(what, "tour_ms"))
         g = (int)ui.tour_ms;
     else if (!strcmp(what, "frozen"))
@@ -66,6 +73,35 @@ int app_expect(const char *what, int *got)
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)b, (void)c, (void)d;
+    if (!strcmp(cmd, "remember_piece")) {
+        remembered_piece = proj.piece;
+        return 1;
+    }
+    if (!strcmp(cmd, "tour_end") && ui.tour) {
+        ui.tour_ms = TOUR_FORCE_MS - 1;
+        return 1;
+    }
+    if (!strcmp(cmd, "shuffle_check")) {
+        /* Exercise the real selector from every starting point. */
+        int saved = proj.piece;
+        for (int start = 0; start < EN_NPIECES; start++) {
+            proj.piece = en_slot(start);
+            ui.visited = 0;
+            unsigned mask = 0;
+            for (int i = 0; i < EN_NPIECES * 100; ++i) {
+                int here = en_index(proj.piece);
+                if (i % EN_NPIECES == 0) mask = 0;
+                if (mask & (1u << here)) return 0;
+                mask |= 1u << here;
+                int next = here + tour_direction();
+                if (next == here || next < 0 || next >= EN_NPIECES) return 0;
+                proj.piece = en_slot(next);
+            }
+        }
+        proj.piece = saved;
+        ui.visited = 0;
+        return 1;
+    }
     if (!strcmp(cmd, "battery")) {               /* battery N: plat_battery as N (-1..4), "battery off" its own */
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
         return 1;

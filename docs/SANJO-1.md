@@ -61,6 +61,10 @@ v0.9.7에서는 해무에 생황을, 나머지 여덟 작품에 너울을 배정
 
 **EN** · v0.9.7 assigns saenghwang to Sea and Neoul to the other eight pieces. See [arrangements and measurements](LOW.md).
 
+v0.9.8은 전환 중 잔향과 자연음을 이어 주고 v0.9.9는 투어 순서와 화면 옵션을 추가했습니다. [동작과 검증 기록](TOUR.md)을 참고하세요.
+
+**EN** · v0.9.8 carries ambience across cuts. v0.9.9 adds tour order and display options. See [behavior and validation](TOUR.md).
+
 ### v0.8.9까지의 개발 이력 · Version history
 
 **EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display. Version 0.8 added Seoul and a distinct scene for each piece.

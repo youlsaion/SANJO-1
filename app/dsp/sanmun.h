@@ -31,7 +31,7 @@ static struct {
     gong_mode_t gong[14];
     float strike, bloom, metal, gong_age, hit_lp, mallet, flex, halo;
     silk_t silk[3];
-    float body[10], plate_side;
+    float body[10];
     flute_t flute;
     int stage, wait, rhythm, pos, row, response, answer_wait;
     int form, hinge, degree, clearing;
@@ -53,7 +53,8 @@ static struct {
     int low_delay, low_hold;
     float pipe_phase, reed_noise, reed_edge;
     float previous_low, offset;
-    courtyard_t yard; /* last: retained on live changes */
+    float plate_side; /* retain the wet return filter and courtyard together */
+    courtyard_t yard;
 } temple;
 
 #include "timbre.h"
@@ -88,7 +89,7 @@ static void temple_reset(void)
         if (temple.silk[i].note)
             midi(0x81, temple.silk[i].note, 0);
     unsigned char *p = (unsigned char *)&temple;
-    unsigned bytes = carry_air ? (unsigned)((unsigned char *)&temple.yard - p) : sizeof temple;
+    unsigned bytes = carry_air ? (unsigned)((unsigned char *)&temple.plate_side - p) : sizeof temple;
     for (unsigned i = 0; i < bytes; i++)
         p[i] = 0;
     temple.seed = 0x52a57u;

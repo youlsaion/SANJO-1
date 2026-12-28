@@ -3,6 +3,14 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
+## [v0.9.9 개발판 · Development build](docs/TOUR.md)
+
+해무의 생황과 여덟 작품의 너울에 이어 곡 전환과 투어를 다듬었습니다. SEL + PLAY로 투어를 켜고, SEL + K1으로 순서대로·무작위·한 곡 반복을 고릅니다. 아래 개발판은 PC에서 검증했으며 FM-1 실기 검증은 남아 있습니다.
+
+**EN** · This development build carries ambience across changes. Toggle tours with SEL + PLAY and select ordered, shuffled or single-piece playback with SEL + K1. Tested on PC, pending FM-1 validation.
+
+[v0.9.9 펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/raw/refs/heads/develop/firmware/sanjo-0.9.9.fwsc) · [SHA-256](firmware/sanjo-0.9.9.fwsc.sha256) · [사용 안내 · Manual](docs/MANUAL.md)
+
 ## [v0.8.23 · 아홉 풍경 / Nine Scenes](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.23)
 
 [펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/sanjo-0.8.23.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SANJO-1_v0.8.23_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SANJO-1_v0.8.23_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SHA256SUMS.txt)
@@ -73,6 +81,8 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | EDIT | Request a new phrase on the next bar | 다음 마디에 새 악구 요청 |
 | SEL + PLAY | Toggle the 5–10 minute per-piece tour. A two-second tip shows how to skip pieces on entry. | 곡당 5~10분 자동 투어 켜기·끄기. 시작할 때 곡 이동 안내가 2초간 표시됩니다. |
 | SEL + EDIT · v0.9.6 | Start a new take | 현재 곡 새 연주 |
+| SEL + K1 · v0.9.9 | Select ORDER, SHUFFLE or SINGLE | 투어 순서 선택 |
+| SEL + K3 · v0.9.9 | Toggle dimming after five idle minutes | 5분 후 화면 어둡게 하기 |
 | SEL + K2 · v0.9.6 | Adjust Evolve from 0 to 100 | 변주 강도 조절 |
 | OCT− / OCT+ | Previous / next piece. Tap or hold for 0.9 s to move once. | 이전 곡 / 다음 곡. 짧게 누르거나 0.9초간 누르면 한 곡만 이동합니다. |
 | PLAY / REC | Play or rest / freeze | 재생·쉼 / 패드와 잔향 유지 |
@@ -96,6 +106,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.8.2–0.8.9** [국악 앰비언트 작품 확장 · New Korean ambient pieces](docs/SANJO-1.md#expansion)
 - **0.9.0–0.9.6** [즉흥 변주 · New takes](docs/TAKES.md)
 - **0.9.7** [너울과 생황 · Neoul and saenghwang](docs/LOW.md)
+- **0.9.8–0.9.9** [곡 전환과 투어 · Transitions and tours](docs/TOUR.md)
 - **0.9.7–1.0** [마스터링, 전환, 실기 검증과 출시 · Mastering, transitions, hardware checks and release](ROADMAP.md)
 
 ## 문서 작성 · Documentation

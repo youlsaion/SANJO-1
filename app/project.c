@@ -342,6 +342,8 @@ int project_load(void)
     else
         proj = buf.now;
     if (n >= 8 && project_valid()) {
+        if (proj.order > 2) proj.order = 0;
+        if (proj.dim > 1) proj.dim = 0;
         /* A removed preset cannot become the live score on reboot. */
         if (proj.piece && proj.piece < EN_RIVER) {
             proj.piece = 0;

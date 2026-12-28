@@ -63,6 +63,26 @@ HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 
 | PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
 | SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
 
+### 투어와 화면 · Tour and display (v0.9.9)
+
+SEL을 누른 채 K1을 돌려 재생 순서를 고릅니다. SEL + PLAY로 투어를 켜거나 끕니다. 곡당 재생 시간은 5~10분이며 정지·고정 시간은 제외합니다. OCT−/OCT+ 또는 PRESETS로 이동하면 새 곡에서 시간을 다시 셉니다.
+
+**EN** · Hold SEL and turn K1 to choose an order. Toggle the tour with SEL + PLAY. Each piece runs 5–10 minutes excluding stops and freezes. OCT−/OCT+ or PRESETS restarts the timer on the selected piece.
+
+| 모드 · Mode | 동작 | English |
+|---|---|---|
+| ORDER | 산문부터 서울까지 차례로 순환 | Follow the collection, wrapping from Seoul to Sanmun |
+| SHUFFLE | 현재 곡을 포함해 아홉 곡을 한 번씩 재생. 수동 이동 시 새 바퀴 시작 | Play each piece once per cycle. Manual navigation starts a new cycle |
+| SINGLE | 같은 작품을 새 연주로 반복. 변주량은 SEL + K2 | Start a fresh take of the same piece. SEL + K2 sets variation |
+
+SEL + K3로 화면 어둡게 하기를 켜면 5분간 조작이 없을 때 화면의 색 밝기가 절반으로 줄어듭니다. 버튼이나 노브를 쓰면 즉시 돌아오며 첫 조작도 적용됩니다. SETUP에서 버전, 순서, CPU 사용률을 확인합니다. D는 자동 어둡게 켜짐, 별표는 미저장입니다. SELECT 마지막 표지에도 버전이 표시됩니다. 배터리 부족 경고가 뜨면 USB 전원을 연결하세요.
+
+**EN** · Enable SEL + K3 to halve pixel brightness after five idle minutes. Controls wake the screen and still act. SETUP shows version, order and CPU load. D indicates dimming enabled and an asterisk indicates unsaved edits. The final SELECT cover also shows the version. Connect USB power on a low battery warning.
+
+SAVE를 짧게 눌러 순서와 화면 옵션을 저장합니다. 재부팅하면 투어는 꺼진 상태로 시작합니다. SAVE를 1.5초 동안 누르면 현재 곡을 초기화하므로 저장할 때는 짧게 누르세요.
+
+**EN** · Tap SAVE to retain order and dimming. The tour starts off after reboot. Avoid holding SAVE for 1.5 seconds unless you intend to reset the current piece.
+
 ### 저음 선택 · Low voice (v0.9.7)
 
 HOME에서 GLO를 한 번 누르고 TIMBRE K3로 Neoul(너울), Ajaeng(아쟁), Saeng(생황)을 선택합니다. 해무는 생황, 나머지는 너울이 기본입니다. LFO K1이 0이면 저음이 들리지 않습니다. [작품별 레벨과 이전 설정 처리](LOW.md)를 확인하고 변경을 남기려면 SAVE를 짧게 누르세요.

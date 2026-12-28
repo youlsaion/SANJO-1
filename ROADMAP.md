@@ -36,8 +36,11 @@
 
 ## v0.9.8 · 연주의 연속성 · Continuous performance
 
-- [ ] TOUR, OCT−/OCT+, PRESETS, NEW TAKE에서 이전 곡의 잔향과 다음 첫 음을 연결합니다. 기존 공간계와 자연음 상태를 활용하고 전환 중 CPU와 메모리 사용량을 측정합니다.
-- [ ] 대금의 청, 가야금의 발현 위치, 아쟁의 활 압력, 징의 타격 질감과 잔향을 느리게 변화시킵니다. 사용자가 정한 음색과 노브 값을 중심으로 변화 폭을 제한합니다.
+- [x] TOUR, OCT−/OCT+, PRESETS, NEW TAKE에서 잔향과 자연음 유지. 전환 부하와 정적 메모리 [PC 검사](docs/TOUR.md) 완료.
+- [x] 대금의 청, 가야금 발현 위치, 아쟁 활 압력, 징 타격과 감쇠에 Evolve 연동 변화 적용.
+- [ ] 실기 전환 부하와 청취 피로도 확인.
+
+**EN** · All four transition paths retain the room and natural ambience. Evolve controls slow changes in the four instruments. PC measurements are logged. Hardware load and listening fatigue remain open.
 
 **완료 기준** — 서울에서 산문으로 돌아오는 구간을 포함해 모든 자동 전환과 수동 전환을 녹음합니다. 클릭·팝, 잔향 절단, 갑작스러운 음량 상승을 확인하고 같은 작품을 30분 이상 들어 반복감과 피로도를 평가합니다.
 
@@ -55,10 +58,11 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 | SHUFFLE | 한 바퀴에 각 작품을 한 번씩 재생하고 바퀴 경계에서 같은 곡의 연속 재생 방지 | Play each piece once per cycle without adjacent repeats across cycles |
 | SINGLE | 현재 작품을 유지하고 매번 새 연주로 시작 | Stay on one piece and generate a fresh take each time |
 
-- [ ] SETUP에서 버전과 CPU 확인, 마지막 SELECT 표지의 버전 표시, 저전력 알림, 미저장 표시, 장시간 재생 시 화면 밝기 감소 옵션을 검토합니다. 홈 화면의 그림과 여백은 유지합니다.
-- [ ] 모든 HELP 문구와 화면 읽기 안내를 실제 짧게 누르기·길게 누르기·조합 키 동작과 대조합니다. 세 가지 TOUR 모드의 순서와 저장 후 재시작을 검사합니다.
+- [x] SETUP 버전·CPU·미저장 표시, 수동 표지 버전, 저전력 알림, 5분 후 감광 옵션 적용.
+- [x] 세 TOUR 모드, 저장 후 재시작, 단축키와 화면 읽기 시뮬레이션 검사.
+- [ ] FM-1에서 HELP와 실제 키 동작, 밝기, 배터리 알림을 최종 대조.
 
-**EN** · Review version and CPU visibility, low-battery and unsaved indicators, and optional dimming without crowding HOME. Verify help and screen-reader cues against taps, holds and shortcuts. Check all three tour modes and persistence across restarts.
+**EN** · Version, CPU, unsaved and low-battery indicators and optional dimming are implemented. The simulator passed tour, persistence, shortcut and reader checks. Confirm the controls, help, display and battery warnings on hardware.
 
 ## v1.0.0-rc1 · 배포 준비 · Release preparation
 

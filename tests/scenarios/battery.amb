@@ -9,9 +9,12 @@ shot two.png
 battery 1
 wait 100
 shot one.png
+listen
 battery 0
 wait 100
+said BATTERY LOW CONNECT USB
 shot low.png
+wait 1400
 battery 4
 wait 100
 shot usb.png
@@ -25,7 +28,7 @@ tap GLO
 tap GLO
 wait 300
 shot setup.png
-listen
+where
 wait 100
 said Battery two thirds
 battery 4

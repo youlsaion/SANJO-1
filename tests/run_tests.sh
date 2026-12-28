@@ -28,6 +28,8 @@ run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promoti
     -o $OUT/amb_test tests/host/amb_test.c -lm && $OUT/amb_test"
 run sanjo sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp/dsp -Ibase/include \
     -o $OUT/sanjo_test tests/host/sanjo_test.c -lm && $OUT/sanjo_test"
+run bridge sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Iapp/dsp -Ibase/include \
+    -o $OUT/bridge tests/host/bridge_bench.c -lm && $OUT/bridge"
 run takes sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp/dsp -Ibase/include \
     -o $OUT/take_test tests/host/take_test.c -lm && $OUT/take_test"
 PKG="${SANJO_PACKAGE:-$B/sanjo.fwsc}"

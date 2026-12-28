@@ -61,15 +61,21 @@ static int title_draw(void)
         return 1;
     ui.title_level = (uint8_t)level;
     for (uint32_t y = 0; y < 240; y += 120) {
-        lcd_sync();
+        if (ui.cover) cv_begin(240,120,K_BG);
+        else lcd_sync();
         for (uint32_t i = 0; i < 240 * 120; i++) {
             uint32_t c = title_pixels[y * 240 + i];
             cv_px[i] = swap16((((c & 0xf81fu) * level >> 5) & 0xf81fu) |
                               (((c & 0x07e0u) * level >> 5) & 0x07e0u));
         }
-        if (ui.cover && y == 120)
-            cover_logo();
-        lcd_blit(0, y, 240, 120, cv_px);
+        if (ui.cover) {
+            if (y == 120) {
+                cover_logo();
+                cv_text(10,97,&FONT_XS,EN_VERSION,K_BG);
+                cv_text(9,96,&FONT_XS,EN_VERSION,RGB(239,211,157));
+            }
+            screen_blit(0, y);
+        } else lcd_blit(0, y, 240, 120, cv_px);
     }
     return 1;
 }

@@ -129,7 +129,7 @@ static void performance(uint32_t h)
             int x=cv_text(11,115,&FONT_B,ui.msg[0],K_TEXT);
             cv_text(x+8,115,&FONT_B,ui.msg[1],K_ACC);
         }
-        cv_blit(0,0);
+        screen_blit(0,0);
     }
     int live=en_playing && !en_frozen;
     unsigned elapsed=now-ui.hit_ms;
@@ -150,5 +150,5 @@ static void performance(uint32_t h)
     const char *name=scene_name(kind|((uint32_t)voice<<24));
     text_c(196,8,text_w(&FONT_S,name)>82?&FONT_XS:&FONT_S,name,
            mix(K_BG,RGB(255,239,203),live && kind?light:10));
-    cv_blit(0,ART_H);
+    screen_blit(0,ART_H);
 }

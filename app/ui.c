@@ -14,6 +14,8 @@ static const uint8_t PAGE_ORDER[NVIEWS] = {V_GARDEN,V_TIMBRE,V_NATURE,V_PAD,V_BE
 #define TOUR_MIN_MS 300000u
 #define TOUR_FORCE_MS 598000u
 #define TOUR_HINT "OCT- PREV OCT+ NEXT"
+enum { TOUR_ORDER, TOUR_SHUFFLE, TOUR_SINGLE };
+static const char *const order_name[] = {"ORDER","SHUFFLE","SINGLE"};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
@@ -79,6 +81,9 @@ static struct {
     uint32_t frame;
     uint32_t tour_ms, tour_tick;
     uint8_t tour;
+    uint16_t visited;
+    uint32_t shuffle_rng, idle_since;
+    uint8_t dimmed, low_warned;
     uint16_t take_number;
     uint32_t attack, hit_ms, voice;
     uint8_t full;
@@ -327,8 +332,29 @@ static void set_mode(int m)
     mark_dirty();
 }
 
+/* Include the current piece. The last one in a completed cycle can
+ * appear anywhere except first in the next cycle. */
+static int tour_direction(void)
+{
+    int current = en_index(proj.piece);
+    if (proj.order == TOUR_SINGLE) return 0;
+    if (proj.order != TOUR_SHUFFLE) return 1;
+    unsigned all = (1u << EN_NPIECES) - 1;
+    ui.visited |= 1u << current;
+    if (ui.visited == all) ui.visited = 0;
+    unsigned choices = all & ~ui.visited & ~(1u << current);
+    int count = 0;
+    for (int i = 0; i < EN_NPIECES; i++) count += (choices >> i) & 1u;
+    ui.shuffle_rng = 1664525u * ui.shuffle_rng + 1013904223u;
+    unsigned pick = (ui.shuffle_rng >> 8) % (unsigned)count;
+    for (int i = 0; i < EN_NPIECES; i++)
+        if ((choices & (1u << i)) && !pick--) return i - current;
+    return 1;
+}
+
 static void step_piece(int direction, int automatic)
 {
+    if (!automatic) ui.visited = 0;
     ui.rings = 0;
     en_bridge();
     if (ui.tour) en_tour(TOUR_CANCEL);
@@ -358,7 +384,7 @@ static void tour_update(void)
     if (before < TOUR_MIN_MS && ui.tour_ms >= TOUR_MIN_MS) en_tour(TOUR_ARM);
     if (before < TOUR_FORCE_MS && ui.tour_ms >= TOUR_FORCE_MS) en_tour(TOUR_FORCE);
     if (ui.tour_ms >= TOUR_MIN_MS && en_tour_done)
-        step_piece(1, 1);
+        step_piece(tour_direction(), 1);
 }
 
 /* ------------------------------------------------------------ buttons --- */
@@ -466,6 +492,16 @@ static void help_tick(uint32_t btn, uint32_t keys)
         }
 }
 
+/* Reduce the RGB565 image only. The LCD interface exposes no panel
+ * backlight control. Each dirty band is repainted before transmission. */
+static void screen_blit(uint32_t x, uint32_t y)
+{
+    if (ui.dimmed)
+        for (uint32_t i = 0; i < cv_w * cv_h; i++)
+            cv_px[i] = swap16((swap16(cv_px[i]) & 0xf7deu) >> 1);
+    cv_blit(x, y);
+}
+
 #include "title.h"
 
 static void input(void)
@@ -507,6 +543,8 @@ static void input(void)
                 ui.btn_used |= m | (1u << B_SEL);
                 ui.help = 0;
                 ui.tour ^= 1;
+                ui.visited = 0;
+                ui.shuffle_rng = plat_ticks24() ^ plat_ms();
                 en_tour(TOUR_CANCEL);
                 ui.tour_ms = 0;
                 ui.tour_tick = plat_ms();
@@ -517,7 +555,8 @@ static void input(void)
                     en_play(1);
                 }
                 if (ui.tour) {
-                    say("TOUR ON", TOUR_HINT);
+                    say(proj.order == TOUR_SHUFFLE ? "TOUR SHUFFLE" :
+                        proj.order == TOUR_SINGLE ? "TOUR SINGLE" : "TOUR ON", TOUR_HINT);
                     ui.tour_hint = 1;
                     ui.msg_until = plat_ms() + 2000u;
                 } else say("TOUR", "OFF");
@@ -589,7 +628,10 @@ static void input(void)
     }
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
-            if (ui.cover) continue;             /* no blind edits to setup */
+            if (ui.cover) {
+                ui.turn_t = plat_ms();
+                continue;                     /* wake without blind edits */
+            }
             title_skip();
             if (i == 1 && (btn & (1u << B_SEL)) && temple_mode()) {
                 char value[8];
@@ -598,6 +640,23 @@ static void input(void)
                 turn(EN_K1 + 1, P_EVOLVE, e);
                 itoa_u(proj.par[P_EVOLVE], value);
                 say("EVOLVE", value);
+                ui.act_t = ui.turn_t = plat_ms();
+                continue;
+            }
+            if ((i == 0 || i == 2) && (btn & (1u << B_SEL))) {
+                ui.btn_used |= 1u << B_SEL;
+                ui.help = 0;
+                uint8_t *setting = i ? &proj.dim : &proj.order;
+                int v = *setting + e;
+                if (v < 0) v = 0;
+                if (v > (i ? 1 : 2)) v = i ? 1 : 2;
+                if (v != *setting) {
+                    *setting = (uint8_t)v;
+                    if (!i) ui.visited = 0;
+                    mark_dirty();
+                }
+                if (i) say("DIM AFTER 5 MIN", v ? "ON" : "OFF");
+                else say("TOUR MODE", order_name[v]);
                 ui.act_t = ui.turn_t = plat_ms();
                 continue;
             }
@@ -872,7 +931,7 @@ static void draw_header(void)
                 cv_text(w + 3, 8, &FONT_XS, mode_name(), K_DIM);
         }
     }
-    cv_blit(0, 0);
+    screen_blit(0, 0);
 }
 
 /* the garden: the scale as a ring of twelve, the chord lit in it; the four bell loops around it, each
@@ -1009,7 +1068,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     switch (b) {
     case B_SEL:
         L("GLO: TIMBRE / 2X NATURE"); L("SEL+PLAY: TOUR 5-10 MIN");
-        L("OCT- PREV / OCT+ NEXT"); L("SEL+EDIT: NEW TAKE"); break;
+        L("SEL+K1: ORDER / K3: DIM"); L("SEL+EDIT: NEW TAKE"); break;
     case B_HOME:
         if (temple_mode()) {
             L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -1037,8 +1096,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
         if (temple_mode()) { L("SEL+EDIT: NEW TAKE"); L("SEL+K2: EVOLVE"); }
         break;
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
-    case B_OCTDN: L("PREVIOUS PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
-    case B_OCTUP: L("NEXT PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
+    case B_OCTDN: L("PREVIOUS PIECE"); L("TAP OR HOLD ONCE"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
+    case B_OCTUP: L("NEXT PIECE"); L("TAP OR HOLD ONCE"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL 9 PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
     default: break;
     }
@@ -1077,7 +1136,7 @@ static void draw_main(void)
             ui.sig[1] = h;
             cv_begin(240, MAIN_H, K_BG);
             draw_help();
-            cv_blit(0, MAIN_Y);
+            screen_blit(0, MAIN_Y);
         }
         return;
     }
@@ -1096,7 +1155,7 @@ static void draw_main(void)
         ui.sig[1] = h;
         cv_begin(240, MAIN_H, K_BG);
         draw_landscape(scene,beat);
-        cv_blit(0, MAIN_Y);
+        screen_blit(0, MAIN_Y);
         return;
     }
     for (i = 0; i < EN_NPAD; i++)
@@ -1127,7 +1186,7 @@ static void draw_main(void)
     draw_ring();
     draw_meters();
     draw_pulse();
-    cv_blit(0, MAIN_Y);
+    screen_blit(0, MAIN_Y);
 }
 
 /* the knob strip (X0X's): a rule with the page's name and five page dots at its right end; under
@@ -1146,7 +1205,8 @@ static void draw_knobs(void)
         h=hash(h,proj.pool);
         h=hash(h,proj.par[P_ROOT] | ((uint32_t)proj.par[P_MODE]<<8));
     }
-    if (full_art() && ui.view==V_SETUP) h=hash(h,plat_cpu_pct());
+    if (full_art() && ui.view==V_SETUP)
+        h=hash(h,plat_cpu_pct() | (ui.dirty<<8) | (proj.order<<9) | (proj.dim<<11));
     h = hash(h, (uint32_t)now_touch | (uint32_t)sanjo_mode() << 1 | (uint32_t)temple_mode() << 2);
     for (i = P_WIND; i <= P_CHIME; ++i) h = hash(h, proj.par[i]);
     if (h == ui.sig[2])
@@ -1187,6 +1247,10 @@ static void draw_knobs(void)
             cv_text(x - 19, 1, &FONT_XS, num, K_ACC);
         } else if (full_art() && ui.view==V_SETUP) {
             char cpu[16]="CPU ";
+            cv_text(48,1,&FONT_XS,EN_VERSION,K_DIM);
+            cv_text(96,1,&FONT_XS,order_name[proj.order],K_PAD);
+            if (proj.dim) cv_text(151,1,&FONT_XS,"D",K_DIM);
+            if (ui.dirty) cv_text(164,1,&FONT_XS,"*",K_ACC);
             itoa_u(plat_cpu_pct(),cpu+4);
             cv_text(233-text_w(&FONT_XS,cpu),1,&FONT_XS,cpu,K_TEXT);
         } else cv_text(233-text_w(&FONT_XS, tip), 1, &FONT_XS, tip, K_TEXT);
@@ -1253,7 +1317,7 @@ static void draw_knobs(void)
         else
             text_c(cx, 50, &FONT_B, t, hot ? K_ACC : K_TEXT);
     }
-    cv_blit(0, KNB_Y);
+    screen_blit(0, KNB_Y);
 }
 
 static void leds(void)
@@ -1419,13 +1483,19 @@ static void sp_page(int all)
         sp_int((uint32_t)proj.par[P_TEMPO]);
     }
     sp_cat(sp_tp.playing ? ", growing" : ", resting");
-    if (ui.tour) sp_cat(", tour on");
+    if (ui.tour) {
+        sp_cat(", tour on ");
+        sp_cat(order_name[proj.order]);
+    }
     if (ui.dirty)
         sp_cat(", not saved yet");
     if (ui.view == V_SETUP) {
         sp_cat(". CPU ");
         sp_int(plat_cpu_pct());
         sp_cat("%");
+        sp_cat(". " EN_VERSION " ");
+        sp_cat(order_name[proj.order]);
+        sp_cat(proj.dim ? ", dim on" : ", dim off");
     }
     if (batt_words(batt())) {
         sp_cat(". ");
@@ -1548,7 +1618,7 @@ static void speak(void)
     }
     if (ui.cover) {
         if (!sp.started || where || sp.view != NVIEWS)
-            ann_say("SANJO-1 title", 0, ANN_NOW);
+            ann_say("SANJO-1 title " EN_VERSION, 0, ANN_NOW);
         sp.started = 1;
         sp.view = NVIEWS;
         sp_said = 0;
@@ -1718,6 +1788,15 @@ static void speak_dump(void)
         sp_print("MSG", t);
     }
     sp_print("MSG", "TOUR ON " TOUR_HINT);
+    sp_print("MSG", "TOUR SHUFFLE " TOUR_HINT);
+    sp_print("MSG", "TOUR SINGLE " TOUR_HINT);
+    sp_print("MSG", "DIM AFTER 5 MIN ON");
+    sp_print("MSG", "DIM AFTER 5 MIN OFF");
+    sp_print("WARN", "BATTERY LOW CONNECT USB");
+    for (x = 0; x < 3; ++x) {
+        msg_text("TOUR MODE", order_name[x], t);
+        sp_print("MSG", t);
+    }
     sp_print("MSG", "TOUR OFF");
     for (x = 30; x <= 120; x += 45) {
         char o[8];
@@ -1747,6 +1826,7 @@ void ui_init(void)
     ui.title_active = title_pending;
     title_pending = 0;
     ui.title_start = plat_ms();
+    ui.idle_since = ui.title_start;
     lcd_fill(0, 0, 240, 240, ui.title_active ? 0 : K_BG);
 #ifdef PLAT_HOST
     /* Fixed-timing screenshots use the original opening. */
@@ -1764,6 +1844,24 @@ void ui_frame(void)
     input();
     tour_update();
     autosave();
+    uint32_t now = plat_ms();
+    if (ui.btn || ui.keys || (int32_t)(ui.act_t - ui.idle_since) > 0 ||
+        (int32_t)(ui.turn_t - ui.idle_since) > 0) ui.idle_since = now;
+    int battery = batt();
+    if (battery > 0) ui.low_warned = 0;
+    if (battery == 0 && !ui.low_warned && !ui.title_active && !ui.cover &&
+        !ui.help && now >= ui.msg_until) {
+        ui.low_warned = 1;
+        ui.idle_since = now;
+        warn("BATTERY LOW", "CONNECT USB");
+    }
+    int dim = proj.dim && now - ui.idle_since >= 300000u;
+    if (dim != ui.dimmed) {
+        ui.dimmed = (uint8_t)dim;
+        memset(ui.sig, 0, sizeof ui.sig);
+        if (ui.cover) ui.title_level = 0;
+        ui.frame = 0;
+    }
     /* Age attacks even while the title or a help card covers the landscape. */
     uint32_t event=en_attack;
     if (event!=ui.attack) {
