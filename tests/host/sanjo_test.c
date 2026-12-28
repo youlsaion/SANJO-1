@@ -487,6 +487,41 @@ static void check_bamboo(void)
     assert(temple.gong_age == 0);
 }
 
+static void check_collection(void)
+{
+    int16_t params[P_NPARAMS];
+    uint16_t mask;
+    for (int piece = EN_RIVER; piece <= EN_MOON; piece++) {
+        en_init();
+        en_piece(piece, params, &mask);
+        en_score(piece);
+        for (int p = 0; p < P_NPARAMS; p++) en_set(p, params[p]);
+        en_pool(mask);
+        en_regrow();
+        drain();
+        int winds = 0, strikes = 0, roll = 0, bowed = 0, gaps = 0;
+        for (int t = 0; t < 1024; t++) {
+            temple_tick();
+            if (temple.flute.note) {
+                assert(mask & (1u << ((temple.flute.note - params[P_ROOT]) % 12)));
+                winds |= 1 << temple.flute.piri;
+            }
+            strikes |= 1 << temple.chime;
+            roll |= temple.repeats > 0;
+            bowed |= temple.gesture_length > 0;
+            gaps |= temple.clearing;
+            if (t == 512) temple_next();
+        }
+        assert(temple.phrase >= 2);
+        if (piece == EN_MOON) assert(roll && temple.pick > 12);
+        if (piece == EN_RAIN) assert(temple.pick && temple.last_stick);
+        if (piece == EN_PALACE) assert((strikes & 6) == 6);
+        if (piece == EN_SEA) assert(bowed && gaps);
+        if (piece == EN_SNOW) assert(temple.pick && temple.pick < 18);
+        if (piece == EN_RIVER) assert(winds == 3);
+    }
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -534,6 +569,7 @@ int main(void)
     check_dialogue();
     check_bow_phrasing();
     check_bamboo();
+    check_collection();
     puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

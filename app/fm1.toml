@@ -18,7 +18,7 @@ credits = "Derived from AMB-1 by Charles Vestal. Built on fm1-base and felucca-b
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
 author = "youlsaion"
-description = "Sanmun pairs a resonant jing, breath-driven daegeum and plucked gayageum with a tonic drone. Three modal profiles and an adjustable Sigimsae control shape each phrase."
+description = "Nine generative Korean ambient pieces and seven legacy presets. Sculpt daegeum, gayageum, ajaeng, bells and rain with live ornamentation, space and rhythm controls."
 tags = ["ambient", "generative", "synth"]
 install = "https://github.com/youlsaion/SANJO-1/releases"
 site = "https://github.com/youlsaion/SANJO-1"

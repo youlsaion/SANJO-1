@@ -62,6 +62,21 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
         return 1;
     }
+    if (!strcmp(cmd, "storev10")) {
+        project_v10_t o = {0};
+        keep();
+        o.magic = PROJ_MAGIC;
+        o.format = 10u;
+        memcpy(o.par, proj.par, sizeof o.par);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece == EN_BAMBOO ? 8 : proj.piece == EN_SEOUL ? 9 : proj.piece;
+        memcpy(o.slot, proj.slot, 8 * sizeof(slot_t));
+        o.slot[8] = proj.slot[EN_BAMBOO];
+        o.slot[9] = proj.slot[EN_SEOUL];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
     if (!strcmp(cmd, "storev9seoul")) {
         project_v9_t o = {0};
         keep();

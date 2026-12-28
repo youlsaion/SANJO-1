@@ -45,9 +45,9 @@ expect piece 7
 expect par0 52
 tap HOME
 listen
-turn PRESET 1
+turn PRESET 7
 wait 2000
-expect piece 8
+expect piece 14
 expect par18 66
 expect par20 10
 expect par34 94
@@ -57,7 +57,7 @@ wait 1800
 shot Bamboo.png
 turn PRESET 1
 wait 2000
-expect piece 9
+expect piece 15
 expect par18 96
 expect par19 7
 expect par29 24
@@ -72,27 +72,27 @@ expect par29 27
 storev9seoul
 reboot
 wait 300
-expect piece 9
+expect piece 15
 expect par29 27
 turn PRESET 1
 expect piece 0
 expect par0 56
 turn PRESET -1
-expect piece 9
+expect piece 15
 expect par29 27
 press SAVE
 wait 1700
 release SAVE
 expect par29 24
 turn PRESET -1
-expect piece 8
+expect piece 14
 expect par29 64
 spin K2 3
 tap SAVE
 reboot
 wait 300
-expect piece 8
+expect piece 14
 expect par29 67
-turn PRESET -1
+turn PRESET -7
 expect piece 7
 expect par0 52

@@ -11,8 +11,8 @@ if (ex._initialize) ex._initialize();
 const cstr = (p) => { const m = new Uint8Array(ex.memory.buffer); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.subarray(p, e)); };
 let fails = 0;
 const check = (ok, what) => { if (!ok) { console.log("FAIL", what); fails++; } };
-check(ex.app_npieces() === 9, "nine pieces");
-check(cstr(ex.app_piece_name(8)) === "Seoul", "piece 8 is Seoul");
+check(ex.app_npieces() === 16, "sixteen pieces");
+check(cstr(ex.app_piece_name(15)) === "Seoul", "piece 15 is Seoul");
 check(cstr(ex.app_piece_name(2)) === "Voices", "piece 2 is Voices");
 check(ex.app_piece_par(1, 18) === 60, "Departures' tempo 60");
 check(cstr(ex.app_param_text(6, 100)) === "5:00", "Drift's text");
@@ -34,5 +34,14 @@ ex.app_regrow();
 peak = 0;
 run(20);
 check(!bad && peak > 0.02 && peak < 1, `another piece plays (peak ${peak.toFixed(3)})`);
+for (let i = 8; i < 16; ++i) {
+  ex.app_score(i);
+  for (let p = 0; p < ex.app_nparams(); ++p) ex.app_set(p, ex.app_piece_par(i, p));
+  ex.app_pool(ex.app_piece_pool(i));
+  ex.app_regrow();
+  peak = 0;
+  run(12);
+  check(!bad && peak > .01 && peak < 1, cstr(ex.app_piece_name(i)) + " bounded output");
+}
 console.log(fails ? `app: ${fails} FAILED` : "app: ok");
 process.exit(fails ? 1 : 0);

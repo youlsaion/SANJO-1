@@ -19,7 +19,8 @@ static void chime_start(int stone, float velocity, float shine)
         {8, 5.9f, 2.55f, 3.55f, 1.4f, 1.15f, .46f},
         {3.7f, .44f, 1.8f, .92f, .67f, .4f, .16f}
     };
-    float hz = mtof(tuned((stone ? 72 : 60) + par[P_ROOT]));
+    int offset = score == EN_PALACE ? steps[temple.degree % nsteps] : 0;
+    float hz = mtof(tuned((stone ? 72 : 60) + par[P_ROOT] + offset));
     for (int i = 0; i < 7; ++i) {
         gong_mode_t *g = &temple.gong[i];
         g->phase = 0;

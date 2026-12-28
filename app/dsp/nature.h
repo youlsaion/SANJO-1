@@ -101,6 +101,16 @@ static void courtyard_tick(courtyard_t *a, int quiet)
         float gap = field_rand(a);
         a->spray = 0.17f + 0.83f * gap;
         a->drops = 5 + (int)(gap * gap * (57 - 34 * a->flow));
+        if (score == EN_RAIN) {
+            /* Stagger close roof taps over a wider sheet of rain. */
+            m->step = (640 + 2900 * r) / EN_SR;
+            m->rise *= 1.35f;
+            m->decay = .994f - .004f * r;
+            a->drops = 2 + (int)(gap * gap * (22 - 18 * a->flow));
+        } else if (score == EN_SEA) {
+            m->rise *= .08f;
+            a->drops += 35;
+        }
     }
     if (a->rest > 0) a->rest--;
     if (a->echo > 0 && --a->echo == 0 && quiet) {
@@ -157,6 +167,11 @@ static void courtyard_mix(courtyard_t *a)
         b->near = a->leaves * a->gust * (0.09f + 0.65f * a->rustle * a->rustle
                 + a->flick * (0.37f + side * a->drift * 0.64f));
         b->current = a->stream * (0.72f + 0.50f * a->flow + side * 0.08f);
+        if (score == EN_SEA) {
+            float wave = sine((float)(a->frames & 0x7ffffu) / 524288 + side * .045f);
+            b->current *= 1.10f + .72f * wave;
+        }
+        if (score == EN_RAIN) b->current *= .44f + .54f * a->flow;
     }
 }
 
@@ -173,6 +188,8 @@ static inline float bank_sample(bank_t *b, float leaf, float water, float spray)
     b->foam += 0.47f * (water - b->foam);
     b->stone += 0.128f * b->splash;
     b->splash += 0.128f * (water - b->stone - 0.34f * b->splash);
+    if (score == EN_RAIN)
+        return wind + b->current * (.24f * (b->foam - b->deep) + .075f * (water - b->foam));
     return wind + b->current * (0.57f * b->deep + 0.28f * b->ripple
          + (0.085f + 0.18f * spray) * (b->foam - b->ripple) + 0.099f * b->splash);
 }

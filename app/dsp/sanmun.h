@@ -103,6 +103,7 @@ static void jing_strike(float velocity)
     base *= base > 126.0f ? 0.75f : 1.0f;
     float shine = 0.5f + 0.01f * (float)par[P_HATS];
     temple.chime = par[P_CHIME];
+    if (score == EN_PALACE && temple.chime && (temple.pos & 1)) temple.chime = 3 - temple.chime;
     if (temple.chime) chime_start(temple.chime == 2, velocity, shine);
     else for (int i = 0; i < 14; i++) {
         gong_mode_t *g = &temple.gong[i];
@@ -373,7 +374,7 @@ static void daegeum_note(int note, int length)
     flute_t *f = &temple.flute;
     if (f->note)
         midi(0x80, f->note, 0);
-    f->piri = par[P_WIND];
+    f->piri = par[P_WIND] ^ (score == EN_RIVER && temple.pos > 6);
     f->role = par[P_MODE] == MODE_YUKJA ? (note + 12 - par[P_ROOT]) % 12 : -1;
     f->target = tuned(note);
     if (f->amp < 0.02f)
@@ -611,6 +612,8 @@ static void bamboo_tick(int base, int space)
     temple.pos++;
 }
 
+#include "collection.h"
+
 static void temple_tick(void)
 {
     static const uint8_t path[4][6] = {{2,3,2,1,0,0}, {3,5,4,3,2,0},
@@ -628,6 +631,10 @@ static void temple_tick(void)
     int base = 60 + par[P_ROOT];
     if (base > 67) base -= 12;
     int space = (int)fm_clampf((float)par[P_YEOBAEK] - 14 * arcm, 0, 100);
+    if (score >= EN_RIVER && score <= EN_MOON) {
+        collection_tick(base, space);
+        return;
+    }
     if (score == EN_BAMBOO) {
         bamboo_tick(base, space);
         return;
@@ -642,13 +649,18 @@ static void temple_tick(void)
         else if (temple.phrase & 1u) temple.form = SILK_FIRST;
         else temple.form = irand(2) ? WIND_FULL : WIND_SPLIT;
         temple.hinge = temple.phrase && irand(2) ? 2 : 3;
+        /* Short overlapping answers in Seoul, a full breath in Sanmun. */
+        if (score == EN_SEOUL) {
+            temple.hinge = 2;
+            if (!(temple.phrase & 1u)) temple.form = WIND_SPLIT;
+        }
         temple.stage = temple.form == SILK_FIRST ? SAN_REPLY : SAN_BREATH;
         temple.pos = 0;
         if (temple.form == SILK_FIRST && space < 75) {
             temple.wait = 2 + space / 14;
         } else {
             jing_strike(temple.phrase ? 0.76f + 0.22f * frand() : 1.0f);
-            temple.wait = 11 + (space * 4) / 5;
+            temple.wait = score == EN_SEOUL ? 4 + space / 3 : 11 + (space * 4) / 5;
             ajaeng_cue(0);
         }
         break;

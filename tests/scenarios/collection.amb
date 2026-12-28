@@ -1,0 +1,58 @@
+wait 3200
+turn PRESET -2
+spin K2 2
+storev10
+reboot
+wait 3200
+expect piece 14
+expect par29 66
+turn PRESET -1
+wait 4200
+expect piece 13
+expect playing 1
+shot Moon.png
+turn PRESET -1
+wait 4200
+expect piece 12
+expect playing 1
+shot Rain.png
+turn PRESET -1
+wait 4200
+expect piece 11
+expect playing 1
+shot Palace.png
+turn PRESET -1
+wait 4200
+expect piece 10
+expect playing 1
+shot Sea.png
+turn PRESET -1
+wait 4200
+expect piece 9
+expect playing 1
+shot Snow.png
+turn PRESET -1
+wait 4200
+expect piece 8
+expect playing 1
+shot River.png
+turn PRESET 6
+expect piece 14
+expect par29 66
+turn PRESET 1
+spin K2 1
+storev10
+reboot
+wait 3200
+expect piece 15
+expect par29 25
+turn PRESET -3
+expect piece 12
+spin K2 3
+tap SAVE
+reboot
+wait 3200
+expect piece 12
+expect par29 61
+turn PRESET 2
+expect par29 66

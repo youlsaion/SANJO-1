@@ -151,9 +151,12 @@ static void bamboo_grove(void)
     }
 }
 
+#include "collection_views.h"
+
 static void piece_view(int piece, unsigned beat)
 {
     if (!piece) { sanjo_hills(); return; }
+    if (piece>=EN_RIVER && piece<=EN_MOON) { collection_view(piece,beat); return; }
     if (piece==EN_BAMBOO) { bamboo_grove(); return; }
     if (piece==EN_SEOUL) { seoul_night(beat); return; }
     if (piece==5 || piece==7) { coastal_view(piece==7); return; }

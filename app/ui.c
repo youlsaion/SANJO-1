@@ -918,7 +918,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("HOME + SELECT: TEMPO"); L("ALGO: MODE"); break;
     case B_HOME:
         if (temple_mode()) {
-            L(proj.piece == EN_BAMBOO ? "BAMBOO" : proj.piece == EN_SEOUL ? "SEOUL" : "SANMUN"); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
+            L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
         }
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:
@@ -943,7 +943,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L(temple_mode() ? "PLUCK AN OCTAVE DOWN" : "THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L(temple_mode() ? "PLUCK AN OCTAVE UP" : "THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
-    case B_SAVE: L("SAVES ALL NINE PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
+    case B_SAVE: L("SAVES ALL 16 PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
     default: break;
     }
 #undef L
@@ -983,7 +983,7 @@ static void draw_main(void)
     }
     if (temple_mode() || !ui.rings) {
         uint32_t scene = en_playing && temple_mode() ? en_scene : 0;
-        unsigned beat = proj.piece == EN_SEOUL && en_playing && !en_frozen ? en_bars : 0;
+        unsigned beat = proj.piece >= EN_RIVER && en_playing && !en_frozen ? en_bars : 0;
         h = hash(h, beat);
         h = hash(h, temple_mode());
         if (!temple_mode()) {

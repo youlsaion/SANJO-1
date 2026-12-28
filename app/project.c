@@ -270,6 +270,28 @@ static void from_v9(const project_v9_t *o)
     proj.slot[EN_SEOUL] = o->slot[8];
 }
 
+/* Format 10 (0.8.2) left Bamboo and Seoul at indices 8 and 9. */
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[39];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_t slot[10];
+    uint8_t rsv[16];
+} project_v10_t;
+
+static void from_v10(const project_v10_t *o)
+{
+    project_defaults();
+    proj.piece = o->piece < 8 ? o->piece : o->piece == 8 ? EN_BAMBOO : EN_SEOUL;
+    proj.leds = o->leds;
+    proj.pool = o->pool;
+    memcpy(proj.par, o->par, sizeof o->par);
+    memcpy(proj.slot, o->slot, 8 * sizeof(slot_t));
+    proj.slot[EN_BAMBOO] = o->slot[8];
+    proj.slot[EN_SEOUL] = o->slot[9];
+}
+
 int project_load(void)
 {
     static union {
@@ -281,11 +303,14 @@ int project_load(void)
         project_v7_t v7;
         project_v8_t v8;
         project_v9_t v9;
+        project_v10_t v10;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
     n = plat_store_load(OBJ_PROJ, &buf, sizeof buf);
-    if (n >= (int)sizeof buf.v9 && buf.now.magic == PROJ_MAGIC && buf.now.format == 9u && buf.v9.piece < 9)
+    if (n >= (int)sizeof buf.v10 && buf.now.magic == PROJ_MAGIC && buf.now.format == 10u && buf.v10.piece < 10)
+        from_v10(&buf.v10);
+    else if (n >= (int)sizeof buf.v9 && buf.now.magic == PROJ_MAGIC && buf.now.format == 9u && buf.v9.piece < 9)
         from_v9(&buf.v9);
     else if (n >= (int)sizeof buf.v8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 8u &&
         buf.v8.piece < OLD_PIECES)

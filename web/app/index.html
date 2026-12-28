@@ -180,12 +180,12 @@ function recipe(i) {
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s && Array.isArray(s.slots) && W.app_npieces() === 10) {
-      if (s.slots.length === 8) s.slots.push(recipe(9));
-      if (s.slots.length === 9) {
-        s.slots.splice(8, 0, recipe(8));
-        if (s.piece === 8) s.piece = 9;
-      }
+    if (s && Array.isArray(s.slots) && [8, 9, 10].includes(s.slots.length) && W.app_npieces() === 16) {
+      const old = s.slots;
+      s.slots = Array.from({ length: 16 }, (_, i) => i < 8 ? old[i] : recipe(i));
+      if (old.length === 10) s.slots[14] = old[8];
+      if (old.length > 8) s.slots[15] = old[old.length - 1];
+      if (s.piece >= 8) s.piece += 16 - old.length;
     }
     if (s && s.slots && s.slots.length === W.app_npieces() && s.slots.every((x) => x.par.length <= W.app_nparams())) {
       s.slots.forEach((x, i) => {      // kept before the bass and the pulse had their own settings: those from the recipe

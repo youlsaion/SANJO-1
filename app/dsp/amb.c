@@ -39,7 +39,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
-/* the pieces: ten recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
+/* the pieces: sixteen recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
  * MIDI out are taken from here by neither: they belong to the player, not the piece */
 /*                     Pad Bel Bas Pul  Den Evo Dri Hit  Ech ET Rev Siz  Bri Swe Ton Mot  Tun MI Tem Rt Md Oc  PT  BO Gli Fif  Swi Hat
  * (PT: the pad's colour, 0 Rhodes, 1 Voices; BO: the bass's octave) */
@@ -55,6 +55,24 @@ static const struct {
     {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30}},
     {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85}},
     {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50}},
+    {"River",        {70, 19, 16, 0, 55, 67, 28, 0, 25, 2, 57, 67, 43, 46, 55, 46,
+                      0, 1, 84, 2, MODE_MENARI, 0, 2, 0, 25, 30, 9, 45,
+                      56, 33, 2, 21, 0, 85, 31, 1, 0, 0, 0}},
+    {"Snow",         {0, 76, 0, 0, 12, 43, 43, 0, 22, 4, 78, 91, 32, 65, 34, 18,
+                      0, 1, 54, 7, MODE_PYEONGJO, 0, 2, 0, 24, 30, 0, 44,
+                      40, 87, 0, 32, 95, 0, 30, 0, 0, 0, 0}},
+    {"Sea",          {0, 0, 71, 0, 33, 55, 30, 0, 20, 3, 69, 84, 38, 72, 40, 33,
+                      0, 1, 56, 2, MODE_GYEMYEON, 0, 2, 0, 48, 0, 0, 30,
+                      49, 60, 1, 29, 0, 91, 33, 0, 0, 1, 0}},
+    {"Palace",       {0, 0, 23, 43, 42, 47, 39, 0, 17, 3, 70, 82, 45, 50, 36, 38,
+                      0, 1, 64, 0, MODE_PYEONGJO, 0, 2, 0, 25, 0, 0, 43,
+                      45, 46, 1, 8, 0, 0, 48, 0, 0, 0, 1}},
+    {"Rain",         {0, 73, 31, 0, 36, 55, 33, 0, 16, 3, 59, 68, 39, 50, 55, 45,
+                      0, 1, 62, 5, MODE_GYEMYEON, 0, 2, 0, 20, 0, 0, 48,
+                      52, 58, 0, 30, 0, 89, 43, 0, 1, 0, 0}},
+    {"Moon",         {0, 75, 0, 0, 72, 62, 32, 0, 26, 2, 63, 76, 43, 51, 48, 31,
+                      0, 1, 68, 2, MODE_GYEMYEON, 0, 2, 0, 25, 0, 0, 50,
+                      82, 57, 0, 11, 0, 25, 39, 0, 0, 0, 0}},
     {"Bamboo",       {69, 0, 0, 0, 32, 58, 22, 0, 21, 2, 69, 84, 47, 58, 40, 40,
                       0, 1, 66, 4, MODE_MENARI, 0, 2, 0, 20, 35, 0, 50,
                       61, 64, 0, 32, 0, 0, 94, 0, 0, 0, 0}},
@@ -71,7 +89,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PIECES[i].v[p];
-    for (p = (i == EN_SEOUL || i == EN_BAMBOO) ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
+    for (p = i >= EN_RIVER ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
         par[p] = PARAMS[p].def;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
