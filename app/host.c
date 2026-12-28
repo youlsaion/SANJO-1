@@ -13,6 +13,8 @@ int app_expect(const char *what, int *got)
     int g;
     if (!strcmp(what, "title"))
         g = ui.title_active;
+    else if (!strcmp(what, "cover"))
+        g = ui.cover;
     else if (!strcmp(what, "brightness"))
         g = ui.title_level;
     else if (!strcmp(what, "playing"))

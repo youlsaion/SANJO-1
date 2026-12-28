@@ -70,7 +70,7 @@ static struct {
     uint32_t act_t, saved_t;
     char msg[2][24];
     uint32_t title_start;
-    uint8_t title_active, title_level;
+    uint8_t title_active, title_level, cover;
     uint32_t msg_until;
     int8_t touched;                    /* the knob turned last (0..3), shown bright for a moment */
     uint32_t touch_until;
@@ -508,8 +508,9 @@ static void input(void)
         ui.act_t = plat_ms();
     midi_in();
     if ((e = plat_enc(EN_SELECT)) != 0) {        /* SELECT: the pages; with HOME held, the tempo */
-        title_skip();
-        if (btn >> B_HOME & 1u) {
+        if (ui.cover) {
+            if (e < 0) title_skip();            /* SETUP stays underneath the cover */
+        } else if (btn >> B_HOME & 1u) {
             turn(EN_SELECT, P_TEMPO, e);
             ui.btn_used |= 1u << B_HOME;
             if (ui.view == V_GARDEN && !sanjo_mode()) {
@@ -521,9 +522,15 @@ static void input(void)
                 say("TEMPO", t);
             }
         } else {
+            title_skip();
             for (int j=0;j<NVIEWS;j++) if (PAGE_ORDER[j]==ui.view) {
                 int next=j+(e>0?1:-1);
                 if (next>=0 && next<NVIEWS) set_view(PAGE_ORDER[next]);
+                else if (next==NVIEWS && !btn && !keys) {
+                    ui.cover=1;
+                    ui.title_level=0;
+                    ui.msg_until=ui.touch_until=0;
+                }
                 break;
             }
         }
@@ -551,6 +558,7 @@ static void input(void)
     }
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
+            if (ui.cover) continue;             /* no blind edits to setup */
             title_skip();
             turn(EN_K1 + (int)i, view_knob(ui.view, i), e);
             ui.touched = (int8_t)i;
@@ -1491,6 +1499,14 @@ static void speak(void)
     int where = ann_where(), i, changed = -1;
     if (!ann_on()) {
         sp.started = 0;
+        sp_said = 0;
+        return;
+    }
+    if (ui.cover) {
+        if (!sp.started || where || sp.view != NVIEWS)
+            ann_say("SANJO-1 title", 0, ANN_NOW);
+        sp.started = 1;
+        sp.view = NVIEWS;
         sp_said = 0;
         return;
     }

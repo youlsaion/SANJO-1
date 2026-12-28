@@ -63,11 +63,15 @@ HOME에서 K2를 올리면 쉼이 길어집니다. LFO를 두 번 눌러 K1으�
 | PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
 | SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
 
-### v0.8.18 조작과 자동 투어 · Controls and automatic tour
+### v0.8.19 조작과 자동 투어 · Controls and automatic tour
 
 HOME에서 SELECT를 오른쪽으로 한 칸 돌리면 Timbre, 두 칸 돌리면 Nature입니다. 이어서 관악기, 현악기, 저음, 타악기, 공간, 설정 순입니다. OCT−와 OCT+로는 옥타브가 바뀌지 않습니다. 발현악기 옥타브는 ARP 화면의 K4에서 조절하세요.
 
 **EN** · From HOME, turn SELECT right for Timbre, Nature, wind, strings, low voice, percussion, space and setup, in that order. OCT− and OCT+ now navigate pieces. Use ARP K4 for the plucked instrument octave.
+
+SETUP에서 SELECT를 오른쪽으로 한 칸 더 돌리면 SANJO-1 부팅 표지가 계속 표시됩니다. 연주와 투어는 그대로 이어집니다. 표지에서는 K1~K4로 설정이 바뀌지 않습니다. SELECT를 왼쪽으로 한 칸 돌리면 SETUP으로, HOME을 누르면 연주 화면으로 돌아갑니다.
+
+**EN** · Turn SELECT one step right from SETUP to keep the SANJO-1 startup cover on screen. Playback and tours continue. K1–K4 cannot change settings while the cover is visible. Turn SELECT one step left for SETUP or press HOME for the performance screen.
 
 SEL을 누른 채 PLAY를 짧게 누르면 현재 곡부터 투어가 시작됩니다. 정지 상태라면 연주도 시작합니다. HOME에는 현재 곡의 투어 경과 시간이 표시됩니다. 5분이 지나면 다음 악구 끝에서 2초간 소리를 줄인 뒤 OCT+ 방향으로 넘어갑니다. 악구가 끝나지 않아도 9분 58초에 감쇠를 시작합니다. 서울 다음에는 산문으로 돌아옵니다. PRESETS나 OCT−, OCT+로 직접 이동하면 시간을 처음부터 셉니다.
 

@@ -14,22 +14,24 @@ void app_splash(void)
 
 static void title_skip(void)
 {
-    if (ui.title_active) {
+    if (ui.title_active || ui.cover) {
+        ui.cover = 0;
         ui.title_active = 0;
+        memset(ui.sig, 0, sizeof ui.sig);
         ui.frame = 0; /* force the landscape on the very next paint */
     }
 }
 
 static int title_draw(void)
 {
-    if (!ui.title_active)
+    if (!ui.title_active && !ui.cover)
         return 0;
     uint32_t t = plat_ms() - ui.title_start;
-    if (t >= 3000 || ui.msg_until) {
+    if (!ui.cover && (t >= 3000 || ui.msg_until)) {
         title_skip();
         return 0;
     }
-    uint32_t level = (t < 500 ? t : t > 2500 ? 3000 - t : 500) * 32 / 500;
+    uint32_t level = ui.cover ? 32 : (t < 500 ? t : t > 2500 ? 3000 - t : 500) * 32 / 500;
     if (level == ui.title_level)
         return 1;
     ui.title_level = (uint8_t)level;
