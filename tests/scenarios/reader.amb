@@ -60,7 +60,7 @@ said MODE Gyemyeon
 turn ALGO -1
 said MODE Pyeongjo
 turn PRESET 1
-said PIECE Departures, C# Ionian, tempo 60
+said PIECE River, D Menari, tempo 84
 wait 300
 unsaid Level
 turn PRESET -1
@@ -88,7 +88,7 @@ said NEXT PHRASE ON THE BAR
 # a help card: its button, then its lines
 press SAVE
 wait 1000
-said SAVE button. SAVES ALL 16 PIECES. KEEP HOLDING: THE PIECE BACK TO ITS RECIPE
+said SAVE button. SAVES ALL 9 PIECES. KEEP HOLDING: THE PIECE BACK TO ITS RECIPE
 release SAVE
 tap SAVE
 said SAVED

@@ -37,6 +37,7 @@ static struct {
     int form, hinge, degree, clearing;
     int last_pick, last_stick;
     uint32_t pick_frames;
+    uint32_t low_key, last_event;
     courtyard_t yard;
     unsigned phrase, pick, answer;
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
@@ -68,8 +69,16 @@ static void temple_release(void)
     f->note = 0;
 }
 
+/* Single-word handoff. Even a repeat of the same string has its own edge. */
+volatile uint32_t en_attack;
+static void lcd_attack(unsigned scene, unsigned voice)
+{
+    en_attack = ((en_attack + 65536u) & 0xffff0000u) | (voice << 8) | scene;
+}
+
 static void temple_reset(void)
 {
+    lcd_attack(SCENE_GAP, 0);
     temple_release();
     for (int i = 0; i < 3; i++)
         if (temple.silk[i].note)
@@ -113,6 +122,7 @@ static void jing_strike(float velocity)
         g->amp = strength[i] * velocity * (i >= 6 ? shine : 1.0f);
         g->decay = fm_expf(-6.9078f / (EN_SR * life[i]));
     }
+    if (par[P_PULSE]) lcd_attack(SCENE_STRIKE, temple.chime);
     temple.strike = velocity;
     temple.flex = velocity;
     temple.halo = temple.mallet = temple.hit_lp = 0;
@@ -229,6 +239,7 @@ static void silk_pluck(int note, float velocity, int flick)
     temple.pick++;
     temple.last_pick = note;
     temple.last_stick = par[P_PLUCK];
+    if (par[P_BELLS]) lcd_attack(SCENE_PLUCK, temple.last_stick);
     temple.pick_frames = EN_SR;
     s->carry = s->note ? s->output : 0;
     if (s->note)
@@ -385,6 +396,7 @@ static void daegeum_note(int note, int length)
     f->chiff = f->amp < 0.08f ? 1.0f : 0.22f;
     f->gate = 0.79f + 0.21f * frand();
     f->tongue = f->piri ? f->chiff * f->gate : 0;
+    if (par[P_PAD]) lcd_attack(SCENE_WIND, f->piri);
     f->note = note;
     midi(0x90, note, (uint32_t)(100.0f * f->gate));
 }
@@ -810,6 +822,15 @@ static void render_temple(uint32_t n)
         courtyard_sample(&temple.yard, j, air, quiet);
     }
     en_pad_level = f->amp;
+    /* Only light the low part at an actual entrance or pitch/timbre
+     * change. A simultaneous foreground attack takes priority. */
+    uint32_t key = en_playing && !en_frozen && !temple.clearing && par[P_BASS] && !bass.rest
+                 ? 1u + (uint32_t)bass.midi_note + 256u * par[P_BOW] : 0;
+    if (key && key != temple.low_key &&
+        (temple.last_event == en_attack || !(en_attack & 255u)))
+        lcd_attack(SCENE_LOW, par[P_BOW]);
+    temple.low_key = key;
+    temple.last_event = en_attack;
     /* Read-only feedback for the LCD. No UI reads of live voice structs. */
     uint32_t age = (uint32_t)fm_minf(48, temple.gong_age * 10);
     uint32_t scene = SCENE_GAP;

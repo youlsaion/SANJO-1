@@ -5,39 +5,21 @@ expect piece 0
 tap ENV
 spin K1 -10
 expect par0 50
-# the next piece: Departures, its recipe (tempo 60, no pulse, C# Ionian)
 turn PRESET 1
-expect piece 1
-expect par18 60
-expect par3 0
-expect par19 1
-expect pool 0xAB5
-wait 8000
-shot departures.png
-# and Voices
+expect piece 8
+expect par18 84
+expect pool 0x4A9
 turn PRESET 1
-expect piece 2
-expect par1 0
-wait 20000
-shot voices.png
-expect pad_level >10
-# the pad's colour (the Pad page's fourth knob), kept with the piece (Voices starts as Voices)
-expect par22 1
-spin K4 -1
-expect par22 0
-wait 3000
-# back to Sanmun: as it was left
+expect piece 9
+expect par1 76
+spin K1 3
+expect par0 3
 turn PRESET -2
-expect par22 2
 expect piece 0
 expect par0 50
-spin K4 -1
-expect par22 1
 turn PRESET 2
-expect par22 0
+expect par0 3
 turn PRESET -2
-expect par22 1
-# SAVE held: Sanmun's recipe again
 press SAVE
 wait 1700
 release SAVE
@@ -49,12 +31,12 @@ tap ARP
 spin K1 5
 expect par1 70
 turn PRESET 6
-expect piece 6
+expect piece 13
 tap SAVE
 expect store_writes 1
 reboot
 wait 300
-expect piece 6
-turn PRESET 10
+expect piece 13
+turn PRESET 3
 expect piece 0
 expect par1 70

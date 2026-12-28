@@ -96,6 +96,7 @@ extern volatile uint8_t en_playing, en_frozen, en_ext;
  * pitch, then strike age (tenths, capped), then actual instrument index. */
 enum { SCENE_GAP, SCENE_STRIKE, SCENE_WIND, SCENE_PLUCK, SCENE_LOW, SCENE_AIR };
 extern volatile uint32_t en_scene;
+extern volatile uint32_t en_attack; /* serial:16, voice:8, scene:8 */
 extern volatile uint8_t en_chord[EN_NPAD];     /* the chord's notes (MIDI), pad voices' targets */
 extern volatile uint8_t en_chord_root;         /* the chord's root, MIDI pitch class 0..11 */
 extern volatile uint8_t en_colour;             /* SANJO pad's moving pitch class */
@@ -125,6 +126,15 @@ const char *en_chord_name(const int *pcs, int n, char *buf);   /* "Em7", "Dsus4"
 
 /* the pieces: recipes for every parameter (Tune and MIDI out included, but they are the player's) */
 enum { EN_RIVER = 8, EN_SNOW, EN_SEA, EN_PALACE, EN_RAIN, EN_MOON,
-       EN_BAMBOO, EN_SEOUL, EN_NPIECES };
+       EN_BAMBOO, EN_SEOUL, EN_SLOT_COUNT, EN_NPIECES = 1 + EN_SLOT_COUNT - EN_RIVER };
+/* Score IDs stay identical to format 11. Menu positions start at zero. */
+static inline int en_slot(int index)
+{
+    return index > 0 && index < EN_NPIECES ? EN_RIVER + index - 1 : 0;
+}
+static inline int en_index(int slot)
+{
+    return slot >= EN_RIVER && slot < EN_SLOT_COUNT ? slot - EN_RIVER + 1 : 0;
+}
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);

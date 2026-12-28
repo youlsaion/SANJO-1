@@ -34,8 +34,8 @@ wait 24000
 tap ENV
 tap ENV
 turn PRESET 1
-expect view 1
-expect par35 0
+expect view 8
+expect par35 1
 turn PRESET -1
 expect par35 1
 expect par38 2

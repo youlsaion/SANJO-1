@@ -522,6 +522,28 @@ static void check_collection(void)
     }
 }
 
+/* Sea updates the banks every 128 frames. Exercise a whole period
+ * and the wrap, including the lagging bank at the start. */
+static void check_sea_phase(void)
+{
+    en_init();
+    en_score(EN_SEA);
+    en_set(P_STREAM, 70);
+    drain();
+    courtyard_t yard = {0};
+    yard.stream = 1.0f;
+    for (unsigned n = 0; n <= 524288u; n += 128u) {
+        yard.frames = n;
+        courtyard_mix(&yard);
+        for (int i = 0; i < 2; ++i) {
+            float side = i ? -1.0f : 1.0f;
+            float phase = (float)n / 524288.0f + side * .045f;
+            float expected = (.72f + side * .08f) * (1.10f + .72f * sinf(FM_TWO_PI * phase));
+            assert(fabsf(yard.bank[i].current - expected) < .00001f);
+        }
+    }
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -570,6 +592,9 @@ int main(void)
     check_bow_phrasing();
     check_bamboo();
     check_collection();
+    check_sea_phase();
+    assert(invalid_audio(NAN) && invalid_audio(INFINITY) && invalid_audio(-INFINITY));
+    assert(!invalid_audio(-1.0f) && !invalid_audio(0.0f));
     puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
     return 0;
 }

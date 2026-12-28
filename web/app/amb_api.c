@@ -25,7 +25,7 @@ API void app_play(int on) { en_play(on); }
 API void app_next(void) { en_next(); }
 API void app_freeze(int on) { en_freeze(on); }
 API void app_seed(int s) { en_seed((uint32_t)s); }
-API void app_score(int piece) { en_score(piece); }
+API void app_score(int piece) { en_score(en_slot(piece)); }
 API void app_regrow(void) { en_regrow(); }
 API void app_panic(void) { en_panic(); }
 
@@ -100,17 +100,17 @@ API const char *app_chord_name(int root, int a, int b, int c, int d)
     return en_chord_name(pcs, 5, text);
 }
 API int app_npieces(void) { return EN_NPIECES; }
-API const char *app_piece_name(int i) { return en_piece_name(i); }
+API const char *app_piece_name(int i) { return en_piece_name(en_slot(i)); }
 static int16_t rpar[P_NPARAMS];
 static uint16_t rpool;
 API int app_piece_par(int i, int p)
 {
-    en_piece(i, rpar, &rpool);
+    en_piece(en_slot(i), rpar, &rpool);
     return rpar[p % P_NPARAMS];
 }
 API int app_piece_pool(int i)
 {
-    en_piece(i, rpar, &rpool);
+    en_piece(en_slot(i), rpar, &rpool);
     return rpool;
 }
 API int app_mode_pool(int m) { return EN_MODE_POOL[(unsigned)m < EN_NMODES ? m : 0]; }

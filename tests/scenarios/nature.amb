@@ -39,8 +39,8 @@ expect par34 55
 tap LFO
 tap LFO
 turn PRESET 1
-expect view 3
-expect par32 70
+expect view 7
+expect par32 0
 turn PRESET -1
 expect par32 0
 expect par33 90

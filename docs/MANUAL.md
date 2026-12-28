@@ -20,9 +20,9 @@
 
 [펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/sanjo-0.8.9.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SHA256SUMS.txt)
 
-산문에서 PRESETS를 왼쪽으로 돌린 칸 수와 3분 미리 듣기의 시작 시각입니다. 저장된 곡으로 시작하면 먼저 Sanmun을 찾으세요. 오른쪽으로 돌리면 Departures, Voices, Afternoon, Night Bus, Shoreline, Glass, Tides 순으로 기존 일곱 곡이 이어집니다.
+산문에서 PRESETS를 왼쪽으로 돌린 칸 수와 3분 미리 듣기의 시작 시각입니다. 저장된 곡으로 시작하면 먼저 Sanmun을 찾으세요. 개발 버전 v0.8.16부터 아홉 작품만 순환합니다. 산문에서 오른쪽으로 두 칸 돌리면 서울 야경과 눈 덮인 북악 팔각정이 보이는 설경입니다. 마지막에 저장한 곡이 목록에서 빠졌다면 산문으로 시작하고 아홉 작품의 설정은 유지됩니다.
 
-**EN** · The table counts PRESETS clicks left from Sanmun and shows offsets in the preview. If another piece loads, find Sanmun first. Turn right from Sanmun for the seven legacy presets, from Departures through Tides.
+**EN** · The table counts PRESETS clicks left from Sanmun and shows offsets in the preview. If another piece loads, find Sanmun first. Starting with development build v0.8.16, PRESETS cycles through nine pieces. Turn right twice from Sanmun for Snow, featuring Bukak Pavilion above the city lights. If the last saved selection was removed, the device opens Sanmun and retains settings for the nine pieces.
 
 | 왼쪽 칸 수 · Left | 작품 · Piece | 시작 · Start | 들을 지점 · Listen for |
 |---:|---|---:|---|

@@ -28,7 +28,7 @@ int main(int argc, char **argv)
         return 2;
     en_init();
     int piece = getenv("SANJO_PIECE") ? atoi(getenv("SANJO_PIECE")) : 0;
-    if (piece < 0 || piece >= EN_NPIECES) return 2;
+    if (piece != en_slot(en_index(piece))) return 2;
     en_piece(piece, params, &pool);
     params[P_MODE] = mode;
     if (argc >= 3) {

@@ -7,9 +7,9 @@
 
 [펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/sanjo-0.8.9.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SHA256SUMS.txt)
 
-산문에서 PRESETS를 왼쪽으로 돌려 서울부터 강산까지 여덟 작품을 탐색하세요. 오른쪽으로는 기존 일곱 곡을 만날 수 있습니다. [곡별 조작과 저장 안내](docs/MANUAL.md#collection)
+개발 버전 v0.8.16에서는 PRESETS로 아홉 작품을 순환합니다. 산문에서 왼쪽 한 칸은 서울, 오른쪽 한 칸은 강산, 오른쪽 두 칸은 설경입니다. [곡별 조작과 저장 안내](docs/MANUAL.md#collection)
 
-**EN** · From Sanmun turn PRESETS left for eight more Korean scenes, or right for seven legacy pieces. [Controls and save migration](docs/MANUAL.md#collection)
+**EN** · In development build v0.8.16, PRESETS cycles through nine pieces. From Sanmun, turn left once for Seoul, right once for River or right twice for Snow. [Controls and save migration](docs/MANUAL.md#collection)
 
 <img src="docs/img/sanjo-1.png" width="540" alt="SANJO-1 · A gayageum, a brass gong and a wind instrument in the shadow of a lattice window">
 
@@ -19,11 +19,11 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 
 | 산문 · Sanmun | 서울 · Seoul | 죽림 · Bamboo |
 |---|---|---|
-| ![Sanmun](docs/img/v089/Sanmun.png) | ![Seoul](docs/img/v089/Seoul.png) | ![Bamboo](docs/img/v089/Bamboo.png) |
+| ![Sanmun](docs/img/v0816/Sanmun.png) | ![Seoul](docs/img/v0816/Seoul.png) | ![Bamboo](docs/img/v0816/Bamboo.png) |
 | 월하 · Moon | 우중 · Rain | 궁 · Palace |
-| ![Moon](docs/img/v089/Moon.png) | ![Rain](docs/img/v089/Rain.png) | ![Palace](docs/img/v089/Palace.png) |
+| ![Moon](docs/img/v0816/Moon.png) | ![Rain](docs/img/v0816/Rain.png) | ![Palace](docs/img/v0816/Palace.png) |
 | 해무 · Sea | 설경 · Snow | 강산 · River |
-| ![Sea](docs/img/v089/Sea.png) | ![Snow](docs/img/v089/Snow.png) | ![River](docs/img/v089/River.png) |
+| ![Sea](docs/img/v0816/Sea.png) | ![Snow](docs/img/v0816/Snow.png) | ![River](docs/img/v0816/River.png) |
 
 FM-1용 패키지 빌드, 업데이트 모의 검사, 저장 형식 이전, 화면과 DSP 테스트, 웹 앱과 에뮬레이터의 WebAssembly 검사를 통과했습니다. 음원은 PC에서 펌웨어 DSP로 렌더링했습니다. v0.8.9의 실기 플래시, USB 녹음, 장시간 CPU 측정은 남아 있습니다.
 
@@ -69,7 +69,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | Keys | Edit the note pool | 중심음을 유지하며 허용음 편집 |
 | EDIT | Request a new phrase | 다음 마디에 새 문장 시작 |
 | PLAY / REC | Play or rest / freeze | 재생·쉼 / 패드와 잔향 유지 |
-| PRESETS | Select one of 16 pieces | 국악 9곡과 기존 7곡 선택 |
+| PRESETS | Cycle through nine pieces | 아홉 작품 순환 |
 
 ## Roadmap · 개발 계획
 

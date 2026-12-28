@@ -22,8 +22,8 @@ expect par28 100
 expect par18 74
 shot sigimsae.png
 turn PRESET 1
-expect par18 63
-expect par28 65
+expect par18 84
+expect par28 56
 turn PRESET -1
 expect par28 100
 tap SAVE

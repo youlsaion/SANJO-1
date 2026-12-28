@@ -21,7 +21,7 @@ enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xD8000u, 0xDC000u}
 #define PROJ_MAGIC 0x314A4E53u           /* "SNJ1" */
 #define PROJ_FORMAT 11u                  /* Six new scores before Bamboo and Seoul. */
-#define NPIECES EN_NPIECES
+#define NPIECES EN_SLOT_COUNT  /* on-flash layout, including reserved slots 1..7 */
 
 typedef struct {
     int16_t par[P_NPARAMS];

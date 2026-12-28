@@ -39,7 +39,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
-/* the pieces: sixteen recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
+/* the pieces: nine recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
  * MIDI out are taken from here by neither: they belong to the player, not the piece */
 /*                     Pad Bel Bas Pul  Den Evo Dri Hit  Ech ET Rev Siz  Bri Swe Ton Mot  Tun MI Tem Rt Md Oc  PT  BO Gli Fif  Swi Hat
  * (PT: the pad's colour, 0 Rhodes, 1 Voices; BO: the bass's octave) */
@@ -48,13 +48,6 @@ static const struct {
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
     {"Sanmun",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, MODE_PYEONGJO, 0, 2, 0, 20, 35, 0, 50}},
-    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40}},
-    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40}},
-    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65}},
-    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70}},
-    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30}},
-    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85}},
-    {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50}},
     {"River",        {70, 19, 16, 0, 55, 67, 28, 0, 25, 2, 57, 67, 43, 46, 55, 46,
                       0, 1, 84, 2, MODE_MENARI, 0, 2, 0, 25, 30, 9, 45,
                       56, 33, 2, 21, 0, 85, 31, 1, 0, 0, 0}},
@@ -82,14 +75,14 @@ static const struct {
                       49, 24, 3, 9, 41, 74, 35, 1, 0, 1, 2}},
 };
 
-const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
+const char *en_piece_name(int i) { return PIECES[en_index(i)].name; }
 void en_piece(int i, int16_t *par, uint16_t *pool)
 {
     int p;
-    i = (unsigned)i < EN_NPIECES ? i : 0;
+    i = en_index(i);
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PIECES[i].v[p];
-    for (p = i >= EN_RIVER ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
+    for (p = i ? P_CHIME + 1 : P_SIGIMSAE; p < P_NPARAMS; p++)
         par[p] = PARAMS[p].def;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
@@ -1961,6 +1954,14 @@ static void render_drums(uint32_t n)
     render_hat(&drum[2], n, g * 0.14f, 1.0f, 0.7f);   /* open: a little left */
 }
 
+/* Fail silent on invalid DSP output, including NaN * zero gain.
+ * Inspect IEEE-754 bits so fast-math cannot discard this check. */
+static inline int invalid_audio(float x)
+{
+    union { float sample; uint32_t bits; } u = { .sample = x };
+    return (u.bits & 0x7fffffffu) >= 0x7f800000u;
+}
+
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
@@ -1990,6 +1991,10 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         }
         l = (mixl[j] + 0.75f * el + 0.3f * xl + 1.3f * wl) * 0.36f * gain;
         r = (mixr[j] + 0.75f * er + 0.3f * xr + 1.3f * wr) * 0.36f * gain;
+        if (!gain || invalid_audio(l) || invalid_audio(r)) {
+            out[2 * j] = out[2 * j + 1] = 0;
+            continue;
+        }
         out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
         out[2 * j + 1] = (int32_t)(fm_tanhf(r) * 8300000.0f);
     }

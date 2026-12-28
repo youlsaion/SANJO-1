@@ -168,7 +168,10 @@ static void courtyard_mix(courtyard_t *a)
                 + a->flick * (0.37f + side * a->drift * 0.64f));
         b->current = a->stream * (0.72f + 0.50f * a->flow + side * 0.08f);
         if (score == EN_SEA) {
-            float wave = sine((float)(a->frames & 0x7ffffu) / 524288 + side * .045f);
+            /* sine() takes nonnegative turns. Wrap the lagging bank
+             * before interpolation, also on each 2^19-frame rollover. */
+            float phase = (float)(a->frames & 0x7ffffu) / 524288 + side * .045f;
+            float wave = sine(phase < 0 ? phase + 1.0f : phase);
             b->current *= 1.10f + .72f * wave;
         }
         if (score == EN_RAIN) b->current *= .44f + .54f * a->flow;

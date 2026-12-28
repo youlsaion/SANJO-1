@@ -62,6 +62,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
         return 1;
     }
+    if (!strcmp(cmd, "store_removed")) {
+        keep();
+        project_t old = proj;
+        old.piece = 4; /* Night Bus selected on format 11 */
+        old.par[P_TEMPO] = 96;
+        plat_store_save(OBJ_PROJ, &old, sizeof old);
+        return 1;
+    }
     if (!strcmp(cmd, "storev10")) {
         project_v10_t o = {0};
         keep();

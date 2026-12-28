@@ -1,0 +1,14 @@
+wait 3200
+turn PRESET -1
+wait 200
+turn PRESET 1
+wait 250
+expect piece 0
+shot Attack.png
+wait 500
+shot Decay.png
+wait 900
+shot Tail.png
+tap GLO
+wait 200
+shot Cpu.png

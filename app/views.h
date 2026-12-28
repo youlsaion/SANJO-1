@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Piece illustrations, drawn into the shared 240 x 109 viewport. */
+ * Piece illustrations, drawn into the shared 240 x 140 viewport. */
 #pragma once
 #define INK_NIGHT RGB(9,18,38)
 #define LAMP RGB(255,202,107)
@@ -35,23 +35,23 @@ static void seoul_night(unsigned beat)
 {
     sky_wash(RGB(12,16,53),RGB(219,100,131),80);
     star_field();
-    disc(187,19,9,RGB(255,229,177));
-    disc(191,16,8,RGB(49,35,73));
+    disc(193,24,9,RGB(255,229,177));
+    disc(197,21,8,RGB(49,35,73));
     /* Namsan ridge, observation decks and red antenna beacon. */
     for (int x=0; x<240; ++x) {
         int d=x>128 ? x-128 : 128-x;
-        int y=45+d/3+(x*13%5)/2;
+        int y=65+d/4+(x*13%5)/2;
         if (y<80) cv_rect(x,y,1,80-y,RGB(50,43,83));
     }
-    cv_rect(127,6,2,41,RGB(239,216,197));
-    cv_rect(128,7,1,14,NEON);
-    cv_rect(126,29,4,17,RGB(145,166,202));
-    cv_rect(123,21,10,11,INK_NIGHT);
-    cv_rect(121,22,14,6,RGB(57,71,122));
-    cv_rect(121,23,14,2,LAMP);
-    cv_rect(122,27,12,1,K_BELL);
-    cv_rect(124,31,8,2,NEON);
-    cv_disc(128,5,1,NEON);
+    cv_rect(127,26,2,41,RGB(239,216,197));
+    cv_rect(128,27,1,14,NEON);
+    cv_rect(126,49,4,17,RGB(145,166,202));
+    cv_rect(123,41,10,11,INK_NIGHT);
+    cv_rect(121,42,14,6,RGB(57,71,122));
+    cv_rect(121,43,14,2,LAMP);
+    cv_rect(122,47,12,1,K_BELL);
+    cv_rect(124,51,8,2,NEON);
+    cv_disc(128,25,1,NEON);
     towers(81,19,RGB(38,39,76),RGB(182,148,171));
     /* Split crown of Lotte World Tower. */
     for (int y=22; y<78; ++y) {
@@ -64,10 +64,11 @@ static void seoul_night(unsigned beat)
     }
     towers(84,12,INK_NIGHT,LAMP);
     /* Han River, lit arches, and headlamps moving on the beat. */
+    for (int y=84;y<140;y++) cv_rect(0,y,240,1,mix(RGB(44,49,94),INK_NIGHT,(y-84)/4));
     for (int i=0; i<20; ++i) {
         uint16_t c=i%3==0 ? NEON : i%3==1 ? K_BELL : LAMP;
-        for (int j=0; j<9; ++j)
-            cv_rect(i*12+(j*7+i)%6,85+j*3,9-j,1,mix(c,INK_NIGHT,6+j));
+        for (int j=0; j<18; ++j)
+            cv_rect(i*12+(j*7+i)%6,85+j*3,11-j/2,1,mix(c,INK_NIGHT,5+j/2));
     }
     for (int x=0; x<240; ++x) {
         int d=x%48-24;
@@ -83,54 +84,23 @@ static void seoul_night(unsigned beat)
     }
 }
 
-static void coastal_view(int tide)
-{
-    sky_wash(tide ? RGB(13,22,64) : RGB(10,46,68),
-             tide ? RGB(122,111,179) : RGB(243,189,144),64);
-    if (tide) star_field();
-    disc(tide ? 125 : 178,tide ? 30 : 53,tide ? 18 : 13,tide ? K_TEXT : LAMP);
-    for (int y=64; y<109; ++y)
-        cv_rect(0,y,240,1,mix(tide ? RGB(68,108,163) : RGB(45,150,151),K_BG,(y-64)/3));
-    for (int i=0; i<94; ++i)
-        cv_rect(i*31%240,65+(i*i+7*i)%43,3+i%13,1,i%3 ? K_PAD_T : K_BELL);
-    if (tide) {
-        /* Blue waves crested with foam. */
-        for (int r=0; r<3; ++r)
-            for (int x=0; x<240; ++x) {
-                int d=(x+42*r)%96-48;
-                int y=59+r*16+d*d/145;
-                cv_rect(x,y,1,109-y,mix(RGB(42,134,161),INK_NIGHT,4+r*5));
-                cv_rect(x,y,1,2,K_DIM);
-            }
-    } else {
-        for (int x=0;x<120;++x) cv_rect(x,62+x/4,1,47-x/4,INK_NIGHT);
-        for (int y=0;y<26;++y) cv_rect(73-y/9,57+y,8+2*(y/9),1,K_TEXT);
-        cv_rect(70,50,14,8,INK_NIGHT);
-        cv_rect(72,51,10,4,LAMP);
-        cv_rect(69,56,16,2,NEON);
-        cv_rect(74,48,6,3,INK_NIGHT);
-        for (int i=0;i<16;++i) cv_rect(139-i/2,61+i,i/2+1,1,K_TEXT);
-        cv_rect(126,78,24,3,INK_NIGHT);
-    }
-}
-
 /* Mist between three stands, with light entering from the right. */
 static void bamboo_grove(void)
 {
-    sky_wash(RGB(35,89,87),RGB(197,222,191),109);
+    sky_wash(RGB(35,89,87),RGB(197,222,191),140);
     for (int i=0;i<22;i++) {
         int x=(i*71)%237;
-        for (int y=0;y<109;y+=4)
-            cv_rect(x+(i%5-2)*y/22,y,2+i%3,y==108?1:4,
-                    mix(RGB(47,104,99),RGB(199,222,193),4+y/10));
+        for (int y=0;y<140;y+=4)
+            cv_rect(x+(i%5-2)*y/22,y,2+i%3,4,
+                    mix(RGB(47,104,99),RGB(199,222,193),4+y/13));
     }
-    disc(153,42,17,RGB(255,233,168));
+    disc(153,52,19,RGB(255,233,168));
     for (int i=0;i<9;i++) {
         static const int stem[] = {21,65,102,181,217,3,45,201,236};
         uint16_t dark = i<5 ? RGB(36,91,76) : RGB(9,46,43);
         uint16_t rim = i<5 ? RGB(94,149,104) : RGB(51,101,65);
         int w=i<5?5:10, lean=i%2?1:-1;
-        for (int y=0;y<109;y++) {
+        for (int y=0;y<140;y++) {
             int x=stem[i]+lean*y/9;
             int joint=(y+13*i)%39;
             cv_rect(x-(joint==0),y,w+2*(joint==0),1,joint==1?rim:dark);
@@ -149,80 +119,73 @@ static void bamboo_grove(void)
             }
         }
     }
+    /* Mossy stones part around the lit path. */
+    for (int x=0;x<240;x++) {
+        int d=x>133?x-133:133-x;
+        cv_rect(x,141-d/7,1,1+d/7,RGB(13,56,48));
+    }
+    for (int i=0;i<32;i++) {
+        int x=i*73%240, d=x>133?x-133:133-x;
+        int y=143-d/7-i%7, r=4+i%9;
+        for (int j=-r;j<=r;j++) {
+            int top=y-r+j*j/r;
+            cv_rect(x+j,top,1,2,RGB(79,124,76));
+            if (top<138) cv_rect(x+j,top+2,1,138-top,RGB(13,56,48));
+        }
+    }
+    for (int i=0;i<7;i++) cv_rect(122+i*17%23,118+i*3,8+i*2,1,RGB(219,229,177));
+}
+
+/* Rain uses the extra foreground
+ * for broken reflections of the windows, tail light and headlight. */
+static void night_bus(unsigned beat)
+{
+    sky_wash(INK_NIGHT,RGB(41,56,120),84);
+    towers(84,32,RGB(19,29,55),RGB(171,168,235));
+    cv_rect(0,84,240,56,RGB(38,39,63));
+    for (int i=0;i<9;++i) cv_rect(i*31,101,19,2,K_DIM);
+    cv_round(100,51,105,36,5,RGB(28,133,157));
+    cv_rect(103,55,99,18,INK_NIGHT);
+    for (int i=0;i<7;++i) cv_rect(106+i*14,57,11,13,i==5 ? K_DIM : LAMP);
+    cv_rect(100,77,105,2,K_TEXT);
+    cv_disc(118,87,6,INK_NIGHT);
+    cv_disc(186,87,6,INK_NIGHT);
+    cv_rect(201,80,5,3,LAMP);
+    cv_rect(99,80,4,3,NEON);
+    for (int y=94;y<140;y++) {
+        int d=y-94;
+        unsigned shift=(d*17u+beat*3u)%7;
+        uint16_t road=mix(RGB(38,39,63),INK_NIGHT,d/3);
+        if (y>103) cv_rect(0,y,240,1,road);
+        if (d%4==1 || y==101 || y==102) continue;
+        for (int i=0;i<7;i++)
+            cv_rect(104+14*i+shift,y,7+(d+i)%5,1,mix(i==5?K_DIM:LAMP,road,10+d/8));
+        cv_rect(93+shift,y,9+d%6,1,mix(NEON,road,5+d/5));
+        cv_rect(199+shift,y,9+d%7,1,mix(LAMP,road,4+d/5));
+        for (int i=0;i<5;i++)
+            cv_rect(2+i*19+shift,y,3+(d+i)%7,1,mix(K_FROST,road,11+d/10));
+    }
+    for (unsigned i=0;i<115;i++) {
+        int x=(i*79+238-beat*3%239)%239;
+        int y=(i*37+i*i*7+beat*13)%140;
+        int h=2+i%3;
+        for (int j=0;j<2*h;j++)
+            px_blend(x-j/h,y+j,RGB(193,221,253),i%3?5:9);
+    }
+    for (unsigned i=0;i<13;i++) {
+        int x=6+i*71%228,y=107+i*19%30,w=2+(beat+i)%5;
+        cv_rect(x-w,y,2*w,1,K_LINE);
+        cv_rect(x-w/2,y+1,w,1,RGB(108,140,175));
+    }
 }
 
 #include "collection_views.h"
+#include "mountain_gate.h"
 
 static void piece_view(int piece, unsigned beat)
 {
-    if (!piece) { sanjo_hills(); return; }
+    if (!piece) { mountain_gate(beat); return; }
     if (piece>=EN_RIVER && piece<=EN_MOON) { collection_view(piece,beat); return; }
     if (piece==EN_BAMBOO) { bamboo_grove(); return; }
     if (piece==EN_SEOUL) { seoul_night(beat); return; }
-    if (piece==5 || piece==7) { coastal_view(piece==7); return; }
-    if (piece==1) { /* Departures: terminal windows and a jet climbing out. */
-        sky_wash(RGB(24,32,65),RGB(250,149,95),86);
-        disc(174,60,20,LAMP);
-        cv_rect(0,86,240,23,INK_NIGHT);
-        for (int i=0;i<20;++i) cv_rect(i*13,92,5,2,LAMP);
-        for (int i=0;i<48;++i) {
-            int y=44-i/3;
-            cv_rect(127+i,y,1,i<44?4:2,INK_NIGHT);
-            if (i<7) cv_rect(127+i,y-7+i,1,8-i,INK_NIGHT);
-            if (i<21) cv_rect(134+i,56-i,4,3,INK_NIGHT);
-            if (i<18) cv_rect(136+i,24+i/2,4,3,INK_NIGHT);
-        }
-        for (int x=17;x<240;x+=87) cv_rect(x,0,4,109,INK_NIGHT);
-        cv_rect(0,81,240,4,INK_NIGHT);
-    } else if (piece==2) { /* Voices: aurora over a pine forest. */
-        sky_wash(INK_NIGHT,RGB(45,106,114),109);
-        for (int x=0;x<240;++x) {
-            int y=44+(int)(13*fm_sinf(.044f*x)+9*fm_cosf(.071f*x));
-            for (int j=0;j<8;++j)
-                cv_rect(x,y+3*j,1,3,mix(RGB(25,50,74),K_PAD,j*2+x%3));
-        }
-        star_field();
-        for (int i=0;i<31;++i) {
-            int h=12+(i*i+7*i)%30;
-            for (int j=0;j<h;++j) cv_rect(8*i-j/3,109-h+j,1+2*(j/3),1,INK_NIGHT);
-        }
-    } else if (piece==3) { /* Afternoon: warm hills and a tiled wall. */
-        sky_wash(RGB(65,37,55),RGB(255,183,89),95);
-        disc(166,44,23,RGB(255,218,138));
-        for (int x=0; x<240; ++x) {
-            int y=67+(int)(11*fm_sinf(.049f*x));
-            cv_rect(x,y,1,109-y,RGB(135,68,62));
-            cv_rect(x,91,1,18,RGB(193,133,84));
-        }
-        for (int i=0;i<19;++i) {
-            cv_round(i*13,83,14,10,5,INK_NIGHT);
-            cv_round(i*13+3,85,8,4,2,RGB(85,61,67));
-        }
-        cv_rect(0,90,240,3,INK_NIGHT);
-        for (int i=0;i<7;++i) cv_rect(9+i*38,93,4,16,RGB(103,54,51));
-    } else if (piece==4) { /* Night Bus */
-        sky_wash(INK_NIGHT,RGB(41,56,120),84);
-        star_field();
-        towers(84,32,RGB(19,29,55),RGB(171,168,235));
-        cv_rect(0,84,240,25,RGB(38,39,63));
-        for (int i=0;i<9;++i) cv_rect(i*31,101,19,2,K_DIM);
-        cv_round(100,51,105,36,5,RGB(28,133,157));
-        cv_rect(103,55,99,18,INK_NIGHT);
-        for (int i=0;i<7;++i) cv_rect(106+i*14,57,11,13,i==5 ? K_DIM : LAMP);
-        cv_rect(100,77,105,2,K_TEXT);
-        cv_disc(118,87,6,INK_NIGHT);
-        cv_disc(186,87,6,INK_NIGHT);
-        cv_rect(201,80,5,3,LAMP);
-        cv_rect(99,80,4,3,NEON);
-    } else { /* Glass: paired facets in stained glass. */
-        sky_wash(INK_NIGHT,RGB(69,53,103),109);
-        for (int x=0;x<240;++x) {
-            int d=x%48-24;
-            int y=(x/48*37)%47+8+(d<0?-d:d);
-            uint16_t c=x/48%2 ? K_FROST : K_PAD;
-            cv_rect(x,y,1,109-y,mix(INK_NIGHT,c,d<0 ? 8 : 4));
-            cv_rect(x,y,1,2,c);
-            cv_rect(x,85-d,1,109-(85-d),mix(INK_NIGHT,K_FROST,d<0 ? 3 : 7));
-        }
-    }
 }

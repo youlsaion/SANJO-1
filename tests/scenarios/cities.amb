@@ -3,49 +3,13 @@ shot Sanmun.png
 tap ENV
 spin K1 -4
 tap HOME
-turn PRESET 1
-wait 1900
-expect piece 1
-shot Departures.png
-turn PRESET 1
-wait 1900
-expect piece 2
-shot Voices.png
-turn PRESET 1
-wait 1900
-expect piece 3
-shot Afternoon.png
-turn PRESET 1
-wait 1900
-expect piece 4
-shot NightBus.png
-turn PRESET 1
-wait 1900
-expect piece 5
-shot Shoreline.png
-turn PRESET 1
-wait 1900
-expect piece 6
-shot Glass.png
-turn PRESET 1
-wait 1900
-expect piece 7
-shot Tides.png
-tap SEL
-wait 1700
-shot loops.png
-tap SEL
-tap ENV
-spin K1 -3
-expect par0 52
 storev8
 reboot
-wait 300
-expect piece 7
-expect par0 52
-tap HOME
+wait 3200
+expect piece 0
+expect par0 56
 listen
-turn PRESET 7
+turn PRESET -2
 wait 2000
 expect piece 14
 expect par18 66
@@ -94,5 +58,5 @@ wait 300
 expect piece 14
 expect par29 67
 turn PRESET -7
-expect piece 7
-expect par0 52
+expect piece 0
+expect par0 56

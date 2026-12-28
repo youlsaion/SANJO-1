@@ -72,6 +72,8 @@ static struct {
     int8_t touched;                    /* the knob turned last (0..3), shown bright for a moment */
     uint32_t touch_until;
     uint32_t frame;
+    uint32_t attack, hit_ms, voice;
+    uint8_t full;
     uint32_t sig[3];                   /* what each band shows: redrawn when it changes */
 } ui;
 
@@ -322,7 +324,9 @@ static void set_piece(int i)                    /* the piece playing kept as it 
     project_apply();
     en_seed(plat_ms());
     en_regrow();
-    say_as("PIECE", piece_name(proj.piece), 0);
+    if (temple_mode() && (!proj.piece || proj.piece>=EN_RIVER))
+        ui.msg_until=0;  /* The artwork already identifies the piece in both languages. */
+    else say_as("PIECE", piece_name(proj.piece), 0);
     sp_piece();                                  /* a screen reader: the piece with its key and tempo */
     mark_dirty();
 }
@@ -490,7 +494,7 @@ static void input(void)
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
         title_skip();
-        set_piece(proj.piece + (e > 0 ? 1 : -1));
+        set_piece(en_index(proj.piece) + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
     }
     if ((btn >> B_SAVE & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_SAVE] > RESET_HOLD) {
@@ -943,7 +947,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L(temple_mode() ? "PLUCK AN OCTAVE DOWN" : "THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L(temple_mode() ? "PLUCK AN OCTAVE UP" : "THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
-    case B_SAVE: L("SAVES ALL 16 PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
+    case B_SAVE: L("SAVES ALL 9 PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
     default: break;
     }
 #undef L
@@ -969,6 +973,10 @@ static void draw_main(void)
 {
     uint32_t h = hash(2166136261u, pool_abs() | (uint32_t)proj.par[P_ROOT] << 12 | (uint32_t)en_frozen << 16 | proj.piece << 24 |
                                         (uint32_t)en_playing << 17 | (uint32_t)proj.par[P_MODE] << 20), i;
+    if (full_art() && !ui.help) {
+        performance(h);
+        return;
+    }
     if (ui.frame % 3u)                           /* the garden moves slowly: 20 frames a second is plenty */
         return;
     if (ui.help) {
@@ -1040,7 +1048,12 @@ static void draw_knobs(void)
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)knob_get(view_knob(ui.view, i)));
-    h = hash(h, ui.rings);
+    h = hash(hash(h, ui.rings),proj.piece);
+    if (full_art() && ui.view==V_GARDEN) {
+        h=hash(h,proj.pool);
+        h=hash(h,proj.par[P_ROOT] | ((uint32_t)proj.par[P_MODE]<<8));
+    }
+    if (full_art() && ui.view==V_SETUP) h=hash(h,plat_cpu_pct());
     h = hash(h, (uint32_t)now_touch | (uint32_t)sanjo_mode() << 1 | (uint32_t)temple_mode() << 2);
     for (i = P_WIND; i <= P_CHIME; ++i) h = hash(h, proj.par[i]);
     if (h == ui.sig[2])
@@ -1051,10 +1064,16 @@ static void draw_knobs(void)
         static const char *const hint[] = {"HOLD SEL  HELP", "ENV > TIMBRE", "OCT - / +",
             "LFO > NATURE", "SEQ", "FX", "GLO", "LFO > LOW", "ENV > WIND"};
         const char *tip = hint[ui.view];
-        char name[16];
-        caps(name, view_name(ui.view), sizeof name);
         cv_rect(0, 0, 240, 15, K_PANEL);
-        cv_text(7, 1, &FONT_XS, name, K_ACC);
+        if (full_art() && ui.view==V_GARDEN) {
+            int x=cv_text(7,1,&FONT_XS,EN_NOTE_NAME[proj.par[P_ROOT]],K_ACC);
+            x=cv_text(x,1,&FONT_XS,".",K_ACC);
+            cv_text(x+3,1,&FONT_XS,mode_name(),K_ACC);
+        } else {
+            char name[16];
+            caps(name,view_name(ui.view),sizeof name);
+            cv_text(7,1,&FONT_XS,name,K_ACC);
+        }
         if (now_touch && ui.touched >= 0) {
             char num[] = "K1";
             char value[16];
@@ -1065,6 +1084,10 @@ static void draw_knobs(void)
             int x = 233 - text_w(&FONT_XS, full);
             cv_text(x, 1, &FONT_XS, full, K_TEXT);
             cv_text(x - 19, 1, &FONT_XS, num, K_ACC);
+        } else if (full_art() && ui.view==V_SETUP) {
+            char cpu[16]="CPU ";
+            itoa_u(plat_cpu_pct(),cpu+4);
+            cv_text(233-text_w(&FONT_XS,cpu),1,&FONT_XS,cpu,K_TEXT);
         } else cv_text(233-text_w(&FONT_XS, tip), 1, &FONT_XS, tip, K_TEXT);
     } else {   /* the rule; at its right end, where you are: the page, then the dots */
         char t[12];
@@ -1098,12 +1121,12 @@ static void draw_knobs(void)
                 if (hi-lo < 6) {
                     int step = 48/(hi-lo+1);
                     for (int j=lo; j<=hi; ++j)
-                        cv_rect(x+7+(j-lo)*step, 56, step-3, 4, j==v ? fill : K_LINE);
+                        cv_rect(x+7+(j-lo)*step, 59, step-3, 4, j==v ? fill : K_LINE);
                 } else {
                     int pos=46*(v-lo)/(hi-lo), origin=lo<0 ? -46*lo/(hi-lo) : 0;
-                    cv_rect(x+7,57,46,2,K_LINE);
-                    cv_rect(x+7+(pos<origin?pos:origin),57,pos<origin?origin-pos:pos-origin,2,fill);
-                    cv_rect(x+5+pos,55,4,6,fill);
+                    cv_rect(x+7,60,46,2,K_LINE);
+                    cv_rect(x+7+(pos<origin?pos:origin),60,pos<origin?origin-pos:pos-origin,2,fill);
+                    cv_rect(x+5+pos,58,4,6,fill);
                 }
             }
             continue;
@@ -1595,11 +1618,11 @@ static void speak_dump(void)
         msg_text("TEMPO", o, t);
         sp_print("MSG", t);
     }
-    for (x = 0; x < NPIECES; x++) {
+    for (x = 0; x < EN_NPIECES; x++) {
         project_piece(x);
         sp_piece_text();
         sp_print("MSG", sp_buf);
-        msg_text("RESET", piece_name(x), t);
+        msg_text("RESET", piece_name(proj.piece), t);
         sp_print("MSG", t);
     }
     proj = keep;
@@ -1628,8 +1651,20 @@ void ui_frame(void)
 {
     input();
     autosave();
+    /* Age attacks even while the title or a help card covers the landscape. */
+    uint32_t event=en_attack;
+    if (event!=ui.attack) {
+        ui.attack=event;
+        ui.hit_ms=plat_ms();
+        ui.voice=event&65535u;
+    }
     if (!title_draw()) {
-        draw_header();
+        int full=full_art() && !ui.help;
+        if (full!=ui.full) {
+            ui.full=full;
+            ui.sig[0]=ui.sig[1]=0;
+        }
+        if (!full) draw_header();
         draw_main();
         draw_knobs();
     }

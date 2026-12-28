@@ -5,7 +5,7 @@
   "author": "youlsaion",
   "license": "MPL-2.0",
   "tagline": "Korean ambient synthesis for the M-VAVE FM-1",
-  "description": "Nine generative Korean ambient pieces and seven legacy presets. Sculpt daegeum, gayageum, ajaeng, bells and rain with live ornamentation, space and rhythm controls.",
+  "description": "Nine generative Korean ambient pieces. Sculpt daegeum, gayageum, ajaeng, bells and rain with live ornamentation, space and rhythm controls.",
   "tags": ["ambient", "generative", "synth"],
   "install": "https://github.com/youlsaion/SANJO-1/releases",
   "site": "https://github.com/youlsaion/SANJO-1",

@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#pragma once
+#include "plaque.inc"
+
+enum { ART_H = 140, STRIP_H = KNB_Y - ART_H };
+
+static int full_art(void)
+{
+    return temple_mode() && (!proj.piece || proj.piece >= EN_RIVER);
+}
+
+static void nameplate(void)
+{
+    int index=proj.piece ? proj.piece-EN_RIVER+1 : 0;
+    int width=proj.piece==EN_PALACE ? 28 : 56;
+    uint16_t ink=RGB(10,12,15), paper=RGB(255,236,195);
+    int w=width+32;
+    cv_round(5,5,w,40,6,ink);
+    for (int i=0;i<w-8;i++) {
+        int t=(i*13+i*i*3)%17;
+        cv_rect(i+9,4+t%3,1,41-(t%3)+(t%2),ink);
+        cv_rect(i+9,8+t%2,1,34-t%2-t%3,mix(paper,RGB(222,186,131),t%3));
+    }
+    for (int y=0;y<28;y++) for (int x=0;x<width;x++) {
+        unsigned a=(title_ink[index][y][x/16]>>(2*(x%16)))&3;
+        px_blend(12+x,11+y,ink,(a*16+1)/3);
+    }
+    static const uint16_t seal[]={0x3bd,0x2a5,0x3bd,0x224,0x3ef,0x021,0x3bd,0x295,0x2b5,0x3bd};
+    cv_round(width+15,20,14,15,1,RGB(192,45,26));
+    for (int y=0;y<10;y++) for (int x=0;x<10;x++)
+        if (seal[y]&(1<<x)) cv_rect(width+17+x,22+y,1,1,paper);
+    char title[16];
+    caps(title,piece_name(proj.piece),sizeof title);
+    for (int i=1;i>=0;i--) {
+        uint16_t c=i?ink:paper;
+        int y=!proj.piece || proj.piece==EN_PALACE || proj.piece==EN_SEOUL ? 8 : 16;
+        cv_text(10+w+i,y+i,&FONT_S,title,c);
+    }
+}
+
+/* Small silhouettes in a 50 x 28 cell. */
+static void instrument(int kind, int voice, int light)
+{
+    uint16_t gold=mix(K_BG,LAMP,light), rim=mix(K_BG,RGB(255,239,189),light);
+    uint16_t wood=mix(K_BG,RGB(172,94,46),light);
+    if (kind==SCENE_WIND) {
+        for (int i=0;i<46;i++) {
+            int x=104+i,y=18-i/4;
+            cv_rect(x,y,1,voice?4:6,i%12==1?wood:gold);
+            cv_rect(x,y,1,1,rim);
+            if (i>7 && i%5==0) cv_rect(x,y+2,2,2,K_BG);
+        }
+        if (voice) cv_rect(148,6,6,2,rim);
+    } else if (kind==SCENE_PLUCK || (kind==SCENE_LOW && voice)) {
+        cv_round(104,9,46,15,3,wood);
+        for (int i=0;i<4;i++) {
+            cv_rect(106,11+i*3,42,1,rim);
+            cv_rect(119+i*4,10+i*3,2,3,K_BG);
+        }
+        cv_rect(108,9,2,15,gold);
+        if (kind==SCENE_LOW)
+            for (int i=0;i<27;i++) cv_rect(114+i,28-i,3,1,gold);
+        else if (voice) cv_rect(135,7,13,3,gold);
+    } else if (kind==SCENE_STRIKE && !voice) {
+        disc(125,16,12,gold);
+        disc(125,16,10,wood);
+        disc(125,16,9,gold);
+        disc(125,16,4,rim);
+        for (int i=0;i<15;i++) cv_rect(132+i,13+i,3,1,rim);
+        cv_disc(132,13,4,wood);
+    } else if (kind==SCENE_STRIKE) {
+        cv_rect(104,5,46,2,gold);
+        for (int i=0;i<4;i++) {
+            int x=109+i*10;
+            cv_rect(x,7,1,5,rim);
+            if (voice==1) {
+                cv_round(x-3,11,7,10+i,3,gold);
+                cv_rect(x-4,19+i,9,2,rim);
+            } else for (int j=0;j<9;j++) cv_rect(x-3+j,11+(j<3?3-j:j-3),1,4,rim);
+        }
+    } else {
+        for (int i=0;i<42;i++) cv_rect(106+i,15+(int)(5*fm_sinf(.30f*i)),1,2,gold);
+    }
+}
+
+static void performance(uint32_t h)
+{
+    uint32_t now=plat_ms();
+    unsigned beat=en_playing && !en_frozen && (proj.piece==EN_RAIN || proj.piece==EN_SNOW ||
+                  proj.piece==EN_SEA || proj.piece==EN_SEOUL) ? en_bars : 0;
+    if (!proj.piece && en_playing && !en_frozen) beat=now/360u;
+    int msg=now<ui.msg_until;
+    /* Moon is a solo string piece. The pluck replaces Sanmun's gong clock. */
+    unsigned age=(now-ui.hit_ms)/100u;
+    int ripple=proj.piece==EN_MOON && (ui.voice&255)==SCENE_PLUCK &&
+               en_playing && !en_frozen && age<48;
+    h=hash(hash(h,beat),ripple?age+1:0);
+    if (msg) h=hash(h,ui.msg_until);
+    if (h!=ui.sig[0]) {
+        ui.sig[0]=h;
+        cv_begin(240,ART_H,K_BG);
+        piece_view(proj.piece,beat);
+        if (ripple) for (int a=(int)age;a>=0;a-=12) {
+            int r=5+a*3/2;
+            for (int x=-r;x<=r;x++) {
+                int dy=(r*r-x*x)/(10*r);
+                uint16_t c=mix(K_ACC,RGB(39,72,85),a/3);
+                cv_rect(159+x,108+dy,1,1,c);
+                cv_rect(159+x,108-dy,1,1,c);
+            }
+        }
+        nameplate();
+        if (msg) {
+            cv_round(5,112,230,23,4,K_BG);
+            int x=cv_text(11,115,&FONT_B,ui.msg[0],K_TEXT);
+            cv_text(x+8,115,&FONT_B,ui.msg[1],K_ACC);
+        }
+        cv_blit(0,0);
+    }
+    int live=en_playing && !en_frozen;
+    unsigned elapsed=now-ui.hit_ms;
+    int kind=ui.voice&255, voice=ui.voice>>8;
+    int fade=elapsed>=1600 ? 0 : 1600-(int)elapsed;
+    int light=live ? 5+(11*fade*fade+1280000)/2560000 : 5;
+    h=hash(ui.voice,light | (live<<8) | (en_playing<<9));
+    for (int i=0;i<4;i++) h=hash(h,en_loop_pos[i]);
+    if (ui.sig[1]==h) return;
+    ui.sig[1]=h;
+    cv_begin(240,STRIP_H,K_BG);
+    for (int i=0;i<4;i++) {
+        int p=12*en_loop_pos[i]/EN_LOOP_LEN[i];
+        for (int j=0;j<12;j++)
+            cv_rect(7+j*7+(j/4)*3,3+i*7,6,5,j==p?(en_playing?K_ACC:K_DIM):K_LINE);
+    }
+    if (kind) instrument(kind,voice,light);
+    const char *name=scene_name(kind|((uint32_t)voice<<24));
+    text_c(196,8,text_w(&FONT_S,name)>82?&FONT_XS:&FONT_S,name,
+           mix(K_BG,RGB(255,239,203),live && kind?light:10));
+    cv_blit(0,ART_H);
+}

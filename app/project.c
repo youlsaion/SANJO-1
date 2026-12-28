@@ -327,8 +327,14 @@ int project_load(void)
         from_v3(&buf.v3);
     else
         proj = buf.now;
-    if (n >= 8 && project_valid())
+    if (n >= 8 && project_valid()) {
+        /* A removed preset cannot become the live score on reboot. */
+        if (proj.piece && proj.piece < EN_RIVER) {
+            proj.piece = 0;
+            take(&proj.slot[0]);
+        }
         return 0;
+    }
     project_defaults();
     return -1;
 }
@@ -342,7 +348,7 @@ int project_save(void)
 void project_piece(int i)
 {
     keep();
-    proj.piece = (uint8_t)((i % NPIECES + NPIECES) % NPIECES);
+    proj.piece = (uint8_t)en_slot((i % EN_NPIECES + EN_NPIECES) % EN_NPIECES);
     take(&proj.slot[proj.piece]);
 }
 

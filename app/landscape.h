@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Sanmun, 240 x 144. Draw directly into the existing band canvas.
+ * Legacy views and the nine full-height landscapes. Draw directly into the existing band canvas.
  * Coordinates are local to the middle band. No retained image buffer. */
 #pragma once
 
@@ -29,7 +29,7 @@ static void sanjo_seal(void)
             if (rows[y] & (64 >> x)) cv_rect(12+2*x,11+2*y,2,2,K_TEXT);
 }
 
-static void sanjo_hills(void)
+static void moon_hills(void)
 {
     /* Broken ridgelines, with each successive wash closer to the viewer. */
     static const uint8_t ridge[3][25] = {
@@ -40,9 +40,9 @@ static void sanjo_hills(void)
     static const uint16_t wash[] = {RGB(90,126,136),RGB(44,83,97),RGB(12,40,55)};
     for (int y=0; y<84; ++y)
         cv_rect(0,y,240,1,mix(RGB(13,32,49),RGB(165,185,172),y*y/405));
-    disc(159,37,19,RGB(255,197,113));
-    cv_rect(132,41,38,1,RGB(244,199,134));
-    cv_rect(153,45,41,1,RGB(219,185,143));
+    disc(191,32,17,RGB(255,197,113));
+    cv_rect(164,36,38,1,RGB(244,199,134));
+    cv_rect(185,40,41,1,RGB(219,185,143));
     for (int x=0; x<240; ++x) {
         int k=x/10, q=x%10;
         for (int r=0; r<3; ++r) {
@@ -80,39 +80,27 @@ static void sanjo_hills(void)
             cv_round(x-w,y+3*i,2*w+1,4,2,ink);
         }
     }
-    for (int y=84; y<109; ++y) {
+    for (int y=84; y<140; ++y) {
         int d=y-84;
-        cv_rect(0,y,240,1,mix(RGB(64,110,124),K_BG,d*2/3));
-        if (d%3!=1) cv_rect(146+(d*7)%17,y,21-d/2,1,mix(K_ACC,K_BG,6+d/3));
-        if (d%4==0) cv_rect(36+d%7,y,14,1,mix(K_ACC,K_BG,9+d/4));
+        cv_rect(0,y,240,1,mix(RGB(64,110,124),K_BG,d/4));
+        if (d%3!=1) cv_rect(174+(d*7)%17,y,23-d/3,1,mix(K_ACC,K_BG,6+d/6));
+        if (d%4==0) cv_rect(36+d%7,y,14,1,mix(K_ACC,K_BG,9+d/8));
     }
 }
 
 #include "views.h"
+
+#include "performance.h"
 
 static void draw_landscape(uint32_t s, unsigned beat)
 {
     piece_view(proj.piece,beat);
     char chord[16];
     const char *label = temple_mode() || !en_playing || en_frozen ? scene_name(s) : chord_now(chord);
-    if (proj.piece && proj.piece != EN_SEOUL)
-        cv_round(5,4,37+text_w(&FONT_B,"SANJO-1"),44,4,K_BG);
+    cv_round(5,4,37+text_w(&FONT_B,"SANJO-1"),44,4,K_BG);
     sanjo_seal();
     cv_text(35,8,&FONT_B,"SANJO-1",K_TEXT);
     cv_text(35,26,&FONT_S,label,RGB(255,231,181));
-    int age=(int)((s>>16)&255u);
-    if (temple_mode() && en_playing && !en_frozen && age<48 && (proj.piece==0 || proj.piece==EN_SEOUL)) {
-        /* Expanding elliptical ripples below the sun. */
-        for (int a=age; a>=0; a-=12) {
-            int r=5+a*3/2;
-            uint16_t c=mix(K_ACC,RGB(39,72,85),a/3);
-            for (int x=-r; x<=r; ++x) {
-                int dy=(r*r-x*x)/(10*r);
-                cv_rect(159+x,96+dy,1,1,c);
-                cv_rect(159+x,96-dy,1,1,c);
-            }
-        }
-    }
     /* Four independent tape phases, grouped into three sets of four.
      * The marks are positions, not a promise that a note will fire. */
     for (int i=0; i<4; ++i) {
