@@ -69,9 +69,9 @@ HOME에서 SELECT를 오른쪽으로 한 칸 돌리면 Timbre, 두 칸 돌리면
 
 **EN** · From HOME, turn SELECT right for Timbre, Nature, wind, strings, low voice, percussion, space and setup, in that order. OCT− and OCT+ now navigate pieces. Use ARP K4 for the plucked instrument octave.
 
-SETUP에서 SELECT를 오른쪽으로 한 칸 더 돌리면 SANJO-1 부팅 표지가 계속 표시됩니다. 연주와 투어는 그대로 이어집니다. 표지에서는 K1~K4로 설정이 바뀌지 않습니다. SELECT를 왼쪽으로 한 칸 돌리면 SETUP으로, HOME을 누르면 연주 화면으로 돌아갑니다.
+SETUP에서 SELECT를 오른쪽으로 한 칸 더 돌리면 SANJO-1 표지가 계속 표시됩니다. 오른쪽 아래의 샴페인 골드 I-ON SIDE-B 로고는 이 화면에만 표시됩니다. 연주와 투어는 그대로 이어집니다. 표지에서는 K1~K4로 설정이 바뀌지 않습니다. SELECT를 왼쪽으로 한 칸 돌리면 SETUP으로, HOME을 누르면 연주 화면으로 돌아갑니다.
 
-**EN** · Turn SELECT one step right from SETUP to keep the SANJO-1 startup cover on screen. Playback and tours continue. K1–K4 cannot change settings while the cover is visible. Turn SELECT one step left for SETUP or press HOME for the performance screen.
+**EN** · Turn SELECT one step right from SETUP to keep the SANJO-1 cover on screen. Only this page shows the champagne-gold I-ON SIDE-B logo at the lower right. Playback and tours continue. K1–K4 cannot change settings while the cover is visible. Turn SELECT one step left for SETUP or press HOME for the performance screen.
 
 SEL을 누른 채 PLAY를 짧게 누르면 현재 곡부터 투어가 시작됩니다. 정지 상태라면 연주도 시작합니다. HOME에는 현재 곡의 투어 경과 시간이 표시됩니다. 5분이 지나면 다음 악구 끝에서 2초간 소리를 줄인 뒤 OCT+ 방향으로 넘어갑니다. 악구가 끝나지 않아도 9분 58초에 감쇠를 시작합니다. 서울 다음에는 산문으로 돌아옵니다. PRESETS나 OCT−, OCT+로 직접 이동하면 시간을 처음부터 셉니다.
 

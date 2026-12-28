@@ -50,5 +50,7 @@ for s in tests/scenarios/*.amb; do
     mkdir -p "$B/scenarios/$n"
     run "scenario-$n" $B/host/sanjo_host "$s" "$B/scenarios/$n"
 done
+run cover-logo sh -c 'cd "$1" && test -s Boot.png && test -s Cover.png &&
+    ! cmp -s Boot.png Cover.png && cmp Cover.png Held.png' sh "$B/scenarios/cover"
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"
 exit $FAIL
