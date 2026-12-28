@@ -77,6 +77,7 @@ void en_pool(uint32_t pool);                   /* the scale, relative to the roo
 void en_play(int on);                          /* the garden grows / rests (the tails ring on) */
 void en_next(void);                            /* the next chord: on the next bar (now while resting) */
 enum { TOUR_CANCEL, TOUR_ARM, TOUR_FORCE };
+void en_bridge(void);                         /* before a live preset or take change */
 void en_tour(int request);
 extern volatile uint8_t en_tour_done;
 void en_freeze(int on);

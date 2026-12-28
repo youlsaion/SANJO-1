@@ -489,6 +489,35 @@ static void check_bamboo(void)
     assert(temple.gong_age == 0);
 }
 
+static void check_bridge(void)
+{
+    int32_t lr[512];
+    int16_t p[P_NPARAMS];
+    uint16_t mask;
+    en_init();
+    for (int pass = 0; pass < 2; ++pass) {
+        int id = pass ? 0 : EN_SEOUL;
+        en_piece(id, p, &mask);
+        if (pass) en_bridge();
+        en_score(id);
+        for (int k = 0; k < P_NPARAMS; k++) en_set(k, p[k]);
+        en_pool(mask);
+        en_regrow();
+        en_play(1);
+        unsigned frames = temple.yard.frames;
+        en_render(lr, 256, 4096);
+        if (pass) assert(score == EN_SEOUL && fade_out);
+        for (int j = 0; j < 100; ++j) en_render(lr, 256, 4096);
+        assert(score == id && !fade_out && !fade_in && !carry_air);
+        assert(temple.yard.frames >= frames + 25000);
+    }
+    en_set(P_EVOLVE, 0);
+    en_bridge();
+    en_regrow();
+    for (int j = 0; j < 10; ++j) en_render(lr, 256, 4096);
+    assert(!colour && !carry_air && q_r == q_w);
+}
+
 static void check_low_parts(void)
 {
     for (int i = 0; i < EN_NPIECES; i++) {
@@ -655,6 +684,7 @@ int main(void)
     check_collection();
     check_sea_phase();
     check_low_parts();
+    check_bridge();
     assert(invalid_audio(NAN) && invalid_audio(INFINITY) && invalid_audio(-INFINITY));
     assert(!invalid_audio(-1.0f) && !invalid_audio(0.0f));
     puts("sanjo: 36 ensembles, 4 modes x 12 roots, edited pools, cadences, low voices, tuning and sigimsae ok");

@@ -38,7 +38,8 @@ static struct {
     int last_pick, last_stick;
     uint32_t pick_frames;
     uint32_t low_key, last_event;
-    courtyard_t yard;
+    float air_level;
+    int air_quiet;
     unsigned phrase, pick, answer;
     int motif, count, roll_at, repeats, roll_left, roll_note, roll_gap;
     uint32_t roll_pool;
@@ -52,6 +53,7 @@ static struct {
     int low_delay, low_hold;
     float pipe_phase, reed_noise, reed_edge;
     float previous_low, offset;
+    courtyard_t yard; /* last: retained on live changes */
 } temple;
 
 #include "timbre.h"
@@ -86,21 +88,28 @@ static void temple_reset(void)
         if (temple.silk[i].note)
             midi(0x81, temple.silk[i].note, 0);
     unsigned char *p = (unsigned char *)&temple;
-    for (unsigned i = 0; i < sizeof temple; i++)
+    unsigned bytes = carry_air ? (unsigned)((unsigned char *)&temple.yard - p) : sizeof temple;
+    for (unsigned i = 0; i < bytes; i++)
         p[i] = 0;
     temple.seed = 0x52a57u;
     temple.rosin = 0x9317u;
     temple.flute.role = -1;
-    temple.yard.random = 0xb33f103u;
-    temple.yard.rest = 1250;
+    if (!carry_air) {
+        temple.yard.random = 0xb33f103u;
+        temple.yard.rest = 1250;
+    }
     temple.gong_age = 30.0f;
     temple.stage = SAN_JING;
     take_begin();
     if (take.active) {
         temple.seed = take_roll();
         temple.rosin = take_roll();
-        temple.yard.random = take_roll();
-        if (score == EN_SEA) temple.yard.sea_phase = take_roll() & 0x7ffffu;
+        uint32_t field_seed = take_roll();
+        if (!carry_air) temple.yard.random = field_seed;
+        if (score == EN_SEA) {
+            unsigned wave = take_roll() & 0x7ffffu;
+            if (!carry_air) temple.yard.sea_phase = wave;
+        }
         temple.wait = take.intro == 3 ? 4 + choose(10) : choose(4);
         if (score == EN_BAMBOO || score == EN_SEOUL || !score)
             temple.row = take.intro;
@@ -127,6 +136,7 @@ static void jing_strike(float velocity)
      * Keep the lowest partial above 47 Hz across transpositions. */
     base *= base > 126.0f ? 0.75f : 1.0f;
     float shine = 0.5f + 0.01f * (float)par[P_HATS];
+    shine *= 1 + .08f * colour;
     temple.chime = par[P_CHIME];
     if (score == EN_PALACE && temple.chime && (temple.pos & 1)) temple.chime = 3 - temple.chime;
     if (temple.chime) chime_start(temple.chime == 2, velocity, shine);
@@ -136,7 +146,7 @@ static void jing_strike(float velocity)
         g->phase -= (int)g->phase;
         g->inc = (base * ratio[i] + (i == 2 ? 0.48f + 0.13f * velocity : 0.0f)) / EN_SR;
         g->amp = strength[i] * velocity * (i >= 6 ? shine : 1.0f);
-        g->decay = fm_expf(-6.9078f / (EN_SR * life[i]));
+        g->decay = fm_expf(-6.9078f / (EN_SR * life[i] * (1 - .045f * colour)));
     }
     if (par[P_PULSE]) lcd_attack(SCENE_STRIKE, temple.chime);
     temple.strike = velocity;
@@ -280,6 +290,7 @@ static void silk_pluck(int note, float velocity, int flick)
     s->gesture = silk_gesture(mode, (note + 12 - par[P_ROOT]) % 12, velocity > 0.8f);
     if (flick) s->gesture = SILK_OPEN;
     float pos = (velocity <= 0.8f && r < 0.45f ? 0.055f : 0.092f) + 0.055f * r;
+    if (!s->stick) pos += .007f * colour;
     if (flick) pos = 0.049f + 0.024f * r;
     if (s->stick) {
         /* Suldae hits nearer the bridge. A heavier string damps highs
@@ -477,7 +488,7 @@ static inline float flute_sample(flute_t *f, float hiss)
     float jet = fm_maxf(0.0f, body + 0.21f * wind - 0.47f);
     f->membrane += f->membrane_f * f->membrane_bp;
     f->membrane_bp += f->membrane_f * (jet - f->membrane - 0.24f * f->membrane_bp);
-    float buzz = f->membrane_bp * cheong * f->flutter * (0.20f + 0.008f * bright);
+    float buzz = f->membrane_bp * cheong * f->flutter * (0.20f + 0.008f * bright) * (1 + .09f * colour);
     f->chiff *= 0.99979f;
     f->warmth += 0.35f * (body + buzz - f->warmth);
     return f->amp * (f->warmth + (0.18f - 0.088f * f->amp) * wind)
@@ -905,8 +916,9 @@ static void render_temple(uint32_t n)
         temple.body[9] += 0.41f * (force - temple.body[9]);
         float pluck = 1.65f * bell_vol * (0.62f * temple.body[9] + body);
         sanmun_space(j, gong, reed, pluck, wet);
-        courtyard_sample(&temple.yard, j, air, quiet);
     }
+    temple.air_level = air;
+    temple.air_quiet = quiet;
     en_pad_level = f->amp;
     /* Only light the low part at an actual entrance or pitch/timbre
      * change. A simultaneous foreground attack takes priority. */

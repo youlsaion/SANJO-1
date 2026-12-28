@@ -330,6 +330,7 @@ static void set_mode(int m)
 static void step_piece(int direction, int automatic)
 {
     ui.rings = 0;
+    en_bridge();
     if (ui.tour) en_tour(TOUR_CANCEL);
     ui.tour_ms = 0;
     ui.tour_tick = plat_ms();
@@ -491,6 +492,7 @@ static void input(void)
                 ui.tour_ms = 0;
                 ui.tour_tick = plat_ms();
                 if (en_frozen) en_freeze(0);
+                en_bridge();
                 en_seed(plat_ticks24() ^ plat_ms() ^ ++ui.take_number);
                 en_regrow();
                 if (!en_playing) {
