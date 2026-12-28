@@ -13,7 +13,7 @@ static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_F
 static const uint8_t PAGE_ORDER[NVIEWS] = {V_GARDEN,V_TIMBRE,V_NATURE,V_PAD,V_BELLS,V_BASS,V_PULSE,V_SPACE,V_SETUP};
 #define TOUR_MIN_MS 300000u
 #define TOUR_FORCE_MS 598000u
-#define TOUR_HINT "TAP OCT- PREV OCT+ NEXT"
+#define TOUR_HINT "OCT- PREV OCT+ NEXT"
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
