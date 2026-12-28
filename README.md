@@ -25,11 +25,11 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 | 해무 · Sea | 설경 · Snow | 강산 · River |
 | ![Sea](docs/img/v0816/Sea.png) | ![Snow](docs/img/v0816/Snow.png) | ![River](docs/img/v0816/River.png) |
 
-v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정식판입니다. v0.8.9 사용자는 재생 전에 업데이트하세요. v0.9.6은 PC에서 검증 중인 [변주 개발판](docs/TAKES.md)입니다.
+v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정식판입니다. v0.8.9 사용자는 재생 전에 업데이트하세요. [v0.9.7 개발판](docs/LOW.md)은 해무에 생황을, 다른 여덟 곡에 너울을 배정했습니다.
 
-**EN** · Stable v0.8.23 fixes the out-of-bounds read that could cause loud noise in Sea. Update before playing v0.8.9. The [v0.9.6 development build](docs/TAKES.md) has been tested on PC only.
+**EN** · Stable v0.8.23 fixes the out-of-bounds read that could cause loud noise in Sea. Update before playing v0.8.9. The [v0.9.7 development build](docs/LOW.md) uses saenghwang in Sea and Neoul in the other eight pieces.
 
-[빠른 시작 · Quick start](docs/MANUAL.md) · [로드맵 · Roadmap](docs/SANJO-1.md#roadmap) · [빌드와 설치 · Build and install](BUILDING.md) · [릴리스 노트 · Release notes](docs/RELEASE-0.8.23.md)
+[빠른 시작 · Quick start](docs/MANUAL.md) · [로드맵 · Roadmap](ROADMAP.md) · [빌드와 설치 · Build and install](BUILDING.md) · [릴리스 노트 · Release notes](docs/RELEASE-0.8.23.md)
 
 ## 이전 버전 기록 · Earlier versions
 
@@ -37,7 +37,7 @@ v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정�
 
 새 프로젝트의 첫 프리셋에서 징이 울리고 대금과 가야금이 차례로 들어옵니다. HOME에서는 시김새, 여백, 장단, 울림을 조절합니다. LFO 4번으로 바람을 조절하고 HOME을 누른 채 SELECT를 돌려 템포를 바꿉니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Sanmun으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
 
-**EN** · The first preset now opens with a beating gong, a pause, a breath-driven solo and a plucked reply. ENV controls the daegeum, ARP the gayageum, SEQ the jing and LFO the drone. To hear the previous arrangement, select Rhodes on ENV knob 4.
+**EN** · Sanmun pairs a gong with breath and plucked responses. HOME controls ornament, space, rhythm and reverb. Use LFO K4 for ambience and HOME + SELECT for tempo. For older saves, select Pyeongjo, Gyemyeon or Menari and set ENV K4 to Sanmun.
 
 ## v0.2 · 시김새 / Ornamentation
 
@@ -78,7 +78,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | PLAY / REC | Play or rest / freeze | 재생·쉼 / 패드와 잔향 유지 |
 | PRESETS | Cycle through nine pieces | 아홉 작품 순환 |
 
-## Roadmap · 개발 계획
+## 개발 이력과 계획 · History and roadmap
 
 - **0.1** Modal engine, microtuning and drone · 선법, 음별 센트 보정, 중심음 드론
 - **0.2** Sigimsae · 농현, 추성, 퇴성
@@ -95,7 +95,8 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 - **0.8.1** Startup and update screens · 부팅과 업데이트 화면
 - **0.8.2–0.8.9** [국악 앰비언트 작품 확장 · New Korean ambient pieces](docs/SANJO-1.md#expansion)
 - **0.9.0–0.9.6** [즉흥 변주 · New takes](docs/TAKES.md)
-- **1.0** Hardware validation and distribution · 실기 검증, 설치 패키지, 웹 데모
+- **0.9.7** [너울과 생황 · Neoul and saenghwang](docs/LOW.md)
+- **0.9.7–1.0** [마스터링, 전환, 실기 검증과 출시 · Mastering, transitions, hardware checks and release](ROADMAP.md)
 
 ## 문서 작성 · Documentation
 

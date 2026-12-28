@@ -35,7 +35,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Sigimsae", 0, 100, 65},
     {"Yeobaek", 0, 100, 50}, {"Jangdan", 0, 3, 0}, {"Baram", 0, 100, 12},
     {"Chime", 0, 100, 70}, {"Stream", 0, 100, 70}, {"Leaves", 0, 100, 70},
-    {"Wind", 0, 1, 0}, {"Pluck", 0, 1, 0}, {"Low", 0, 1, 0}, {"Strike", 0, 2, 0},
+    {"Wind", 0, 1, 0}, {"Pluck", 0, 1, 0}, {"Low", 0, 2, 0}, {"Strike", 0, 2, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -56,7 +56,7 @@ static const struct {
                       40, 87, 0, 32, 95, 0, 30, 0, 0, 0, 0}},
     {"Sea",          {0, 0, 71, 0, 33, 55, 30, 0, 20, 3, 69, 84, 38, 72, 40, 33,
                       0, 1, 56, 2, MODE_GYEMYEON, 0, 2, 0, 48, 0, 0, 30,
-                      49, 60, 1, 29, 0, 91, 33, 0, 0, 1, 0}},
+                      49, 60, 1, 29, 0, 91, 33, 0, 0, LOW_SAENG, 0}},
     {"Palace",       {0, 0, 23, 43, 42, 47, 39, 0, 17, 3, 70, 82, 45, 50, 36, 38,
                       0, 1, 64, 0, MODE_PYEONGJO, 0, 2, 0, 25, 0, 0, 43,
                       45, 46, 1, 8, 0, 0, 48, 0, 0, 0, 1}},
@@ -69,10 +69,10 @@ static const struct {
     {"Bamboo",       {69, 0, 0, 0, 32, 58, 22, 0, 21, 2, 69, 84, 47, 58, 40, 40,
                       0, 1, 66, 4, MODE_MENARI, 0, 2, 0, 20, 35, 0, 50,
                       61, 64, 0, 32, 0, 0, 94, 0, 0, 0, 0}},
-    /* Seoul at dusk: short semachi answers over a bowed low voice. */
+    /* Seoul at dusk: short semachi answers over Neoul. */
     {"Seoul",        {51, 67, 36, 32, 74, 63, 21, 35, 35, 2, 61, 77, 44, 48, 62, 57,
                       0, 1, 96, 7, MODE_PYEONGJO, 0, 2, 0, 24, 35, 12, 55,
-                      49, 24, 3, 9, 41, 74, 35, 1, 0, 1, 2}},
+                      49, 24, 3, 9, 41, 74, 35, 1, 0, 0, 2}},
 };
 
 const char *en_piece_name(int i) { return PIECES[en_index(i)].name; }
@@ -117,7 +117,7 @@ void en_param_text(int i, int v, char *b)
     static const char *const rhythm[] = {"Free", "Jinyang", "Gutgeori", "Semachi"};
     if (i == P_WIND) s = v ? "Piri" : "Daegeum";
     else if (i == P_PLUCK) s = v ? "Geomungo" : "Gayageum";
-    else if (i == P_BOW) s = v ? "Ajaeng" : "Drone";
+    else if (i == P_BOW) s = v == LOW_SAENG ? "Saeng" : v ? "Ajaeng" : "Neoul";
     else if (i == P_CHIME) s = v == 2 ? "P.Gyeong" : v ? "P.Jong" : "Jing";
     else if (i == P_JANGDAN)
         s = rhythm[(unsigned)v < 4 ? v : 0];
@@ -1793,7 +1793,7 @@ static inline float bass_transition(float x, int change)
 static void render_bass(uint32_t n)
 {
     uint32_t j;
-    int clearing = sanmun() && temple.clearing;
+    int clearing = sanmun() && !low_open();
     const float g = bass_vol * 0.42f, tgt = en_playing && !bass.rest && !clearing ? 1.0f : 0.0f,
                 rate = clearing ? .000029f : tgt > 0.0f ? 1.0f / (2.5f * EN_SR) : 1.0f / (4.0f * EN_SR);
     float ph = bass.ph, amp = bass.amp, inc;
@@ -1806,10 +1806,54 @@ static void render_bass(uint32_t n)
     inc = mtof(bass.note) * (1.0f / EN_SR);
     /* Cancel the amplitude step when changing drone timbre without
      * computing a second oscillator during the transition. */
-    int bowed = sanmun() && par[P_BOW];
+    int bowed = sanmun() ? par[P_BOW] : LOW_NEOUL;
     int changed = bowed != temple.bowed;
     temple.bowed = bowed;
-    if (changed && !bowed) temple.gesture_length = temple.bend_cents = 0;
+    if (changed && bowed != LOW_AJAENG) temple.gesture_length = temple.bend_cents = 0;
+    if (bowed && (!par[P_BASS] || (!tgt && amp < .00001f && !temple.offset))) {
+        bass.amp = en_bass_level = temple.previous_low = temple.offset = 0;
+        return;
+    }
+    if (bowed == LOW_SAENG) {
+        /* Free reeds share a wind chest. A quieter pipe speaks later,
+         * in the current scale near a fifth above the principal. */
+        int root = par[P_ROOT], note = bass.midi_note, best = 13, interval = 12;
+        for (int i = 0; i < nsteps; ++i) {
+            int d = (steps[i] + root + 120 - note) % 12;
+            int distance = d > 7 ? d - 7 : 7 - d;
+            if (d >= 4 && distance < best) { best = distance; interval = d; }
+        }
+        float other = inc * fm_exp2f((tuned(note + interval) - tuned(note)) / 12);
+        float q = temple.pipe_phase;
+        temple.drift += (float)n * (.17f / EN_SR);
+        if (temple.drift >= 1) temple.drift -= 1;
+        float air = sine(temple.drift);
+        other *= 2.0017f + .0012f * air;
+        for (j = 0; j < n; ++j) {
+            amp += (tgt - amp) * (tgt ? .000094f : .000070f);
+            temple.rosin = temple.rosin * 1664525u + 1013904223u;
+            float noise = (float)(temple.rosin >> 8) * (2.0f / 16777216.0f) - 1;
+            temple.reed_noise += .19f * (noise - temple.reed_noise);
+            temple.reed_edge += .04f * (temple.reed_noise - temple.reed_edge);
+            float p = 2 * ph;
+            float x = .57f * sine(p) + .18f * sine(2*p) + .13f * amp * sine(3*p)
+                    + .09f * sine(4*p) + .085f * sine(5*p)
+                    + amp * (.34f * sine(q) + .095f * sine(2*q) + .075f * sine(3*q))
+                    + (.12f - .088f * amp) * (temple.reed_noise - temple.reed_edge);
+            ph += inc;
+            q += other;
+            if (ph >= 2) ph -= 2;
+            if (q >= 1) q -= 1;
+            x = bass_transition(x * amp * g * (.91f + .04f * air), changed && !j);
+            mixl[j] += x;
+            mixr[j] += x;
+            rsend[j] += .23f * x;
+        }
+        temple.pipe_phase = q;
+        bass.ph = ph;
+        bass.amp = en_bass_level = amp;
+        return;
+    }
     if (bowed) {
         float dt = (float)n / EN_SR;
         temple.drift += dt * .137f;
@@ -1827,7 +1871,7 @@ static void render_bass(uint32_t n)
             float x = ajaeng_sample(ph, slope, back, pressure, reversal);
             ph += inc;
             if (ph >= 2) ph -= 2;
-            amp += (tgt - amp) * (tgt > 0 ? .000054f : .000029f);
+            amp += (tgt - amp) * (tgt > 0 ? .000054f : .000061f);
             x *= amp * g;
             x = bass_transition(x, changed && j == 0);
             mixl[j] += x;

@@ -57,6 +57,10 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 **EN** · See [stable v0.8.23](RELEASE-0.8.23.md) and the [v0.9.0–v0.9.6 development log](TAKES.md) for musical changes, shortcuts and PC checks. Hardware validation remains separate.
 
+v0.9.7에서는 해무에 생황을, 나머지 여덟 작품에 너울을 배정했습니다. [저음 편성과 음량 측정](LOW.md)을 참고하세요.
+
+**EN** · v0.9.7 assigns saenghwang to Sea and Neoul to the other eight pieces. See [arrangements and measurements](LOW.md).
+
 ### v0.8.9까지의 개발 이력 · Version history
 
 **EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display. Version 0.8 added Seoul and a distinct scene for each piece.
@@ -110,12 +114,9 @@ FM-1용 패키지 빌드, 업데이트 모의 검사, 저장 형식 이전, 화�
 
 ### 다음 개발 계획 · Next milestones
 
-**EN** · Planned milestones include an hour-long hardware test and recovery checks in 0.9, then a documented public release in 1.0.
+브랜치 정리부터 v0.9.7~v0.9.9 개발, 실기 8시간 TOUR 검사, v1.0 출시와 이후 후보까지 [루트 로드맵](../ROADMAP.md)에서 관리합니다.
 
-| 버전 | 목표 | 구현 범위 | 완료 기준 |
-|---|---|---|---|
-| **0.9 실기 베타** | 실제 FM-1에서 오래 켜 두고 듣는다 | 저장 격리, 패키지 식별자 검증, USB 녹음·MIDI·Freeze·Panic, 프리셋별 레벨 조정 | 실기 60분 연속 재생 중 드롭아웃 0회. 저장 후 재시작, 최대 잔향과 빠른 전환, 업데이트·복구 경로 확인 |
-| **1.0 공개판** | 설치 직후 ‘산문’이 연주된다 | 검증된 프리셋, 한·영 조작표, 웹 데모, 설치 파일, 변경 이력과 원작 크레딧 | 깨끗한 클론에서 빌드·테스트 재현. 실제 배포 파일과 설치 링크, [라이선스 안내](../LICENSING.md) 대조 |
+**EN** · The [project roadmap](../ROADMAP.md) tracks branch preparation, v0.9.7–v0.9.9, the eight-hour hardware tour, v1.0 release checks and later ideas.
 
 ### 0.1–0.2 설계 메모 · Early design notes
 
@@ -572,15 +573,15 @@ SAVE를 짧게 눌러 저장한다. 저장 형식 7은 형식 3~6도 읽으며 �
 
 ## v0.6.0 악기 확장과 토리 · Instruments and regional modes
 
-산문의 HOME에서 ENV를 눌러 관악기 페이지로 이동하고, ENV를 한 번 더 누르면 **Timbre**가 열린다. Nature에서 SELECT를 오른쪽으로 한 칸 돌려도 된다. K1부터 K4까지 각각 하나를 선택한다. 개별 레벨은 아래 버튼의 K1으로 조절한다.
+산문의 HOME에서 ENV를 눌러 관악기 페이지로 이동하고, ENV를 한 번 더 누르면 **Timbre**가 열린다. HOME에서 GLO를 한 번 눌러도 된다. K1부터 K4까지 각각 하나를 선택한다. 개별 레벨은 아래 버튼의 K1으로 조절한다.
 
-**EN** · Tap ENV twice from HOME for Timbre. K1 selects daegeum or piri, K2 gayageum or geomungo, K3 drone or ajaeng, K4 jing, pyeonjong or pyeongyeong. New wind, string and percussion choices take effect on the next attack, allowing existing tails to decay.
+**EN** · Tap ENV twice from HOME for Timbre. K1 selects daegeum or piri, K2 gayageum or geomungo, K3 Neoul, Ajaeng or Saeng, K4 jing, pyeonjong or pyeongyeong. New wind, string and percussion choices take effect on the next attack, allowing existing tails to decay.
 
 | 노브 | 기존 음색 | 새 음색 | 레벨 |
 |---|---|---|---|
 | K1 Wind | Daegeum 대금 | Piri 피리 | ENV |
 | K2 Pluck | Gayageum 가야금 | Geomungo 거문고 | ARP |
-| K3 Low | Drone 드론 | Ajaeng 아쟁 | LFO |
+| K3 Low | Neoul 너울 | Ajaeng 아쟁, Saeng 생황 | LFO |
 | K4 Strike | Jing 징 | P.Jong 편종, P.Gyeong 편경 | SEQ |
 
 관악기와 발현악기는 다음 음부터 바뀌며 이미 뜯은 줄은 여음을 유지한다. 타악기는 다음 타격부터 바뀐다. 저음은 전환 직전의 파형과 새 파형의 차이를 짧게 감쇠시킨다. 빠르게 확인하려면 PLAY로 멈췄다가 재생한다. SAVE를 짧게 눌러 프리셋에 저장한다. 저장 형식 8은 3~7을 읽고 원래 편성을 유지한다. v0.5.1은 형식 8을 읽지 못하므로 이전 버전으로 돌아갈 때 설정을 별도로 기록해 둔다.

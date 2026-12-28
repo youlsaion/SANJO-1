@@ -63,6 +63,12 @@ HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 
 | PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
 | SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
 
+### 저음 선택 · Low voice (v0.9.7)
+
+HOME에서 GLO를 한 번 누르고 TIMBRE K3로 Neoul(너울), Ajaeng(아쟁), Saeng(생황)을 선택합니다. 해무는 생황, 나머지는 너울이 기본입니다. LFO K1이 0이면 저음이 들리지 않습니다. [작품별 레벨과 이전 설정 처리](LOW.md)를 확인하고 변경을 남기려면 SAVE를 짧게 누르세요.
+
+**EN** · From HOME tap GLO once and use TIMBRE K3 to select Neoul, Ajaeng or Saeng (saenghwang). Sea defaults to Saeng, the rest to Neoul. LFO K1 at zero mutes Low. See [levels and migration](LOW.md). Tap SAVE to keep edits.
+
 ### 새 연주 · New Take (v0.9.6)
 
 개발판에서 SEL을 누른 채 K2를 돌려 Evolve(0~100)를 정합니다. SEL을 누른 채 EDIT를 짧게 누르면 같은 작품을 새로운 도입부와 호흡으로 다시 연주합니다. 정지하거나 고정한 상태라면 연주가 시작되고, 투어 중에는 현재 곡의 시간만 다시 셉니다. EDIT 단독은 기존처럼 다음 마디에서 악구를 바꿉니다.

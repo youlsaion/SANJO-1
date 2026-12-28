@@ -80,12 +80,12 @@ static inline float piri_sample(flute_t *f, float wind)
 }
 
 /* One finite left-hand gesture, cued by a gap in the conversation.
- * No musical RNG consumption. The bow continues between gestures. */
+ * No musical RNG consumption. */
 static void ajaeng_cue(int tail)
 {
     float room = (float)temple.wait * step_len / EN_SR;
     temple.gesture_length = 0;
-    if (!par[P_BOW] || room < 2.8f || (tail && !(temple.phrase & 1u))) return;
+    if (par[P_BOW] != LOW_AJAENG || room < 2.8f || (tail && !(temple.phrase & 1u))) return;
     float delay = tail ? 0.94f : fm_minf(room * .4f, 2.45f + .29f * temple.row);
     temple.gesture_time = -delay;
     temple.gesture_length = fm_minf(room - delay - .55f, tail ? 1.09f : 1.54f + .12f * temple.row);
@@ -96,7 +96,7 @@ static float ajaeng_bend(float dt)
 {
     float target = 0;
     float t = temple.gesture_time;
-    if (!en_playing || en_frozen || !par[P_BOW] || temple.flute.gate > 0 ||
+    if (!en_playing || en_frozen || par[P_BOW] != LOW_AJAENG || temple.flute.gate > 0 ||
         temple.stage == SAN_REPLY || temple.wait <= 1)
         temple.gesture_length = 0;
     if (temple.gesture_length > 0 && t < temple.gesture_length) {

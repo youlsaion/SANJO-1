@@ -343,22 +343,24 @@ static void check_instruments(void)
     assert(silk_gesture(MODE_YUKJA, 0, 1) == SILK_YO);
     assert(silk_gesture(MODE_YUKJA, 5, 1) == SILK_OPEN);
     assert(silk_gesture(MODE_YUKJA, 8, 1) == SILK_YUKJA);
-    for (int i = 0; i < 24; ++i) {
+    for (int i = 0; i < 36; ++i) {
         apply(P_WIND, i & 1);
         apply(P_PLUCK, (i >> 1) & 1);
-        apply(P_BOW, (i >> 2) & 1);
-        apply(P_CHIME, i / 8);
+        apply(P_BOW, (i >> 2) % 3);
+        apply(P_CHIME, i / 12);
         temple_reset();
         play_start(1);
+        temple.low_hold = 8;
+        apply(P_BASS, 100);
         jing_strike(1);
         daegeum_note(68, 6);
         silk_pluck(36, .95f, 0);
-        assert(temple.chime == i / 8 && temple.flute.piri == (i & 1));
+        assert(temple.chime == i / 12 && temple.flute.piri == (i & 1));
         assert(temple.silk[0].stick == (unsigned)((i >> 1) & 1));
         for (int k = 0; k < 100; ++k) {
             render_chunk(out, 256, 4096);
             assert(temple.silk[0].lag > 0 && temple.silk[0].lag < 1020);
-            assert(temple.bowed == ((i >> 2) & 1));
+            assert(temple.bowed == ((i >> 2) % 3));
             for (int j = 0; j < 256; ++j)
                 assert(isfinite(mixl[j]) && isfinite(mixr[j]));
         }
@@ -487,6 +489,64 @@ static void check_bamboo(void)
     assert(temple.gong_age == 0);
 }
 
+static void check_low_parts(void)
+{
+    for (int i = 0; i < EN_NPIECES; i++) {
+        int piece = en_slot(i);
+        int16_t params[P_NPARAMS];
+        uint16_t mask;
+        en_init();
+        en_piece(piece, params, &mask);
+        static const int levels[] = {45,16,0,71,23,31,0,0,36};
+        assert(params[P_BOW] == (piece == EN_SEA ? LOW_SAENG : LOW_NEOUL));
+        assert(params[P_BASS] == levels[i]);
+        if (piece && piece != EN_SEA && piece != EN_PALACE && piece != EN_SEOUL) continue;
+        if (piece != EN_SEA) params[P_BOW] = LOW_AJAENG;
+        en_score(piece);
+        for (int p = 0; p < P_NPARAMS; p++) en_set(p, params[p]);
+        en_pool(mask);
+        en_regrow();
+        drain();
+        int active = 0, onsets = 0, previous = 0;
+        for (int t = 0; t < 1024; t++) {
+            temple_tick();
+            int gate = low_open();
+            active += gate;
+            onsets += gate && !previous;
+            previous = gate;
+        }
+        assert(active > 0 && active < 850 && onsets >= 3);
+        int32_t audio[512];
+        play_start(1);
+        apply(P_BASS, 100);
+        apply(P_ECHO, 100);
+        apply(P_REVERB, 100);
+        temple.clearing = temple.low_delay = 0;
+        temple.low_hold = 8;
+        for (int k = 0; k < 640; k++) {
+            if (k < 120 && k % 4 == 0) {
+                apply(P_BOW, (k / 4) % 3);
+                jing_strike(1);
+            }
+            if (k == 120) apply(P_BOW, params[P_BOW]);
+            if (k == 260) {
+                assert(en_bass_level > .7f);
+                temple.low_hold = 0;
+            }
+            render_chunk(audio, 256, 2.0f);
+            for (int j = 0; j < 256; j++) {
+                assert(isfinite(mixl[j]) && isfinite(mixr[j]));
+                assert(audio[2*j] > -8388608 && audio[2*j] < 8388608);
+                assert(audio[2*j+1] > -8388608 && audio[2*j+1] < 8388608);
+            }
+        }
+        assert(en_bass_level < .01f);
+        apply(P_BOW, LOW_NEOUL);
+        temple.clearing = temple.low_hold = 0;
+        assert(low_open());
+    }
+}
+
 static void check_collection(void)
 {
     int16_t params[P_NPARAMS];
@@ -494,6 +554,7 @@ static void check_collection(void)
     for (int piece = EN_RIVER; piece <= EN_MOON; piece++) {
         en_init();
         en_piece(piece, params, &mask);
+        if (piece == EN_SEA) params[P_BOW] = LOW_AJAENG;
         en_score(piece);
         for (int p = 0; p < P_NPARAMS; p++) en_set(p, params[p]);
         en_pool(mask);
@@ -593,8 +654,9 @@ int main(void)
     check_bamboo();
     check_collection();
     check_sea_phase();
+    check_low_parts();
     assert(invalid_audio(NAN) && invalid_audio(INFINITY) && invalid_audio(-INFINITY));
     assert(!invalid_audio(-1.0f) && !invalid_audio(0.0f));
-    puts("sanjo: 24 ensembles, 4 modes x 12 roots, edited pools, cadences, drone, tuning and sigimsae ok");
+    puts("sanjo: 36 ensembles, 4 modes x 12 roots, edited pools, cadences, low voices, tuning and sigimsae ok");
     return 0;
 }

@@ -15,7 +15,7 @@ tap ENV
 expect view 8
 spin K1 1
 spin K2 1
-spin K3 1
+spin K3 2
 spin K4 2
 turn ALGO 3
 expect par20 11
@@ -27,7 +27,7 @@ wait 300
 expect par33 79
 expect par35 1
 expect par36 1
-expect par37 1
+expect par37 2
 expect par38 2
 expect pool 0x5A1
 wait 24000
@@ -38,4 +38,25 @@ expect view 8
 expect par35 1
 turn PRESET -1
 expect par35 1
+expect par37 2
 expect par38 2
+spin K3 -2
+expect par37 0
+tap LFO
+spin K1 7
+tap SAVE
+reboot
+wait 300
+expect par37 0
+expect par2 52
+tap HOME
+turn PRESET 3
+expect par37 2
+expect par2 71
+tap GLO
+spin K3 -1
+tap SAVE
+reboot
+wait 300
+expect par37 1
+expect par2 71

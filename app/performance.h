@@ -51,6 +51,15 @@ static void instrument(int kind, int voice, int light)
             if (i>7 && i%5==0) cv_rect(x,y+2,2,2,K_BG);
         }
         if (voice) cv_rect(148,6,6,2,rim);
+    } else if (kind==SCENE_LOW && voice==LOW_SAENG) {
+        static const int top[] = {8,4,1,7,12,10,5,2,6};
+        for (int i=0;i<9;i++) {
+            cv_rect(116+3*i,top[i],2,21-top[i],gold);
+            cv_rect(116+3*i,top[i],2,1,rim);
+        }
+        cv_round(114,19,31,8,4,wood);
+        cv_rect(115,20,28,2,gold);
+        for (int i=0;i<13;i++) cv_rect(103+i,15+i/2,1,3,rim);
     } else if (kind==SCENE_PLUCK || (kind==SCENE_LOW && voice)) {
         cv_round(104,9,46,15,3,wood);
         for (int i=0;i<4;i++) {

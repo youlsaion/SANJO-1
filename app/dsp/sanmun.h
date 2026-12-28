@@ -49,6 +49,8 @@ static struct {
     float bow[7], stroke, drift;
     float gesture_time, gesture_length, gesture_weight, bend_cents;
     int chime, bowed;
+    int low_delay, low_hold;
+    float pipe_phase, reed_noise, reed_edge;
     float previous_low, offset;
 } temple;
 
@@ -500,6 +502,7 @@ static void temple_next(void)
     temple.pos = 0;
     temple.row = (temple.row + 1) % 4;
     temple.response = temple.repeats = temple.wait = 0;
+    temple.low_delay = temple.low_hold = 0;
     temple.rhythm = par[P_JANGDAN];
     temple.stage = SAN_BREATH;
 }
@@ -648,7 +651,7 @@ static void bamboo_tick(int base, int space)
 
 #include "collection.h"
 
-static void temple_tick(void)
+static void temple_event(void)
 {
     static const uint8_t path[4][6] = {{2,3,2,1,0,0}, {3,5,4,3,2,0},
                                        {1,2,3,2,1,0}, {3,4,5,7,5,3}};
@@ -790,6 +793,42 @@ static void temple_tick(void)
     }
 }
 
+/* Time the low part in sixteenths without consuming any take RNG. */
+static void temple_tick(void)
+{
+    int waiting = temple.wait > 0, pos = temple.pos, stage = temple.stage;
+    temple_event();
+    if (waiting) {
+        if (temple.low_delay) temple.low_delay--;
+        else if (temple.low_hold) temple.low_hold--;
+        return;
+    }
+    temple.low_hold = temple.low_delay = 0;
+    if (temple.clearing || temple.wait < 4) return;
+    int span = temple.wait + 1;
+    if (score == EN_SEA) {
+        /* An empty wave between two pairs of bows. */
+        if (pos == 2) return;
+        temple.low_delay = 1;
+    } else if (score == EN_PALACE) {
+        if (pos == 1 || pos == 3 || pos == 4) return;
+        temple.low_delay = 2;
+    } else {
+        if ((!score || score == EN_SEOUL) && stage != SAN_JING && stage != SAN_TAIL) return;
+        if (span < 8) return;
+        temple.low_delay = 2 + span / 12;
+    }
+    int cap = (int)((score == EN_SEA ? 6.8f : 4.9f) * EN_SR / step_len);
+    int length = span - temple.low_delay - 1 - span / 5;
+    temple.low_hold = length < cap ? length : cap;
+}
+
+static int low_open(void)
+{
+    return !temple.clearing && (par[P_BOW] == LOW_NEOUL ||
+           (!temple.low_delay && temple.low_hold > 0));
+}
+
 /* Three short, feed-forward paths before the shared 30 ms plate.
  * Keep delay memory outside temple_reset's audio-thread clear. Only read
  * samples written after reset. No synthetic side signal or feedback. */
@@ -871,7 +910,7 @@ static void render_temple(uint32_t n)
     en_pad_level = f->amp;
     /* Only light the low part at an actual entrance or pitch/timbre
      * change. A simultaneous foreground attack takes priority. */
-    uint32_t key = en_playing && !en_frozen && !temple.clearing && par[P_BASS] && !bass.rest
+    uint32_t key = en_playing && !en_frozen && low_open() && par[P_BASS] && !bass.rest
                  ? 1u + (uint32_t)bass.midi_note + 256u * par[P_BOW] : 0;
     if (key && key != temple.low_key &&
         (temple.last_event == en_attack || !(en_attack & 255u)))
@@ -888,7 +927,7 @@ static void render_temple(uint32_t n)
         scene = SCENE_PLUCK | ((uint32_t)temple.last_pick << 8) | ((uint32_t)temple.last_stick << 24);
     else if (age < 48 && par[P_PULSE])
         scene = SCENE_STRIKE | ((uint32_t)temple.chime << 24);
-    else if (par[P_BASS] && !bass.rest) scene = SCENE_LOW | ((uint32_t)par[P_BOW] << 24);
+    else if (key) scene = SCENE_LOW | ((uint32_t)par[P_BOW] << 24);
     temple.pick_frames = temple.pick_frames > n ? temple.pick_frames - n : 0;
     en_scene = scene | ((par[P_PULSE] ? age : 48u) << 16);
 }

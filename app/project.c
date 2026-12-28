@@ -292,6 +292,20 @@ static void from_v10(const project_v10_t *o)
     proj.slot[EN_SEOUL] = o->slot[9];
 }
 
+/* Update only known factory pairs from the first 0.9.7 build or the
+ * earlier bowed Sea/Seoul. Never write flash just to migrate a recipe. */
+static void neoul_recipe(int piece, int16_t *p)
+{
+    static const uint8_t old_level[EN_NPIECES] = {35,0,0,71,52,0,0,0,36};
+    int i = en_index(piece);
+    if (p[P_BOW] != (piece == EN_PALACE ? LOW_SAENG : LOW_AJAENG) ||
+        p[P_BASS] != old_level[i]) return;
+    slot_t current;
+    recipe(piece, &current);
+    p[P_BOW] = current.par[P_BOW];
+    p[P_BASS] = current.par[P_BASS];
+}
+
 int project_load(void)
 {
     static union {
@@ -333,6 +347,13 @@ int project_load(void)
             proj.piece = 0;
             take(&proj.slot[0]);
         }
+        if (!proj.rsv[0]) {
+            for (int i = 0; i < EN_NPIECES; ++i) {
+                int piece = en_slot(i);
+                neoul_recipe(piece, proj.slot[piece].par);
+            }
+            neoul_recipe(proj.piece, proj.par);
+        }
         return 0;
     }
     project_defaults();
@@ -342,6 +363,7 @@ int project_load(void)
 int project_save(void)
 {
     keep();
+    proj.rsv[0] = 1; /* Preserve subsequent explicit Low choices, even at legacy levels. */
     return plat_store_save(OBJ_PROJ, &proj, sizeof proj);
 }
 

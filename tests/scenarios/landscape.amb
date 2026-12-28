@@ -22,12 +22,12 @@ shot wind_page.png
 tap ENV
 spin K1 1
 spin K2 1
-spin K3 1
+spin K3 2
 spin K4 2
 wait 300
 expect view 8
 where
-said Timbre page: Wind Piri, Pluck Geomungo, Low Ajaeng, Strike Pyeongyeong
+said Timbre page: Wind Piri, Pluck Geomungo, Low Saeng, Strike Pyeongyeong
 shot voices.png
 tap LFO
 tap LFO

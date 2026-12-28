@@ -166,7 +166,8 @@ static const char *view_name(int view)
         if (view == V_PAD) return proj.par[P_WIND] ? "Piri" : "Daegeum";
         if (view == V_BELLS) return proj.par[P_PLUCK] ? "Geomungo" : "Gayageum";
         if (view == V_PULSE) return proj.par[P_CHIME] == 2 ? "Pyeongyeong" : proj.par[P_CHIME] ? "Pyeonjong" : "Jing";
-        if (view == V_BASS && proj.par[P_BOW]) return "Ajaeng";
+        if (view == V_BASS && proj.par[P_BOW] == LOW_SAENG) return "Saenghwang";
+        if (view == V_BASS) return proj.par[P_BOW] ? "Ajaeng" : "Neoul";
     }
     return VIEW_NAME[view];
 }
@@ -1020,7 +1021,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_ARP: L(temple_mode() ? (proj.par[P_PLUCK] ? "GEOMUNGO" : "GAYAGEUM") : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO:
         if (temple_mode()) {
-            L(proj.par[P_BOW] ? "AJAENG" : "BASS");
+            L(proj.par[P_BOW] == LOW_SAENG ? "SAENGHWANG" : proj.par[P_BOW] ? "AJAENG" : "NEOUL");
+            L("TIMBRE K3: LOW VOICE");
             L("LEVEL, OCTAVE, GLIDE, BARAM"); L("GLO TWICE: NATURE");
         } else {
             L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH");
@@ -1028,7 +1030,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         break;
     case B_SEQ: L(temple_mode() ? "JING / CHIMES" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("GLO: TIMBRE"); L("WIND, PLUCK, LOW, STRIKE"); L("GLO TWICE: NATURE"); L("CHIME, STREAM, LEAVES, BARAM"); break;
+    case B_GLO: L("GLO: TIMBRE"); L("K3 LOW: NEOUL/AJAENG/SAENG"); L("GLO TWICE: NATURE"); L("CHIME, STREAM, LEAVES, BARAM"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR");
         if (temple_mode()) { L("SEL+EDIT: NEW TAKE"); L("SEL+K2: EVOLVE"); }
         break;

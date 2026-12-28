@@ -97,6 +97,7 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 extern volatile uint8_t en_playing, en_frozen, en_ext;
 /* One aligned snapshot per block. Low byte = foreground, next = MIDI
  * pitch, then strike age (tenths, capped), then actual instrument index. */
+enum { LOW_NEOUL, LOW_AJAENG, LOW_SAENG };
 enum { SCENE_GAP, SCENE_STRIKE, SCENE_WIND, SCENE_PLUCK, SCENE_LOW, SCENE_AIR };
 extern volatile uint32_t en_scene;
 extern volatile uint32_t en_attack; /* serial:16, voice:8, scene:8 */

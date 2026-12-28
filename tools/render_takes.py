@@ -1,4 +1,4 @@
-"""Render the v0.9.6 listening set on Linux. Run at the repository root."""
+"""Render the current listening set on Linux. Run at the repository root."""
 import csv
 import hashlib
 import os

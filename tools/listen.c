@@ -80,7 +80,7 @@ int main(int argc, char **argv)
         if (strlen(choices) != 4) return 2;
         for (i = 0; i < 4; ++i) {
             int value = choices[i] - '0';
-            if (value < 0 || value > (i == 3 ? 2 : 1)) return 2;
+            if (value < 0 || value > (i >= 2 ? 2 : 1)) return 2;
             params[P_WIND + i] = (int16_t)value;
         }
     }
