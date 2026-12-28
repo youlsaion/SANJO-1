@@ -64,14 +64,17 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 
 **EN** · Version, CPU, unsaved and low-battery indicators and optional dimming are implemented. The simulator passed tour, persistence, shortcut and reader checks. Confirm the controls, help, display and battery warnings on hardware.
 
-## v1.0.0-rc1 · 배포 준비 · Release preparation
+## v1.0.0-RC1 · 배포 준비 · Release preparation
 
-- [ ] `gh-pages`에 한영 홈페이지를 준비합니다. 타이틀, 아홉 작품 그림과 미리듣기, 웹 에뮬레이터, 다운로드, 설명서, FAQ, I-ON SIDE-B 로고와 원작 크레딧을 포함합니다.
-- [ ] 브라우저에서 작품 선택, 시김새·여백·자연음 조절, NEW TAKE와 TOUR를 확인합니다. 웹 설치 도구는 연결·버전 확인, 업데이트 안내, 진행률, 재부팅 확인과 실패 시 복구까지 검증한 뒤 공개합니다.
-- [ ] 원작 저장소 전용 조건이 남은 [릴리스 워크플로](.github/workflows/release.yml)와 [사이트 배포 스크립트](tools/publish_pages.sh)의 패키지명, 기기 식별자, 플래시 설정을 SANJO-1에 맞게 검증합니다.
-- [ ] [한영 설명서](docs/MANUAL.md)와 PDF에 빠른 시작, 작품·악기·선법 소개, 조작표, 변주, USB 오디오·MIDI, 저장·초기화·복구, 문제 해결과 [라이선스](LICENSING.md)를 담습니다.
+- [x] `gh-pages` 배포용으로 한영 홈페이지를 준비합니다. 타이틀, 아홉 작품 그림과 미리듣기, 웹 에뮬레이터, 다운로드, 설명서, FAQ, I-ON SIDE-B 로고와 원작 크레딧을 포함합니다.
+- [x] 브라우저에서 작품 선택, 시김새·여백·자연음 조절, NEW TAKE와 TOUR를 확인합니다. 웹 설치 도구는 연결·버전 확인, 업데이트 안내, 진행률, 재부팅 확인과 실패 시 복구까지 검증한 뒤 공개합니다.
+- [x] [릴리스 워크플로](.github/workflows/release.yml)와 [사이트 배포 스크립트](tools/publish_pages.sh)의 패키지명, 기기 식별자, 플래시 설정을 SANJO-1에 맞게 검증합니다.
+- [x] [한영 설명서](docs/MANUAL.md)와 [PDF](docs/SANJO-1-1.0.0-RC1.pdf)에 빠른 시작, 작품·악기·선법 소개, 조작표, 변주, USB 오디오·MIDI, 저장·초기화·복구, 문제 해결과 [라이선스](LICENSING.md)를 담습니다.
 
-**EN** · Prepare bilingual GitHub Pages, listening examples, a working browser demo and a PDF manual. Check the inherited build and publishing paths against SANJO-1 filenames, device identity and flash settings. Verify detection, update progress, restart and recovery before offering browser installation.
+브라우저와 호스트 검증을 마쳤습니다. [배포 준비](BUILDING.md)는 develop에 포함하며 공개 사이트 전환, 태그 빌드와 실기 설치 검증은 별도입니다. 웹 설치 기능은 제공하지 않습니다.
+
+**EN** · Browser controls and host tests passed. The bilingual site, manual and packaging checks are staged on develop. Public deployment, the tagged CI run and hardware validation remain separate. No web installer is exposed.
+
 
 ## v1.0.0-rc2 · 출시 전 검사 · Release checks
 

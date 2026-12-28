@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANJO-1 · 산조</title>
+<link rel="stylesheet" href="style.css">
+<header><img src="mark.svg" alt="I-ON SIDE-B" width="105"><a href="#listen">듣기 · Listen</a><a href="#get">자료 · Downloads</a></header>
+<main>
+<section class="hero">
+<div><small>M-VAVE FM-1　 /　 v__VERSION__</small>
+<h1>SANJO-1</h1>
+<h2>아홉 풍경, 매번 다른 산조</h2>
+<p>징이 울리고, 대금이 숨을 고릅니다.<br>음과 음 사이의 여백을 직접 빚어 보세요.</p>
+<p lang="en">Nine Korean soundscapes. Shape the space between the gong and the flute in a performance that changes as it plays.</p>
+<a class="primary" href="#listen">연주해 보기　↓　Play</a></div>
+<img src="cover.png" alt="산조 표지 · SANJO-1 cover"></section>
+<section id="listen">
+<small>01　/　LIVE EMULATOR</small>
+<h2>풍경을 고르세요 · Choose a scene</h2>
+<p>작품을 누르면 바로 연주합니다. 먼저 음량을 낮춰 주세요.<br>Select a scene to hear a live preview. Start at low volume.</p>
+<div class="studio"><div class="grid">__PIECES__</div>
+<div class="deck"><img id="still" src="Sanmun.png" alt="산문 · Sanmun">
+<canvas width="240" height="240" hidden aria-label="FM-1 화면 · Display"></canvas>
+<p id="status">산문 · Sanmun</p><button id="play" class="primary">▶　재생 · Play</button>
+<fieldset disabled><button id="new">새 연주 · NEW TAKE</button>
+<button id="tour" aria-pressed="false">순회 · TOUR</button>
+__CONTROLS__
+</fieldset></div></div></section>
+<section id="get"><small>02　/　FM-1　 ·　 v__VERSION__</small>
+<h2>자료 · Downloads</h2>
+<p>출시 후보판입니다. 실기 검증 전이므로 설치 전 설명서를 읽고 필요한 설정을 저장하세요.<br>Emulator-tested release candidate. Read the guide and save edits before installing.</p>
+<nav><a href="SANJO-1-__VERSION__.pdf">설명서 · PDF ↗</a>
+<a href="sanjo-__VERSION__.fwsc" download>펌웨어 · Firmware ↓</a>
+<a href="sanjo-__VERSION__.fwsc.sha256">SHA-256</a></nav>
+<h2>자주 묻는 질문 · FAQ</h2>
+<details><summary>소리가 없나요? · No sound?</summary>작품을 누르고 탭의 음소거를 확인하세요. HTTPS 또는 localhost가 필요합니다.<br>Choose a scene and unmute the tab. Use HTTPS or localhost.</details>
+<details><summary>기기에 저장되나요? · Does this change my FM-1?</summary>브라우저에서만 재생하며 새로고침하면 초기화됩니다.<br>Playback stays in your browser. Reload to reset.</details>
+<details><summary>투어는 언제 넘어가나요? · How long is a tour stop?</summary>작품마다 약 5~10분입니다. 브라우저를 열어 두세요.<br>Allow about 5–10 minutes per scene. Keep this tab active.</details>
+</section></main>
+<footer>원작 · Based on <a href="https://github.com/charlesvestal/fm1-amb">AMB-1</a> by Charles Vestal<br>
+fm1-base · felucca-bsp · Felucca by Leo Kuroshita (Hügelton Instruments)<br>
+<a href="https://github.com/youlsaion/SANJO-1/tree/develop">소스와 라이선스 · Source &amp; licenses</a>　 /　 I-ON SIDE-B</footer>
+<script src="player.js"></script></html>

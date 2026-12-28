@@ -3,6 +3,16 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
+## v1.0.0-RC1 · 출시 후보판 · Release candidate
+
+아홉 작품을 브라우저에서 직접 연주할 수 있는 [웹 데모 빌드 안내](BUILDING.md)와 [한영 빠른 안내](docs/GUIDE.md)를 준비했습니다. 에뮬레이터에서 검증한 후보판입니다. 설치 전 필요한 설정을 저장하세요.
+
+**EN** · Build the browser demo to play all nine scenes. This candidate was tested in emulation only. Save wanted settings before installing.
+
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1.fwsc.sha256) · [설명서 · PDF](docs/SANJO-1-1.0.0-RC1.pdf)
+
+[웹 연주 화면 · Browser preview](docs/img/rc1/Web.png) · [검증 범위 · Test coverage](BUILDING.md#rc1-checks)
+
 ## [v0.9.9 개발판 · Development build](docs/TOUR.md)
 
 해무의 생황과 여덟 작품의 너울에 이어 곡 전환과 투어를 다듬었습니다. SEL + PLAY로 투어를 켜고, SEL + K1으로 순서대로·무작위·한 곡 반복을 고릅니다. 아래 개발판은 PC에서 검증했으며 FM-1 실기 검증은 남아 있습니다.

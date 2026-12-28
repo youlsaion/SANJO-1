@@ -18,7 +18,7 @@ credits = "Derived from AMB-1 by Charles Vestal. Built on fm1-base and felucca-b
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
 author = "youlsaion"
-description = "Nine generative Korean ambient pieces. Sculpt daegeum, gayageum, ajaeng, bells and rain with live ornamentation, space and rhythm controls."
+description = "Nine generative Korean ambient pieces. Shape daegeum, gayageum, ajaeng, saenghwang, bells and rain with live ornamentation, space and rhythm controls."
 tags = ["ambient", "generative", "synth"]
 install = "https://github.com/youlsaion/SANJO-1/releases"
 site = "https://github.com/youlsaion/SANJO-1"

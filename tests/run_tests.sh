@@ -45,6 +45,7 @@ fi
 run host-build sh build.sh --host
 if command -v emcc >/dev/null 2>&1; then
     run emu sh -c "sh build.sh --web && node tests/host/emu_test.mjs $B/emu/app.wasm"
+    run pages node tests/host/pages_test.mjs $B/emu/app.wasm
     run app sh -c "sh web/app/build.sh >/dev/null && node tests/host/app_test.mjs $B/app/amb.wasm"
 else
     echo "  skip emu, app (no emcc)"

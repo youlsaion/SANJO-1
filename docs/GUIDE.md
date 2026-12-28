@@ -1,0 +1,125 @@
+# SANJO-1 · v1.0.0-RC1
+
+## 첫 연주 · First performance
+
+### FM-1에서 시작하기 · On the instrument
+MASTER를 낮추고 전원을 켭니다. 타이틀에서 버튼을 누르거나 노브를 돌려 건너뜁니다. HOME에서 소리를 조금씩 올리고, 정지 상태라면 PLAY를 누릅니다.
+
+**EN** · Start with MASTER low. Press a button or turn a knob to skip the cover. Raise the level gradually on HOME. If stopped, press PLAY.
+
+### 한 음 뒤에 귀 기울이기 · Listen for the reply
+산문에서 징의 잔향을 따라가 보세요. 대금이 답하면 HOME K1으로 시김새를 깊게 하고, K2를 내려 다음 응답을 앞당겨 보세요.
+
+**EN** · Follow the gong in Sanmun. When the flute answers, raise HOME K1 for deeper bends and lower K2 for shorter pauses.
+
+### 웹에서 연주하기 · Browser listening
+웹 데모에서 작품 그림을 누르고 여백과 자연음을 조절합니다. 새 연주와 순회를 눌러 변화를 들어 보세요. 새로고침하면 초기화되며 기기에 쓰지 않습니다.
+
+**EN** · Pick a scene and adjust space and ambience. Try NEW TAKE and TOUR. Reload to reset. The demo never writes to your FM-1.
+
+## 아홉 작품 · Nine scenes
+
+### 느리게 듣기 · Listen slowly
+산문은 징과 대금의 문답, 강산은 굿거리의 흐름, 설경은 긴 쉼과 풍경 소리에 귀를 기울여 보세요. 해무에서는 생황이 안개처럼 낮게 깔립니다.
+
+**EN** · Listen for gong and flute in Sanmun, a lilting River, sparse chimes in Snow and a low mouth organ in Sea.
+
+### 결이 다른 소리 · Contrasts
+궁에서는 금속과 돌의 울림을, 우중에서는 빗소리와 거문고를 비교하세요. 월하의 줄 떨림과 죽림의 숨소리를 지나 서울의 짧고 바쁜 응답으로 마무리합니다.
+
+**EN** · Compare bronze and stone in Palace, rain and geomungo in Rain, vibrating strings in Moon, breath in Bamboo and quick replies in Seoul.
+
+## 손끝의 소리 · Controls and timbres
+
+### HOME / SELECT
+K1 시김새는 음의 굽힘과 떨림, K2 여백은 쉼, K3 장단은 리듬, K4 울림은 잔향입니다. SELECT는 페이지 이동, HOME을 누르고 SELECT를 돌리면 템포입니다.
+
+**EN** · K1 controls ornament, K2 space, K3 rhythm and K4 reverb. Turn SELECT to browse pages. Hold HOME and turn SELECT for tempo.
+
+### GLO × 1 / TIMBRE
+HOME에서 GLO를 한 번 누릅니다. K1은 대금과 피리, K2는 가야금과 거문고, K3는 너울과 아쟁, 생황을 고릅니다. K4는 징, 편종, 편경입니다. 해무는 생황, 나머지는 너울로 시작합니다.
+
+**EN** · From HOME press GLO once. K1 selects flute or reed, K2 a plucked zither, K3 Neoul, bowed ajaeng or saenghwang, K4 gong, bronze or stone chimes. Sea defaults to saenghwang, the rest to Neoul.
+
+### GLO × 2 / NATURE
+HOME에서 GLO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 잎새 바람을 각각 조절하세요. K4 바람이 전체 자연음의 크기입니다. 우중에서는 물소리가 비로 들립니다.
+
+**EN** · Press GLO twice from HOME. Mix Chime, Stream and Leaves on K1–K3. K4 Baram sets their combined level. Stream becomes rainfall in Rain.
+
+### ALGORITHM / 선법 · Modes
+평조의 담백함, 계면조의 애잔함, 메나리의 하행, 육자배기의 꺾임을 비교합니다. 전통 선법에서 영감을 받은 합성용 해석입니다.
+
+**EN** · Compare open Pyeongjo, plaintive Gyemyeon, descending Menari and bent notes in Yukjabaegi. These are creative adaptations.
+
+## 이어 듣기 · Variations and tours
+
+### OCT− / OCT+
+한 키만 짧게 누르거나 0.9초간 누르면 이전 또는 다음 작품으로 한 번 이동합니다. 두 키를 함께 5초 누르는 동작은 업데이트용입니다.
+
+**EN** · Tap or hold one OCT key for 0.9 seconds to move once. Holding both for 5 seconds is reserved for update mode.
+
+### SEL + EDIT / NEW TAKE
+지금 작품의 설정을 두고 새 연주를 시작합니다. EDIT는 다음 마디에 새 악구를 요청하고, REC는 현재 흐름을 고정하거나 해제합니다. 새 연주 번호는 녹음 파일 번호가 아닙니다.
+
+**EN** · Start a new interpretation with the current settings. EDIT requests a phrase at the next bar. REC freezes or releases the flow. Take numbers do not identify recordings.
+
+### SEL + PLAY / TOUR
+순회를 켜거나 끕니다. 곡마다 약 5~10분을 듣습니다. 정지하거나 흐름을 고정한 동안은 제외합니다. SEL을 누르고 K1으로 순서대로, 무작위, 한 곡 반복을 고릅니다.
+
+**EN** · Toggle TOUR. Each stop lasts about 5–10 minutes of active playback, excluding pauses and freezes. Hold SEL and turn K1 for ORDER, SHUFFLE or SINGLE.
+
+### SEL + K2 / K3
+K2로 연주가 달라지는 정도를 조절합니다. K3는 5분 동안 조작이 없을 때 화면을 어둡게 하는 기능입니다. SAVE를 짧게 눌러 순서와 화면 설정을 저장합니다. 다시 켜면 순회는 꺼집니다.
+
+**EN** · K2 controls Evolve. K3 enables dimming after five idle minutes. Tap SAVE to store order and dimming. TOUR starts off after a reboot.
+
+## 연결과 보관 · Connections and storage
+
+### USB 오디오 · USB audio
+데이터 USB 케이블로 연결하고 녹음 프로그램에서 FM-1을 입력으로 선택합니다. 입력 모니터링을 끄고 MASTER를 낮게 시작합니다. 미터를 보며 천천히 올립니다.
+
+**EN** · Use a USB data cable. Choose FM-1 as the recording input. Disable input monitoring and raise MASTER from low while watching the meters.
+
+### MIDI
+외부 건반의 음으로 연주에 쓸 음을 바꿉니다. 외부 클록과 시작·정지 신호로 재생을 맞출 수 있습니다. SETUP에서 MIDI 출력을 확인하고 입력으로 되돌아가는 연결을 피하세요.
+
+**EN** · MIDI notes shape the pitch pool. Use external clock and start/stop for sync. Check MIDI output in SETUP and avoid routing it back to the input.
+
+### SAVE / 저장과 초기화 · Save and reset
+필요한 설정은 먼저 기록하세요. SAVE를 짧게 눌러 저장합니다. 현재 작품만 기본값으로 돌리려면 1.5초간 누릅니다. 결과를 확인한 뒤 유지하려면 다시 짧게 누릅니다.
+
+**EN** · Note important settings first. Tap SAVE to store edits. Hold for 1.5 seconds to reset the current piece. Review the result and tap SAVE to keep it.
+
+### 소리가 없을 때 · Silence
+PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 확인합니다. 자연음이 없으면 NATURE K4와 개별 음량을 함께 확인합니다.
+
+**EN** · Check transport, MASTER and layer levels. Lower HOME K2 to shorten rests. For ambience check NATURE K4 and individual levels.
+
+## 설치와 복구 · Installation and recovery
+
+### 01 / 확인 · Check
+RC1은 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
+
+**EN** · Emulator-tested FM-1 candidate. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
+
+    python -m pip install mido python-rtmidi
+    python base/tools/fm1_install.py --info
+
+### 02 / 쓰기 · Install
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1을 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
+
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1. USB identity alone cannot identify the suffix.
+
+    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1.fwsc
+
+### 03 / 복구 · Recovery
+USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.
+
+**EN** · On USB LOST keep power on and reconnect USB. After failure, check update mode and retry the verified package. From normal playback hold both OCT keys for 5 seconds to enter update mode.
+
+### 출처 · Credits
+Charles Vestal의 AMB-1 기반입니다. 코드와 자료의 개별 조건은 LICENSE와 LICENSING.md를 확인하세요.
+
+**EN** · Based on AMB-1 by Charles Vestal. See LICENSE and LICENSING.md for MPL-2.0 and asset terms.
+
+    https://github.com/youlsaion/SANJO-1/tree/develop

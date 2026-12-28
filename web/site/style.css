@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:auto;max-width:1080px;padding:0 5%;background:#0c151c;color:#f6eddc;font:16px/1.65 system-ui,sans-serif;word-break:keep-all}
+header,nav,.hero,.studio{display:flex;align-items:center;gap:2em}
+header{padding:24px 0;font-size:14px}
+header img{margin-right:auto}
+section,footer{border-top:1px solid #354047;padding:56px 0}
+.hero{justify-content:space-between}
+.hero img{width:47%;border-radius:4px}
+h1,h2{font-family:Georgia,"Batang",serif;font-weight:400;margin:16px 0;line-height:1.2}
+h1{font-size:clamp(44px,7vw,88px);letter-spacing:-.04em}
+h2{font-size:clamp(22px,3vw,32px)}
+p,footer,details{color:#b4c4ce}
+a,small{color:#edc691;text-underline-offset:5px}
+small{letter-spacing:.14em}
+button,.primary{display:inline-block;cursor:pointer;color:inherit;background:#1b2b37;border:1px solid #405260;border-radius:4px;padding:9px 13px;text-decoration:none;font:inherit}
+button:not(.primary):hover,button[aria-pressed=true]{border-color:#ffd49a;color:#ffce89}
+.primary,#tour[aria-pressed=true]{background:#efc893;color:#13212c}
+.studio{align-items:flex-start;margin-top:32px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1}
+.piece{padding:4px 4px 8px;font-size:14px}
+.piece img{display:block;width:100%;margin-bottom:5px}
+.deck{width:320px;text-align:center;background:#111f29;padding:16px}
+.deck img,canvas{width:min(100%,240px)}
+#status{margin:4px auto 10px;color:#edc691}
+#play{width:100%;margin-bottom:8px}
+fieldset{border:none;margin:0;padding:0;min-width:0;font-size:14px}
+fieldset button{margin-bottom:10px;padding:5px 10px}
+label{display:grid;grid-template-columns:45% 43% 12%;text-align:left;margin:9px 0}
+input{min-width:0;accent-color:#efc893}
+output{text-align:right}
+nav{flex-wrap:wrap;margin:24px 0 48px}
+details{padding:12px 0;border-bottom:1px solid #354047}
+summary{cursor:pointer;color:#f6eddc}
+@media(max-width:800px){
+.hero,.studio{flex-direction:column;align-items:stretch}
+.hero img,.deck{width:100%}
+header,nav,.grid{gap:8px}
+header img{width:72px}
+header,.piece{font-size:12px}
+section{padding:30px 0}
+}

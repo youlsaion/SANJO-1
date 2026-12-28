@@ -250,3 +250,29 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 void app_host_reboot(void) { memset(&proj, 0, sizeof proj); }
 
 void app_speak_dump(void) { speak_dump(); }
+
+#ifdef PLAT_WEB
+/* The compact Pages interface runs the same engine, project and UI as
+ * the full panel. Expose only its six controls, never raw memory writes. */
+#pragma push_macro("__attribute__")
+#undef __attribute__
+#define SITE_API __attribute__((used, visibility("default")))
+static const int site_knobs[] = {P_SIGIMSAE, P_YEOBAEK, P_BARAM, P_EAVES, P_STREAM, P_LEAVES};
+SITE_API int sanjo_read(unsigned field)
+{
+    if (field < 6) return knob_get(site_knobs[field]);
+    if (field == 6) return en_index(proj.piece);
+    if (field == 7) return ui.tour;
+    if (field == 8) return ui.take_number;
+    return -1;
+}
+SITE_API void sanjo_control(unsigned field, int value)
+{
+    title_skip();
+    if (field < 6) knob_set(site_knobs[field], value);
+    if (field == 6 && value >= 0 && value < EN_NPIECES && value != en_index(proj.piece))
+        step_piece(value - en_index(proj.piece), 0);
+}
+#undef SITE_API
+#pragma pop_macro("__attribute__")
+#endif

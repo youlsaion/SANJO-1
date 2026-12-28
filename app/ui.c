@@ -1247,7 +1247,7 @@ static void draw_knobs(void)
             cv_text(x - 19, 1, &FONT_XS, num, K_ACC);
         } else if (full_art() && ui.view==V_SETUP) {
             char cpu[16]="CPU ";
-            cv_text(48,1,&FONT_XS,EN_VERSION,K_DIM);
+            cv_text(46,1,&FONT_T,EN_VERSION,K_TEXT);
             cv_text(96,1,&FONT_XS,order_name[proj.order],K_PAD);
             if (proj.dim) cv_text(151,1,&FONT_XS,"D",K_DIM);
             if (ui.dirty) cv_text(164,1,&FONT_XS,"*",K_ACC);

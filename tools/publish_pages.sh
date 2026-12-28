@@ -1,26 +1,26 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# Copyright (C) 2026 Charles Vestal
-# Build the GitHub Pages site for release VERSION (tools/make_pages.py) and push it to the gh-pages
-# branch of origin, replacing what was there (the branch holds only the generated site).
-#   tools/publish_pages.sh 1.0          (after ./build.sh --release 1.0)
-set -e
+set -eu
 cd "$(dirname "$0")/.."
-V="${1:?usage: tools/publish_pages.sh VERSION}"
-PKG="app/build/amb-$V.fwsc"
-[ -f "$PKG" ] || { echo "no $PKG: run ./build.sh --release $V first"; exit 1; }
-sh build.sh --web --release "$V"
-"${PYTHON:-python3}" tools/make_pages.py "$PKG" "$V" app/build/pages
-REMOTE="$(git remote get-url origin)"
-SHA="$(git rev-parse --short HEAD)"
-cd app/build/pages
-rm -rf .git
-git init -q -b gh-pages
-git add -A
-git commit -q -m "Site for AMB-1 $V (from $SHA)"
-git push -q -f "$REMOTE" gh-pages
-rm -rf .git
-# ask GitHub Pages to build it now: a push alone has left the first deploy stuck on "building"
-REPO="$(printf %s "$REMOTE" | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')"
-gh api -X POST "repos/$REPO/pages/builds" >/dev/null 2>&1 || echo "(could not ask GitHub Pages to build: check the repository's Pages settings)"
-echo "pushed the site for $V to gh-pages"
+version=${1:?Supply the release version without v}
+python3 tools/verify_release.py "firmware/sanjo-$version.fwsc" "$version"
+sh build.sh --web --release "$version"
+node tests/host/emu_test.mjs app/build/emu/app.wasm
+node tests/host/pages_test.mjs app/build/emu/app.wasm
+python3 tools/make_pages.py "$version"
+echo "Preview: python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages"
+[ "${2:-}" = --publish ] || exit 0
+remote=$(git remote get-url origin)
+case "$remote" in
+  https://github.com/youlsaion/SANJO-1|https://github.com/youlsaion/SANJO-1.git|git@github.com:youlsaion/SANJO-1.git) ;;
+  *) echo "Unexpected Pages remote" >&2; exit 1 ;;
+esac
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git clone --depth 1 --single-branch --branch gh-pages "$remote" "$tmp/site"
+git -C "$tmp/site" rm -qr --ignore-unmatch -- .
+cp -R build/pages/. "$tmp/site/"
+git -C "$tmp/site" add -A
+git -C "$tmp/site" diff --cached --quiet && exit 0
+git -C "$tmp/site" commit -m "SANJO-1 v$version"
+git -C "$tmp/site" push origin HEAD:gh-pages
