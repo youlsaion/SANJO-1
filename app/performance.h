@@ -110,7 +110,12 @@ static void performance(uint32_t h)
             }
         }
         nameplate();
-        if (msg) {
+        if (msg && ui.tour_hint) {
+            cv_round(16, 81, 208, 48, 7, K_BG);
+            for (int i=0; i<7; ++i) cv_rect(42+i,129+i,13-2*i,1,K_BG);
+            text_c(120, 85, &FONT_B, ui.msg[0], K_ACC);
+            text_c(120, 106, &FONT_S, ui.msg[1], K_TEXT);
+        } else if (msg) {
             cv_round(5,112,230,23,4,K_BG);
             int x=cv_text(11,115,&FONT_B,ui.msg[0],K_TEXT);
             cv_text(x+8,115,&FONT_B,ui.msg[1],K_ACC);

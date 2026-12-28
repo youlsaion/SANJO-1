@@ -21,7 +21,7 @@
 | 4 | 우중 · Rain | 1:20 | 빗줄기가 굵어질 때 쉬는 거문고 / Geomungo rests in heavier rain |
 | 5 | 궁 · Palace | 1:40 | 다른 간격으로 답하는 편종과 편경 / Bronze and stone chimes at unequal intervals |
 | 6 | 해무 · Sea | 2:00 | 파도 위로 내려오는 아쟁 / Bowed descent over waves |
-| 7 | 설경 · Snow | 2:20 | 처마 풍경과 드문 가야금 / Eaves chimes and sparse plucks |
+| 7 | 설경 · Snow | 2:20 | 처마 풍경과 드문 가야금 / Wind chimes and sparse plucks |
 | 8 | 강산 · River | 2:40 | 굿거리 위에서 피리와 대금의 교대 / Piri and daegeum trading Gutgeori phrases |
 
 ZIP에는 곡마다 90초씩 44.1 kHz, 16비트 스테레오 WAV가 들어 있습니다. 각 곡의 상대 음량을 유지해 설경의 긴 쉼과 서울의 촘촘한 문답을 비교할 수 있습니다.

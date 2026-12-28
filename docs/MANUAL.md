@@ -33,12 +33,12 @@
 | 4 | 우중 · Rain | 1:20 | 빗줄기가 굵어질 때 쉬는 거문고 / Geomungo rests in heavier rain |
 | 5 | 궁 · Palace | 1:40 | 다른 간격으로 답하는 편종과 편경 / Bronze and stone chimes at unequal intervals |
 | 6 | 해무 · Sea | 2:00 | 파도 위로 내려오는 아쟁 / Bowed descent over waves |
-| 7 | 설경 · Snow | 2:20 | 처마 풍경과 드문 가야금 / Eaves chimes and sparse plucks |
+| 7 | 설경 · Snow | 2:20 | 처마 풍경과 드문 가야금 / Wind chimes and sparse plucks |
 | 8 | 강산 · River | 2:40 | 굿거리 위에서 피리와 대금의 교대 / Piri and daegeum trading Gutgeori phrases |
 
-HOME에서 K2를 올리면 쉼이 길어집니다. LFO를 두 번 눌러 K1으로 처마 풍경, K2로 물소리, K3로 잎새, K4로 자연음 총량을 조절합니다. 우중에서 물소리는 비, 해무에서는 파도입니다. 강산에서는 ENV를 두 번 누르고 Wind를 바꾸면 두 관악기의 순서가 바뀝니다. 작품에 따라 일부 악기는 연주하지 않습니다.
+HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 두 번 누르면 NATURE가 열립니다. K1 Chime은 처마 끝 풍경 소리, K2 Stream은 물소리, K3 Leaves는 잎새 바람, K4 Baram은 자연음 전체 음량을 조절합니다. 우중에서 물소리는 비, 해무에서는 파도입니다. 강산에서는 ENV를 두 번 누르고 Wind를 바꾸면 두 관악기의 순서가 바뀝니다. 작품에 따라 일부 악기는 연주하지 않습니다.
 
-**EN** · HOME K2 lengthens the rests. From HOME tap LFO twice for eaves, water, leaves and total ambience on K1–K4. Water becomes rain in Rain and surf in Sea. In River, tap ENV twice and switch Wind to reverse the two players. Some scores intentionally omit layers.
+**EN** · HOME K2 lengthens the rests. From HOME, double-tap GLO or LFO to open NATURE. K1 Chime controls the hanging wind chime, K2 Stream the water, K3 Leaves the rustling foliage and K4 Baram the overall ambience. Water becomes rain in Rain and surf in Sea. In River, tap ENV twice and switch Wind to reverse the two players. Some scores intentionally omit layers.
 
 업데이트 전 필요한 설정을 기록하고 SAVE를 짧게 눌러 저장하세요. 1.5초간 누르면 현재 곡이 초기화됩니다. v0.8.9는 이전 형식 9·10의 서울과 죽림을 새 위치로 옮기고 16곡을 형식 11로 저장합니다. 이전 펌웨어는 형식 11을 읽지 못합니다.
 
@@ -54,16 +54,20 @@ HOME에서 K2를 올리면 쉼이 길어집니다. LFO를 두 번 눌러 K1으�
 |---|---|---|
 | HOME K1–K4 | 시김새, 여백, 장단, 울림 | Ornament depth, space, rhythmic feel, reverb |
 | ENV / ENV ×2 | 관악기 / 네 파트의 악기 선택 | Wind / Timbre for all four parts |
-| LFO / LFO ×2 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / Eaves, Stream, Leaves, master ambience |
+| LFO / LFO ×2 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / Chime, Stream, Leaves, master ambience |
 | ARP / SEQ / FX | 현, 타악, 공간 | Plucked strings, percussion, effects |
 | GLO | HOME에서 한 번은 악기 선택, 두 번은 자연음 | From HOME, tap once for Timbre or twice for Nature |
 | EDIT | 다음 마디에 새 악구 요청 | Request a new phrase at the next bar |
-| OCT− / OCT+ | 이전 곡 / 다음 곡. 0.9초 이상 누르면 도움말만 표시 | Previous / next piece. Hold for 0.9 s for help only |
+| OCT− / OCT+ | 이전 곡 / 다음 곡. 짧게 누르거나 0.9초간 누르면 한 곡 이동 | Previous / next piece. Tap or hold for 0.9 s to move once |
 | SEL / HOME + SELECT | SEL 0.9초 누르기 / HOME 누르고 SELECT 회전 | Hold SEL for 0.9 s for shortcuts / hold HOME and turn SELECT for tempo |
 | PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
 | SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
 
-### v0.8.19 조작과 자동 투어 · Controls and automatic tour
+### v0.8.22 조작과 자동 투어 · Controls and automatic tour
+
+투어를 켜면 2초 동안 곡 이동 안내가 표시됩니다. OCT−를 짧게 누르면 이전 곡으로, OCT+를 짧게 누르면 다음 곡으로 이동합니다. 일반 연주와 투어 모두 한 키를 0.9초간 눌러도 한 곡 이동합니다. 계속 누르거나 손을 뗄 때 추가로 이동하지 않습니다. 두 키를 동시에 5초간 누르면 업데이트 모드로 들어가므로 곡 이동에는 한 키만 사용하세요.
+
+**EN** · A two-second tip appears when you start a tour. Tap OCT− for the previous piece or OCT+ for the next. In normal playback and on tour, holding either key for 0.9 s also moves once, with no repeats or extra step on release. Use one key at a time. Holding both together for five seconds enters update mode.
 
 HOME에서 SELECT를 오른쪽으로 한 칸 돌리면 Timbre, 두 칸 돌리면 Nature입니다. 이어서 관악기, 현악기, 저음, 타악기, 공간, 설정 순입니다. OCT−와 OCT+로는 옥타브가 바뀌지 않습니다. 발현악기 옥타브는 ARP 화면의 K4에서 조절하세요.
 
@@ -197,11 +201,13 @@ The AMB-1 drawing above shows every control. Here they are in more detail.
 | ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. It loads the mode's scale. Once you change the scale with the keys, it's Custom. |
 | PRESETS | Picks the piece. For the list, see [The pieces](#s6). |
 | KNOB 1–4 | Set the four values on the screen. A few clicks always move one step at a time, and a quick turn speeds up, so half a turn sweeps the whole range. |
-| OCT− / OCT+ | Move the bells down or up an octave, up to two either way, from any page. |
+| OCT− / OCT+ | SANJO-1에서는 이전 곡과 다음 곡으로 이동합니다. **EN** · SANJO-1 uses these keys for the previous and next pieces. AMB-1 used them for the bell octave. |
 | MASTER | Sets the volume. |
 | SAVE | Saves all eight pieces. Hold it for 1.5 s to put the piece back to its recipe. |
 
-To find out what a button does, hold it for a second (any button but PLAY), and a card explains it.
+SANJO-1에서는 PLAY와 OCT−, OCT+를 제외한 버튼을 0.9초간 누르면 도움말이 나타납니다. SAVE는 1.5초까지 누르면 현재 곡이 초기화되므로 도움말이 보이면 손을 떼세요.
+
+**EN** · Hold a button for 0.9 seconds for help, except PLAY and the two OCT keys. Release SAVE when the card appears to avoid resetting the piece at 1.5 seconds.
 A key, a knob or another button puts the card away, and letting go does nothing else.
 
 ![SAVE's card over the Pad page: SAVES ALL EIGHT PIECES. KEEP HOLDING: THE PIECE BACK TO ITS RECIPE](img/screen-help.png "SAVE's card")

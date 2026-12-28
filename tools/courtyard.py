@@ -27,7 +27,7 @@ def main():
     muted = np.fromfile(ROOT / "muted.pcm", "<i4")
     assert muted.size == 90 * RATE * 2 and not np.any(muted)
     versions = ("v05", "v051")
-    for mask, name, start in [(4, "Eaves", 3), (2, "Stream", 0),
+    for mask, name, start in [(4, "Chime", 3), (2, "Stream", 0),
                               (1, "Leaves", 0), (7, "Courtyard", 0)]:
         pair = [read(f"solo-{mask}-{v}", ROOT) for v in versions]
         cuts = [clip(x, start, 10) for x in pair]

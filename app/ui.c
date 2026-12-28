@@ -13,6 +13,7 @@ static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_F
 static const uint8_t PAGE_ORDER[NVIEWS] = {V_GARDEN,V_TIMBRE,V_NATURE,V_PAD,V_BELLS,V_BASS,V_PULSE,V_SPACE,V_SETUP};
 #define TOUR_MIN_MS 300000u
 #define TOUR_FORCE_MS 598000u
+#define TOUR_HINT "TAP OCT- PREV OCT+ NEXT"
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
@@ -34,7 +35,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Level", "Hits", "Swing", "Hats"},
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Tune", "MIDI out", "Lights"},
-    {"Eaves", "Stream", "Leaves", "Baram"},
+    {"Chime", "Stream", "Leaves", "Baram"},
     {"Wind", "Pluck", "Low", "Strike"},
 };
 
@@ -72,6 +73,7 @@ static struct {
     uint32_t title_start;
     uint8_t title_active, title_level, cover;
     uint32_t msg_until;
+    uint8_t tour_hint;
     int8_t touched;                    /* the knob turned last (0..3), shown bright for a moment */
     uint32_t touch_until;
     uint32_t frame;
@@ -114,6 +116,7 @@ static void say_as(const char *a, const char *b, uint32_t flags)
     for (i = 0; i < 23u && b && b[i]; i++)
         ui.msg[1][i] = b[i];
     ui.msg[1][i] = 0;
+    ui.tour_hint = 0;
     ui.msg_until = plat_ms() + 1300u;
     if (flags && ann_on()) {
         msg_text(a, b, t);
@@ -434,7 +437,7 @@ static void midi_in(void)
 
 /* HELP CARDS (X0X's): hold one button alone for HELP_HOLD and a card says what it does. A key, a
  * turn or another button puts it away; letting go after its card does nothing else. PLAY acts on
- * its press. SEL has a shortcut card in Sanmun. */
+ * its press. A single held OCT key steps once instead of showing a card. */
 #define HELP_HOLD 900u
 #define RESET_HOLD 1500u
 static void help_tick(uint32_t btn, uint32_t keys)
@@ -452,8 +455,11 @@ static void help_tick(uint32_t btn, uint32_t keys)
     for (i = 0; i < NB; i++)
         if (btn == 1u << i && i != B_PLAY && !(ui.btn_used & btn) && now - ui.down_t[i] >= HELP_HOLD &&
             (int32_t)(ui.turn_t - ui.down_t[i]) <= 0) {
-            ui.help = (uint8_t)(i + 1);
             ui.btn_used |= btn;                  /* its release now does nothing */
+            if (i == B_OCTDN || i == B_OCTUP)
+                button(i);                       /* one step, no repeat */
+            else
+                ui.help = (uint8_t)(i + 1);
         }
 }
 
@@ -489,7 +495,11 @@ static void input(void)
                     en_seed(plat_ms());
                     en_play(1);
                 }
-                say("TOUR", ui.tour ? "ON" : "OFF");
+                if (ui.tour) {
+                    say("TOUR ON", TOUR_HINT);
+                    ui.tour_hint = 1;
+                    ui.msg_until = plat_ms() + 2000u;
+                } else say("TOUR", "OFF");
             } else if (i == B_PLAY)            /* transport on the press */
                 button((int)i);
         } else if (!(ui.btn_used & m) && i != B_PLAY) {
@@ -968,7 +978,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     switch (b) {
     case B_SEL:
         L("GLO: TIMBRE"); L("GLO TWICE: NATURE");
-        L("SEL + PLAY: TOUR 5-10 MIN"); L("OCT- / OCT+: PREV / NEXT"); break;
+        L("SEL+PLAY: TOUR 5-10 MIN"); L("OCT- PREV / OCT+ NEXT"); break;
     case B_HOME:
         if (temple_mode()) {
             L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -990,7 +1000,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         break;
     case B_SEQ: L(temple_mode() ? "JING / CHIMES" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("GLO: TIMBRE"); L("WIND, PLUCK, LOW, STRIKE"); L("GLO TWICE: NATURE"); L("EAVES, STREAM, LEAVES, BARAM"); break;
+    case B_GLO: L("GLO: TIMBRE"); L("WIND, PLUCK, LOW, STRIKE"); L("GLO TWICE: NATURE"); L("CHIME, STREAM, LEAVES, BARAM"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("PREVIOUS PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
@@ -1673,7 +1683,7 @@ static void speak_dump(void)
         msg_text("MODE", EN_MODE_NAME[x], t);
         sp_print("MSG", t);
     }
-    sp_print("MSG", "TOUR ON");
+    sp_print("MSG", "TOUR ON " TOUR_HINT);
     sp_print("MSG", "TOUR OFF");
     for (x = 30; x <= 120; x += 45) {
         char o[8];

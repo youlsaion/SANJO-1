@@ -513,7 +513,7 @@ python3 tools/balance.py
 
 산문에서 **LFO K4 · Baram**을 돌린다. 기본값 12에서는 징의 여운 뒤에 자연음이 작게 들린다. 소리의 결을 확인하려면 30~40으로 올린다. 0으로 내리면 자연음이 부드럽게 사라지고 이미 울리던 공간 잔향이 남는다. 저장 형식과 악기 노브는 그대로다.
 
-**EN** · LFO K4 sets Baram. Try 12 for subtle ambience, 30–40 to hear details or 0 to let the old reverb tail fade out. The eaves chime, stream and rustling leaves have independent randomness. Their target level drops to 44% under a melody.
+**EN** · LFO K4 sets Baram. Try 12 for subtle ambience, 30–40 to hear details or 0 to let the old reverb tail fade out. The wind chime, stream and rustling leaves have independent randomness. Their target level drops to 44% under a melody.
 
 - 처마 끝 풍경은 바람이 강해지고 선율이 쉴 때 울린다. 다섯 공명 성분 중 가까운 두 성분이 맥놀이를 만들고 때때로 추가 한 번 더 가볍게 부딪힌다.
 - 계곡물은 좌우로 흐르는 물살 위에 높이와 위치가 다른 네 개의 짧은 물거품 공명을 겹친다.
@@ -532,7 +532,7 @@ python3 tools/balance.py
 | 04_Nature | 풍경, 계곡물, 잎새 바람, 세 소리 함께. 각각 10초씩 Baram 38 |
 | 05_Courtyard_AB | 평조 3~11초 구간을 두 버전 순으로 비교 |
 | 06~11 | 각 선법의 버전별 90초 합주 |
-| Eaves, Stream, Leaves, Courtyard | 악기를 음소거한 90초 환경음. Baram 38 |
+| Chime, Stream, Leaves, Courtyard | 악기를 음소거한 90초 환경음. Baram 38 |
 
 `tools/render_nature.sh`는 v0.4.1 기준 커밋 a001c73과 현재 DSP를 빌드하고 Baram 0에서 90초 평조 PCM이 바이트 단위로 일치하는지 검사한다. `python3 tools/nature.py`로 WAV와 ZIP을 생성한다. 실기 최대 부하와 실제 출력은 추가 확인이 필요하다.
 
@@ -541,13 +541,13 @@ python3 tools/balance.py
 
 ## v0.5.1 자연음 개별 조절 · Nature mixer
 
-산문에서 LFO를 눌러 Bass를 연 뒤 LFO를 한 번 더 누른다. Nature에서 다시 누르면 Bass로 돌아간다. Setup에서 SELECT를 오른쪽으로 한 칸 돌려도 Nature가 열린다.
+HOME에서 GLO 또는 LFO를 두 번 누르거나 SELECT를 오른쪽으로 두 칸 돌리면 NATURE가 열린다. K1 Chime으로 처마 끝 풍경 소리를 조절한다. K4 Baram으로 자연음 전체 음량을 바꿔도 개별 비율은 유지된다. SAVE를 짧게 눌러 저장한다.
 
-**EN** · From HOME tap LFO twice for Nature. Adjust K1 Eaves, K2 Stream, K3 Leaves and K4 Baram. Each ranges from 0 to 100. The first three default to 70. Changing Baram preserves the mix. Tap SAVE briefly to store it.
+**EN** · From HOME, tap GLO or LFO twice or turn SELECT two steps right to open NATURE. K1 Chime controls the wind chime, K2 Stream the water and K3 Leaves the rustling foliage. Each ranges from 0 to 100 and defaults to 70. K4 Baram changes the overall level while preserving the mix. Tap SAVE briefly to store it.
 
 | 노브 | 표시 | 초기값 | 소리 |
 |---|---|---:|---|
-| K1 | Eaves | 70 | 풍경. 바람의 세기에 따라 추가 반대편을 다시 치면서 배음과 여운이 달라진다. |
+| K1 | Chime | 70 | 풍경. 바람의 세기에 따라 추가 반대편을 다시 치면서 배음과 여운이 달라진다. |
 | K2 | Stream | 70 | 계곡물. 낮은 물살과 돌에 부딪히는 소리, 물거품의 밀도가 바람과 별개로 변한다. |
 | K3 | Leaves | 70 | 잎새 바람. 먼 숲은 천천히 따라오고 가까운 잎새는 짧은 바람에 반응한다. |
 | K4 | Baram | 12 | Bass의 K4와 같은 전체 자연음 크기. 기존 프로젝트에서는 저장된 값을 유지한다. |
@@ -562,7 +562,7 @@ SAVE를 짧게 눌러 저장한다. 저장 형식 7은 형식 3~6도 읽으며 �
 
 `build/v051/wav`의 AB 파일은 앞쪽이 v0.5.0, 뒤쪽이 v0.5.1이다. PC에서 시드 101, 시김새 65, 진양으로 합성했다. 버전마다 따로 음량을 정규화하지 않았다.
 
-- Eaves, Stream, Leaves, Courtyard는 Baram 38로 각 10초씩 비교한다. 풍경은 첫 3초를 건너뛴다. 새 버전의 단독 음원은 실제 개별 노브로 나머지 소리를 끈 결과다.
+- Chime, Stream, Leaves, Courtyard는 Baram 38로 각 10초씩 비교한다. 풍경은 첫 3초를 건너뛴다. 새 버전의 단독 음원은 실제 개별 노브로 나머지 소리를 끈 결과다.
 - Pyeongjo, Gyemyeon, Menari 합주는 Baram 12로 각 30초씩 비교한다. 버전별 전체 합주와 새 버전의 자연음은 각 90초다.
 - `sh tools/render_courtyard.sh`와 `python3 tools/courtyard.py`로 다시 만든다. 기준 커밋은 92d8a77이다.
 - Baram 0에서 90초 평조 PCM이 일치했다. 악기와 개별 자연음을 모두 끈 상태에서 Baram 38로 90초간 출력이 0임을 확인했다. 시뮬레이터에서 저장 형식 변환, 노브, 재부팅 및 프리셋 전환을 검사했다.
@@ -694,7 +694,8 @@ ALGORITHM을 돌려 Menari 다음의 Yukja를 고른다. 낮은 미를 기준음
 | ENV / ENV 한 번 더 | 관악기 / 네 파트 음색 선택 | Wind / tap again to choose all four timbres |
 | LFO / LFO 한 번 더 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / tap again for chime, stream, leaves and total ambience |
 | ARP / SEQ / FX / GLO | 발현악기 / 타악기 / 공간 / 설정 | Plucked strings / percussion / effects / setup |
-| OCT−, OCT+ | 발현악기 옥타브 | Shift the plucked voice by an octave |
+| OCT−, OCT+ | 이전 곡, 다음 곡. v0.8.22부터 짧게 누르거나 0.9초간 누르면 한 곡 이동 | Previous / next piece. From v0.8.22, tap or hold for 0.9 s to move once. |
+| SEL + PLAY | 투어 켜기·끄기. 켤 때만 2초간 OCT 키 안내 표시 | Toggle the tour. A two-second OCT tip appears only when starting. |
 | REC / PLAY | 진행 고정·해제 / 재생·정지 | Freeze or resume / play or rest |
 | SAVE 짧게 | 저장. 미저장 상태는 SAVE LED에도 표시한다. 1.5초 이상 길게 누르면 현재 곡이 초기화되므로 주의한다. | Tap to save. Holding for 1.5 s resets the current piece. |
 

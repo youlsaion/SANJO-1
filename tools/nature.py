@@ -38,7 +38,7 @@ def main():
             save(f"{6 + 2*i + j:02}_{mode}_{v}", clip(audio, 0, 90))
 
     parts = []
-    for mask, name, start in [(4, "Eaves", 4), (2, "Stream", 0),
+    for mask, name, start in [(4, "Chime", 4), (2, "Stream", 0),
                               (1, "Leaves", 0), (7, "Courtyard", 0)]:
         audio = read(f"solo-{mask}", ROOT)
         parts.append(clip(audio, start, 10))

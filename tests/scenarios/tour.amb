@@ -29,7 +29,11 @@ tap PLAY
 release SEL
 expect tour 1
 expect playing 1
-wait 2100
+wait 400
+expect tour_hint 1
+shot TourHint.png
+wait 1700
+expect tour_hint 0
 shot Tour.png
 tap REC
 wait 2600
@@ -53,8 +57,15 @@ expect store_writes 0
 shot TourRiver.png
 press OCT+
 wait 1200
-shot OctHelp.png
+expect piece 9
+wait 1500
+expect piece 9
 release OCT+
+expect piece 9
+press OCT-
+wait 1000
+expect piece 8
+release OCT-
 expect piece 8
 expect par21 0
 tap OCT-
@@ -68,7 +79,21 @@ press SEL
 tap PLAY
 release SEL
 expect tour 0
+expect tour_hint 0
 expect playing 1
+press OCT-
+press OCT+
+wait 1200
+release OCT-
+release OCT+
+expect piece 0
+press OCT-
+wait 1500
+expect piece 15
+release OCT-
+expect piece 15
+tap OCT+
+expect piece 0
 tap PLAY
 press SEL
 tap PLAY

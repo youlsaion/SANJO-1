@@ -21,6 +21,8 @@ int app_expect(const char *what, int *got)
         g = en_playing;
     else if (!strcmp(what, "tour"))
         g = ui.tour;
+    else if (!strcmp(what, "tour_hint"))
+        g = ui.tour_hint && plat_ms() < ui.msg_until;
     else if (!strcmp(what, "tour_ms"))
         g = (int)ui.tour_ms;
     else if (!strcmp(what, "frozen"))
