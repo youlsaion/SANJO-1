@@ -10,5 +10,7 @@ shot Decay.png
 wait 900
 shot Tail.png
 tap GLO
+tap GLO
+tap GLO
 wait 200
 shot Cpu.png

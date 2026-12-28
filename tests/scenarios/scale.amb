@@ -33,6 +33,8 @@ turn ALGO -1
 expect pool 0x6AD
 # the root up a tone (Setup page, KNOB 1): E Dorian
 tap GLO
+tap GLO
+tap GLO
 spin K1 2
 expect par19 4
 tap HOME

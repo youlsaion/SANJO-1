@@ -306,8 +306,12 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SCORE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SCORE, C_TOUR };
 static int score;
+static int tour_request;
+static uint32_t tail_frames;
+volatile uint8_t en_tour_done;
+#define TAIL_FRAMES (2u * EN_SR)
 #define QN 64u
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
@@ -325,6 +329,7 @@ void en_score(int piece) { post(C_SCORE, piece, 0); }
 void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
 void en_play(int on) { post(C_PLAY, on, 0); }
 void en_next(void) { post(C_NEXT, 0, 0); }
+void en_tour(int request) { post(C_TOUR, request, 0); }
 void en_freeze(int on) { post(C_FREEZE, on, 0); }
 void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
 void en_panic(void) { post(C_PANIC, 0, 0); }
@@ -1072,7 +1077,7 @@ static void garden_tick(void)
 static void tick(void)
 {
     if (sanmun()) {
-        if (!en_frozen)
+        if (!en_frozen && tour_request != TOUR_FORCE)
             temple_tick();
         for (int l = 0; l < EN_NLOOP; l++)
             en_loop_pos[l] = (uint8_t)((sixteenth / 4u) % EN_LOOP_LEN[l]);
@@ -1476,6 +1481,7 @@ static void quiet(void)
 void en_init(void)
 {
     int i;
+    tour_request = tail_frames = en_tour_done = 0;
     score = 0;
     temple_reset();
     for (i = 0; i <= SN; i++)
@@ -1626,6 +1632,10 @@ static void drain(void)
             }
             break;
         case C_PANIC: quiet(); break;
+        case C_TOUR:
+            tour_request = a;
+            if (a == TOUR_CANCEL) tail_frames = en_tour_done = 0;
+            break;
         case C_REGROW: regrow(); break;
         }
     }
@@ -2067,7 +2077,19 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         if (timed)
             pulse_left -= (float)k;
         control(k);
-        render_chunk(out, k, gain);
+        float level = gain;
+        if (tour_request == TOUR_FORCE) {
+            /* Let the landing note and the shared room ring, with no new phrase. */
+            if (en_playing && !en_frozen) {
+                tail_frames += k;
+                if (tail_frames >= TAIL_FRAMES) {
+                    tail_frames = TAIL_FRAMES;
+                    en_tour_done = 1;
+                }
+            }
+            level *= 1.0f - smooth01((float)tail_frames / TAIL_FRAMES);
+        }
+        render_chunk(out, k, level);
         drums_wait_step((int32_t)k);
         out += 2 * k;
         n -= k;

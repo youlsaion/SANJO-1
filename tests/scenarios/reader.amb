@@ -13,6 +13,8 @@ tap ENV
 wait 300
 said Daegeum page: Level 60, Swell 60, Bright 40, Colour Sanmun
 tap GLO
+tap GLO
+tap GLO
 wait 300
 said Setup page: Root D, Tune 0, MIDI out On, Lights On
 # a knob: its name and value, once it settles
@@ -80,9 +82,9 @@ said GROWING
 wait 300
 unsaid RESTING
 tap OCT+
-said PLUCK OCTAVE +1
+said PIECE River, D Menari, tempo 84
 tap OCT-
-said PLUCK OCTAVE 0
+said PIECE Sanmun, D Pyeongjo, tempo 74
 tap EDIT
 said NEXT PHRASE ON THE BAR
 # a help card: its button, then its lines

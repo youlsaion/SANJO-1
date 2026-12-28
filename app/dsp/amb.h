@@ -76,6 +76,9 @@ void en_set(int param, int value);
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */
 void en_play(int on);                          /* the garden grows / rests (the tails ring on) */
 void en_next(void);                            /* the next chord: on the next bar (now while resting) */
+enum { TOUR_CANCEL, TOUR_ARM, TOUR_FORCE };
+void en_tour(int request);
+extern volatile uint8_t en_tour_done;
 void en_freeze(int on);
 void en_seed(uint32_t s);                      /* stir some entropy into the generators */
 void en_panic(void);                           /* everything quiet, now */

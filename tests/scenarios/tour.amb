@@ -1,0 +1,80 @@
+wait 3200
+turn SELECT 1
+expect view 8
+shot Timbre.png
+turn SELECT 1
+expect view 7
+shot Nature.png
+turn SELECT -2
+expect view 0
+tap EDIT
+expect view 0
+press GLO
+wait 1000
+shot GloHelp.png
+release GLO
+tap GLO
+expect view 8
+tap GLO
+expect view 7
+tap GLO
+expect view 6
+tap HOME
+press SEL
+wait 1100
+shot Shortcut.png
+release SEL
+press SEL
+tap PLAY
+release SEL
+expect tour 1
+expect playing 1
+wait 2100
+shot Tour.png
+tap REC
+wait 2600
+expect tour_ms <3000
+tap REC
+tap PLAY
+wait 3000
+expect playing 0
+expect tour_ms <3500
+tap PLAY
+wait 296000
+expect piece 0
+wait 2500
+expect piece 0
+shot AtFive.png
+wait 50000
+expect piece 8
+expect tour 1
+expect dirty 0
+expect store_writes 0
+shot TourRiver.png
+press OCT+
+wait 1200
+shot OctHelp.png
+release OCT+
+expect piece 8
+expect par21 0
+tap OCT-
+expect piece 0
+tap OCT-
+expect piece 15
+tap OCT+
+expect piece 0
+expect tour_ms <500
+press SEL
+tap PLAY
+release SEL
+expect tour 0
+expect playing 1
+tap PLAY
+press SEL
+tap PLAY
+release SEL
+expect playing 1
+expect tour 1
+reboot
+wait 300
+expect tour 0

@@ -21,6 +21,8 @@ shot unread.png
 # the Setup page, with the CPU beside it
 battery 2
 tap GLO
+tap GLO
+tap GLO
 wait 300
 shot setup.png
 listen

@@ -6,10 +6,13 @@
  * Hold SEL for the shortcut card. PLAY acts on press. */
 #include "fastmath.h"
 
-/* the pages, one a layer (a button each); SELECT steps through them in this order */
+/* Keep page IDs stable for saved host scenarios. SELECT follows PAGE_ORDER. */
 enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_NATURE, V_TIMBRE, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup", "Nature", "Timbre"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_LFO, B_ENV};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_GLO, B_GLO};
+static const uint8_t PAGE_ORDER[NVIEWS] = {V_GARDEN,V_TIMBRE,V_NATURE,V_PAD,V_BELLS,V_BASS,V_PULSE,V_SPACE,V_SETUP};
+#define TOUR_MIN_MS 300000u
+#define TOUR_FORCE_MS 598000u
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
@@ -72,6 +75,8 @@ static struct {
     int8_t touched;                    /* the knob turned last (0..3), shown bright for a moment */
     uint32_t touch_until;
     uint32_t frame;
+    uint32_t tour_ms, tour_tick;
+    uint8_t tour;
     uint32_t attack, hit_ms, voice;
     uint8_t full;
     uint32_t sig[3];                   /* what each band shows: redrawn when it changes */
@@ -317,10 +322,14 @@ static void set_mode(int m)
     mark_dirty();
 }
 
-static void set_piece(int i)                    /* the piece playing kept as it is; piece i as it was left */
+static void step_piece(int direction, int automatic)
 {
     ui.rings = 0;
-    project_piece(i);
+    if (ui.tour) en_tour(TOUR_CANCEL);
+    ui.tour_ms = 0;
+    ui.tour_tick = plat_ms();
+    ui.touch_until = 0;
+    project_piece(en_index(proj.piece) + direction);
     project_apply();
     en_seed(plat_ms());
     en_regrow();
@@ -328,7 +337,22 @@ static void set_piece(int i)                    /* the piece playing kept as it 
         ui.msg_until=0;  /* The artwork already identifies the piece in both languages. */
     else say_as("PIECE", piece_name(proj.piece), 0);
     sp_piece();                                  /* a screen reader: the piece with its key and tempo */
-    mark_dirty();
+    if (!automatic) mark_dirty();
+}
+
+/* Count only running transport time, including when MIDI controls playback.
+ * Unsigned subtraction also works across the platform clock's wrap. */
+static void tour_update(void)
+{
+    uint32_t now = plat_ms(), dt = now - ui.tour_tick;
+    ui.tour_tick = now;
+    if (!ui.tour || !en_playing || en_frozen) return;
+    uint32_t before = ui.tour_ms;
+    ui.tour_ms += dt;
+    if (before < TOUR_MIN_MS && ui.tour_ms >= TOUR_MIN_MS) en_tour(TOUR_ARM);
+    if (before < TOUR_FORCE_MS && ui.tour_ms >= TOUR_FORCE_MS) en_tour(TOUR_FORCE);
+    if (ui.tour_ms >= TOUR_MIN_MS && en_tour_done)
+        step_piece(1, 1);
 }
 
 /* ------------------------------------------------------------ buttons --- */
@@ -341,6 +365,10 @@ static void set_view(int v)
 static void button(int b)
 {
     int v;
+    if (b == B_GLO) {
+        set_view(ui.view == V_TIMBRE ? V_NATURE : ui.view == V_NATURE ? V_SETUP : V_TIMBRE);
+        return;
+    }
     for (v = 0; v < NVIEWS; v++)                 /* a page's button: its page */
         if (VIEW_BTN[v] == b) {
             if (temple_mode() && ui.view == v && v == V_BASS) v = V_NATURE;
@@ -376,12 +404,7 @@ static void button(int b)
         en_freeze(!en_frozen);                   /* the engine takes it at its next block */
         break;
     case B_OCTDN: case B_OCTUP:
-        knob_set(P_BOCT, proj.par[P_BOCT] + (b == B_OCTUP ? 1 : -1));
-        {
-            char t[8];
-            en_param_text(P_BOCT, proj.par[P_BOCT], t);
-            say(temple_mode() ? "PLUCK OCTAVE" : "BELL OCTAVE", t);
-        }
+        step_piece(b == B_OCTUP ? 1 : -1, 0);
         break;
     case B_SAVE:
         if (project_save() == 0) {
@@ -427,7 +450,7 @@ static void help_tick(uint32_t btn, uint32_t keys)
     if (!btn || (btn & (btn - 1u)) || keys)
         return;
     for (i = 0; i < NB; i++)
-        if (btn == 1u << i && i != B_PLAY && (i != B_SEL || temple_mode()) && !(ui.btn_used & btn) && now - ui.down_t[i] >= HELP_HOLD &&
+        if (btn == 1u << i && i != B_PLAY && !(ui.btn_used & btn) && now - ui.down_t[i] >= HELP_HOLD &&
             (int32_t)(ui.turn_t - ui.down_t[i]) <= 0) {
             ui.help = (uint8_t)(i + 1);
             ui.btn_used |= btn;                  /* its release now does nothing */
@@ -453,12 +476,29 @@ static void input(void)
             ui.down_t[i] = plat_ms();
             if (i == B_SAVE)
                 ui.reset_done = 0;
-            if (i == B_PLAY)                   /* transport on the press */
+            if ((btn & (1u << B_SEL)) && i == B_PLAY) {
+                ui.btn_used |= m | (1u << B_SEL);
+                ui.help = 0;
+                ui.tour ^= 1;
+                en_tour(TOUR_CANCEL);
+                ui.tour_ms = 0;
+                ui.tour_tick = plat_ms();
+                if (ui.tour && !en_playing) {
+                    sp_tp.playing = 1;
+                    sp_tp.play_t = plat_ms();
+                    en_seed(plat_ms());
+                    en_play(1);
+                }
+                say("TOUR", ui.tour ? "ON" : "OFF");
+            } else if (i == B_PLAY)            /* transport on the press */
                 button((int)i);
         } else if (!(ui.btn_used & m) && i != B_PLAY) {
             button((int)i);
         }
     }
+    /* Both OCT keys together belong to the platform's update shortcut. */
+    const uint32_t oct = (1u << B_OCTDN) | (1u << B_OCTUP);
+    if ((btn & oct) == oct) ui.btn_used |= oct;
     ch = keys ^ ui.keys;
     ui.keys = keys;
     for (i = 0; i < NKEYS; i++)
@@ -481,9 +521,11 @@ static void input(void)
                 say("TEMPO", t);
             }
         } else {
-            int v = (int)ui.view + (e > 0 ? 1 : -1);
-            if (v >= 0 && v < NVIEWS && (v < V_NATURE || temple_mode()))
-                set_view(v);
+            for (int j=0;j<NVIEWS;j++) if (PAGE_ORDER[j]==ui.view) {
+                int next=j+(e>0?1:-1);
+                if (next>=0 && next<NVIEWS) set_view(PAGE_ORDER[next]);
+                break;
+            }
         }
         ui.turn_t = plat_ms();
     }
@@ -494,7 +536,7 @@ static void input(void)
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
         title_skip();
-        set_piece(en_index(proj.piece) + (e > 0 ? 1 : -1));
+        step_piece(e > 0 ? 1 : -1, 0);
         ui.turn_t = plat_ms();
     }
     if ((btn >> B_SAVE & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_SAVE] > RESET_HOLD) {
@@ -507,7 +549,6 @@ static void input(void)
         say("RESET", piece_name(proj.piece));
         mark_dirty();
     }
-    if (ui.view >= V_NATURE && !temple_mode()) set_view(ui.view == V_NATURE ? V_BASS : V_PAD);
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
             title_skip();
@@ -918,8 +959,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_SEL:
-        L("ENV TWICE: TIMBRE"); L("LFO TWICE: NATURE");
-        L("HOME + SELECT: TEMPO"); L("ALGO: MODE"); break;
+        L("GLO: TIMBRE"); L("GLO TWICE: NATURE");
+        L("SEL + PLAY: TOUR 5-10 MIN"); L("OCT- / OCT+: PREV / NEXT"); break;
     case B_HOME:
         if (temple_mode()) {
             L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -927,26 +968,25 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:
         if (temple_mode()) {
-            L("WIND / TIMBRE"); L("TAP AGAIN TO PICK VOICES"); L("WIND, PLUCK, LOW, STRIKE");
+            L("WIND"); L("LEVEL, SWELL, BRIGHT, COLOUR"); L("GLO: TIMBRE");
         } else { L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); }
         break;
     case B_ARP: L(temple_mode() ? (proj.par[P_PLUCK] ? "GEOMUNGO" : "GAYAGEUM") : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO:
         if (temple_mode()) {
-            L(proj.par[P_BOW] ? "AJAENG / NATURE" : "BASS / NATURE");
-            L("TAP AGAIN FOR NATURE");
-            L("EAVES, STREAM, LEAVES, BARAM");
+            L(proj.par[P_BOW] ? "AJAENG" : "BASS");
+            L("LEVEL, OCTAVE, GLIDE, BARAM"); L("GLO TWICE: NATURE");
         } else {
             L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH");
         }
         break;
     case B_SEQ: L(temple_mode() ? "JING / CHIMES" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
+    case B_GLO: L("GLO: TIMBRE"); L("WIND, PLUCK, LOW, STRIKE"); L("GLO TWICE: NATURE"); L("EAVES, STREAM, LEAVES, BARAM"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
-    case B_OCTDN: L(temple_mode() ? "PLUCK AN OCTAVE DOWN" : "THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
-    case B_OCTUP: L(temple_mode() ? "PLUCK AN OCTAVE UP" : "THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
+    case B_OCTDN: L("PREVIOUS PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
+    case B_OCTUP: L("NEXT PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL 9 PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
     default: break;
     }
@@ -1049,6 +1089,7 @@ static void draw_knobs(void)
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)knob_get(view_knob(ui.view, i)));
     h = hash(hash(h, ui.rings),proj.piece);
+    if (ui.tour) h=hash(h,1u+ui.tour_ms/1000u);
     if (full_art() && ui.view==V_GARDEN) {
         h=hash(h,proj.pool);
         h=hash(h,proj.par[P_ROOT] | ((uint32_t)proj.par[P_MODE]<<8));
@@ -1061,8 +1102,8 @@ static void draw_knobs(void)
     ui.sig[2] = h;
     cv_begin(240, KNB_H, K_BG);
     if (temple_mode()) {
-        static const char *const hint[] = {"HOLD SEL  HELP", "ENV > TIMBRE", "OCT - / +",
-            "LFO > NATURE", "SEQ", "FX", "GLO", "LFO > LOW", "ENV > WIND"};
+        static const char *const hint[] = {"HOLD SEL  HELP", "GLO > TIMBRE", "ARP",
+            "GLO x2 > NATURE", "SEQ", "FX", "GLO", "GLO x2", "GLO > NATURE"};
         const char *tip = hint[ui.view];
         cv_rect(0, 0, 240, 15, K_PANEL);
         if (full_art() && ui.view==V_GARDEN) {
@@ -1073,6 +1114,14 @@ static void draw_knobs(void)
             char name[16];
             caps(name,view_name(ui.view),sizeof name);
             cv_text(7,1,&FONT_XS,name,K_ACC);
+        }
+        if (ui.tour && ui.view==V_GARDEN) {
+            unsigned seconds=ui.tour_ms/1000;
+            char clock[]="TOUR 0:00";
+            clock[5]+=(char)(seconds/60%10);
+            clock[7]+=(char)(seconds/10%6);
+            clock[8]+=(char)(seconds%10);
+            cv_text(89,1,&FONT_XS,clock,K_PAD);
         }
         if (now_touch && ui.touched >= 0) {
             char num[] = "K1";
@@ -1159,6 +1208,7 @@ static void leds(void)
 {
     uint32_t b = 0, k = 0, i, ap = pool_abs();
     b |= 1u << VIEW_BTN[ui.view];
+    if (ui.tour) b |= 1u << B_SEL;
     if (en_playing)
         b |= 1u << B_PLAY;
     if (en_frozen)
@@ -1317,6 +1367,7 @@ static void sp_page(int all)
         sp_int((uint32_t)proj.par[P_TEMPO]);
     }
     sp_cat(sp_tp.playing ? ", growing" : ", resting");
+    if (ui.tour) sp_cat(", tour on");
     if (ui.dirty)
         sp_cat(", not saved yet");
     if (ui.view == V_SETUP) {
@@ -1606,12 +1657,8 @@ static void speak_dump(void)
         msg_text("MODE", EN_MODE_NAME[x], t);
         sp_print("MSG", t);
     }
-    for (x = -2; x <= 2; x++) {
-        char o[8];
-        en_param_text(P_BOCT, x, o);
-        msg_text("BELL OCTAVE", o, t);
-        sp_print("MSG", t);
-    }
+    sp_print("MSG", "TOUR ON");
+    sp_print("MSG", "TOUR OFF");
     for (x = 30; x <= 120; x += 45) {
         char o[8];
         itoa_u((uint32_t)x, o);
@@ -1650,6 +1697,7 @@ void ui_init(void)
 void ui_frame(void)
 {
     input();
+    tour_update();
     autosave();
     /* Age attacks even while the title or a help card covers the landscape. */
     uint32_t event=en_attack;

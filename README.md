@@ -64,10 +64,13 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | Control | Function | 기능 |
 |---|---|---|
 | HOME K1–K4 | Ornament depth, space, rhythmic feel, reverb | 시김새, 여백, 장단, 울림 |
-| ENV ×2 / LFO ×2 | From HOME, select instruments / mix nature sounds | HOME에서 악기 선택 / 자연음 믹서 |
+| SELECT | From HOME, turn right once for Timbre, twice for Nature | HOME에서 오른쪽 한 칸은 악기, 두 칸은 자연음 |
+| GLO | From HOME, tap once for Timbre, twice for Nature | HOME에서 한 번은 악기 선택, 두 번은 자연음 믹서 |
 | ALGORITHM | Select Pyeongjo, Gyemyeon, Menari or Yukja | 평조, 계면조, 메나리, 육자배기 선택 |
 | Keys | Edit the note pool | 중심음을 유지하며 허용음 편집 |
-| EDIT | Request a new phrase | 다음 마디에 새 문장 시작 |
+| EDIT | Request a new phrase on the next bar | 다음 마디에 새 악구 요청 |
+| SEL + PLAY | Toggle the tour. Each piece plays for 5–10 minutes | 곡당 5~10분 자동 투어 켜기·끄기 |
+| OCT− / OCT+ | Previous / next piece. Hold for help | 이전 곡 / 다음 곡. 길게 누르면 도움말 |
 | PLAY / REC | Play or rest / freeze | 재생·쉼 / 패드와 잔향 유지 |
 | PRESETS | Cycle through nine pieces | 아홉 작품 순환 |
 

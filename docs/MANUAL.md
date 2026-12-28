@@ -55,12 +55,29 @@ HOME에서 K2를 올리면 쉼이 길어집니다. LFO를 두 번 눌러 K1으�
 | HOME K1–K4 | 시김새, 여백, 장단, 울림 | Ornament depth, space, rhythmic feel, reverb |
 | ENV / ENV ×2 | 관악기 / 네 파트의 악기 선택 | Wind / Timbre for all four parts |
 | LFO / LFO ×2 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / Eaves, Stream, Leaves, master ambience |
-| ARP / SEQ / FX / GLO | 현, 타악, 공간, 설정 | Plucked strings, percussion, effects, setup |
+| ARP / SEQ / FX | 현, 타악, 공간 | Plucked strings, percussion, effects |
+| GLO | HOME에서 한 번은 악기 선택, 두 번은 자연음 | From HOME, tap once for Timbre or twice for Nature |
+| EDIT | 다음 마디에 새 악구 요청 | Request a new phrase at the next bar |
+| OCT− / OCT+ | 이전 곡 / 다음 곡. 0.9초 이상 누르면 도움말만 표시 | Previous / next piece. Hold for 0.9 s for help only |
 | SEL / HOME + SELECT | SEL 0.9초 누르기 / HOME 누르고 SELECT 회전 | Hold SEL for 0.9 s for shortcuts / hold HOME and turn SELECT for tempo |
 | PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
 | SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
 
-![산문 화면 · Sanmun display](img/v071/gong.png)
+### v0.8.18 조작과 자동 투어 · Controls and automatic tour
+
+HOME에서 SELECT를 오른쪽으로 한 칸 돌리면 Timbre, 두 칸 돌리면 Nature입니다. 이어서 관악기, 현악기, 저음, 타악기, 공간, 설정 순입니다. OCT−와 OCT+로는 옥타브가 바뀌지 않습니다. 발현악기 옥타브는 ARP 화면의 K4에서 조절하세요.
+
+**EN** · From HOME, turn SELECT right for Timbre, Nature, wind, strings, low voice, percussion, space and setup, in that order. OCT− and OCT+ now navigate pieces. Use ARP K4 for the plucked instrument octave.
+
+SEL을 누른 채 PLAY를 짧게 누르면 현재 곡부터 투어가 시작됩니다. 정지 상태라면 연주도 시작합니다. HOME에는 현재 곡의 투어 경과 시간이 표시됩니다. 5분이 지나면 다음 악구 끝에서 2초간 소리를 줄인 뒤 OCT+ 방향으로 넘어갑니다. 악구가 끝나지 않아도 9분 58초에 감쇠를 시작합니다. 서울 다음에는 산문으로 돌아옵니다. PRESETS나 OCT−, OCT+로 직접 이동하면 시간을 처음부터 셉니다.
+
+**EN** · Hold SEL and tap PLAY to start touring from the current piece, starting playback if stopped. HOME shows elapsed tour time for this piece. After five minutes, the next phrase ending triggers a two-second fade, starting no later than 9:58. The tour advances in the OCT+ direction, wrapping from Seoul to Sanmun. PRESETS or either OCT button resets the timer.
+
+PLAY로 정지하거나 REC로 고정하면 투어 시간도 멈춥니다. SEL을 누른 채 PLAY를 다시 누르면 현재 연주 상태를 유지하며 투어만 종료합니다. 자동 전환은 저장을 요청하지 않으며 전원을 다시 켜면 투어는 꺼집니다.
+
+**EN** · Stopping with PLAY or freezing with REC pauses the timer. Hold SEL and tap PLAY again to exit the tour without changing playback. Automatic transitions do not request a save. Tour mode is off after reboot.
+
+![산문 화면 · Sanmun display](img/v0816/Sanmun.png)
 
 ## 원작 안내 · Original AMB-1
 

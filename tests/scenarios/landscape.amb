@@ -55,6 +55,8 @@ wait 1100
 shot hint.png
 release ENV
 tap GLO
+tap GLO
+tap GLO
 wait 1800
 shot settings.png
 
@@ -62,7 +64,7 @@ tap HOME
 press SEL
 wait 1100
 shot shortcuts.png
-said SEL button. ENV TWICE: TIMBRE
+said SEL button. GLO: TIMBRE
 release SEL
 expect view 0
 expect dirty 0

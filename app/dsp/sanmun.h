@@ -598,6 +598,7 @@ static void bamboo_tick(int base, int space)
         temple.clearing = 1;
         temple.pos = 0;
         temple.phrase++;
+        if (tour_request == TOUR_ARM) tour_request = TOUR_FORCE;
         temple.row = (row + 1) % 4;
         if (row == 0 && frand() < evolve * .5f) temple.row = 2;
         if (par[P_BELLS] && row == 2) gayageum_pick(temple_note(2, base), .53f);
@@ -728,6 +729,7 @@ static void temple_tick(void)
         break;
     case SAN_TAIL:
         temple.phrase++;
+        if (tour_request == TOUR_ARM) tour_request = TOUR_FORCE;
         temple.row = frand() < evolve ? irand(4) : (int)((temple.phrase + (unsigned)deg) % 4);
         temple.stage = space >= 30 && ((temple.phrase & 1u) || space >= 75)
                      ? SAN_CLEARING : SAN_JING;

@@ -98,4 +98,5 @@ static void collection_tick(int base, int space)
     }
     temple.pos = 0;
     temple.phrase++;
+    if (tour_request == TOUR_ARM) tour_request = TOUR_FORCE;
 }

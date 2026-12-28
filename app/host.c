@@ -17,6 +17,10 @@ int app_expect(const char *what, int *got)
         g = ui.title_level;
     else if (!strcmp(what, "playing"))
         g = en_playing;
+    else if (!strcmp(what, "tour"))
+        g = ui.tour;
+    else if (!strcmp(what, "tour_ms"))
+        g = (int)ui.tour_ms;
     else if (!strcmp(what, "frozen"))
         g = en_frozen;
     else if (!strcmp(what, "view"))
