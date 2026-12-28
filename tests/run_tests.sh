@@ -28,6 +28,8 @@ run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promoti
     -o $OUT/amb_test tests/host/amb_test.c -lm && $OUT/amb_test"
 run sanjo sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp/dsp -Ibase/include \
     -o $OUT/sanjo_test tests/host/sanjo_test.c -lm && $OUT/sanjo_test"
+run takes sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp/dsp -Ibase/include \
+    -o $OUT/take_test tests/host/take_test.c -lm && $OUT/take_test"
 PKG="${SANJO_PACKAGE:-$B/sanjo.fwsc}"
 if [ -f "$PKG" ]; then
     run title-screen "$PY" tools/title_build.py --test-screen "$OUT"
@@ -48,7 +50,12 @@ fi
 for s in tests/scenarios/*.amb; do
     n=$(basename "$s" .amb)
     mkdir -p "$B/scenarios/$n"
-    run "scenario-$n" $B/host/sanjo_host "$s" "$B/scenarios/$n"
+    # These two timelines inspect specific instruments at fixed times.
+    if [ "$n" = landscape ] || [ "$n" = first ]; then
+        run "scenario-$n" env SANJO_REFERENCE=1 $B/host/sanjo_host "$s" "$B/scenarios/$n"
+    else
+        run "scenario-$n" $B/host/sanjo_host "$s" "$B/scenarios/$n"
+    fi
 done
 run cover-logo sh -c 'cd "$1" && test -s Boot.png && test -s Cover.png &&
     ! cmp -s Boot.png Cover.png && cmp Cover.png Held.png' sh "$B/scenarios/cover"

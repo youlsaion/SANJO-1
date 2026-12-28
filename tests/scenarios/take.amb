@@ -1,0 +1,50 @@
+wait 3300
+listen
+press SEL
+tap EDIT
+release SEL
+wait 300
+expect piece 0
+expect playing 1
+expect dirty 0
+said NEW TAKE #1
+shot NewTake.png
+press SEL
+spin K2 25
+release SEL
+wait 300
+expect par5 60
+expect par29 50
+expect dirty 1
+said EVOLVE 60
+shot Evolve.png
+tap SAVE
+reboot
+wait 3200
+expect par5 60
+tap PLAY
+expect playing 0
+press SEL
+tap EDIT
+release SEL
+wait 400
+expect playing 1
+expect dirty 0
+press SEL
+tap PLAY
+release SEL
+wait 2900
+expect tour 1
+press SEL
+tap EDIT
+release SEL
+wait 200
+expect tour 1
+expect tour_ms <500
+expect piece 0
+expect par5 60
+expect dirty 0
+press EDIT
+wait 1100
+shot EditHelp.png
+release EDIT

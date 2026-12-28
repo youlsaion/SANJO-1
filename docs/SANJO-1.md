@@ -53,9 +53,9 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 ## 버전별 로드맵 · Roadmap
 
-**현재 릴리스는 [v0.8.9 아홉 풍경](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.9)입니다.** [작품별 안내와 검증 범위](RELEASE-0.8.9.md)를 참고하세요.
+정식판은 [v0.8.23](RELEASE-0.8.23.md)입니다. [v0.9.0~v0.9.6 개발 기록](TAKES.md)에서 작품별 변주, 새 연주 단축키와 PC 검증 범위를 확인하세요. 실기 베타는 별도 단계로 남습니다.
 
-**EN** · The current release is v0.8.9. See the [track guide and validation scope](RELEASE-0.8.9.md).
+**EN** · See [stable v0.8.23](RELEASE-0.8.23.md) and the [v0.9.0–v0.9.6 development log](TAKES.md) for musical changes, shortcuts and PC checks. Hardware validation remains separate.
 
 ### v0.8.9까지의 개발 이력 · Version history
 

@@ -30,6 +30,7 @@ static void collection_tick(int base, int space)
         float shower = temple.yard.flow;
         int d = line[i];
         if (i == 1 && frand() < evolve) d = 4;
+        d = contour_degree(d, i, 5);
         gayageum_pick(temple_note(d, base - 12), i == 0 ? .98f : .67f + .18f * frand());
         temple.wait = step + irand(4) + (int)(shower * 6);
         if (i < 4 && !(i == 2 && shower > .62f)) { temple.pos++; return; }
@@ -43,8 +44,11 @@ static void collection_tick(int base, int space)
         static const uint8_t beats[] = {5,3,4,3,6,5};
         temple.degree = degrees[i];
         if (i == 3 && frand() < evolve) temple.degree = 2;
+        temple.degree = contour_degree(temple.degree, i, 6);
+        if (!(i & 1)) remember_call(temple.degree, beats[i] * step);
+        else if (i != 5) temple.degree = answer_degree(temple.degree, 0);
         jing_strike(i & 1 ? .76f : .92f);
-        temple.wait = beats[i] * step - 1;
+        temple.wait = breath_length(beats[i] * step, i) - 1;
         if (i < 5) { temple.pos++; return; }
         temple.wait += rest;
         break;
@@ -58,15 +62,21 @@ static void collection_tick(int base, int space)
         }
         int d = fall[i];
         if (i == 1 && frand() < evolve) d = 4;
+        d = contour_degree(d, i, 5);
         bass_to((par[P_ROOT] + steps[d % nsteps]) % 12);
         temple.wait = (i == 4 ? 10 : 6) * step + irand(5);
-        if (i == 1 || i == 4) ajaeng_cue(0);
+        if (i == 1 || i == 4) {
+            if (take.active && par[P_BARAM] && par[P_STREAM] &&
+                temple.yard.sea_phase < 131072u)
+                temple.wait += 4;
+            else ajaeng_cue(0);
+        }
         temple.pos++;
         return;
     }
     case EN_SNOW:
         if (!i) {
-            eave_strike(&temple.yard, .41f);
+            eave_strike(&temple.yard, take.active ? .29f + .16f * temple.yard.gust : .41f);
             temple.yard.rest = 4900;
             temple.pos = 1;
             temple.wait = 9 + rest + irand(9);
@@ -86,9 +96,13 @@ static void collection_tick(int base, int space)
             break;
         }
         int j = i > 6 ? i - 1 : i;
-        int length = beats[j % 6] * step;
+        int length = breath_length(beats[j % 6] * step, j);
         int d = notes[j];
         if (j == 3 && frand() < evolve) d = 5;
+        d = contour_degree(d, j % 6, 6);
+        if (j < 6) remember_call(d, length);
+        else if (j < 9) d = answer_degree(d, j - 6);
+        if (j >= 6 && take.long_call && take.reply && length > 2) --length;
         daegeum_note(temple_note(d, base), length);
         temple.flute.gate *= j % 3 ? .79f : .96f;
         temple.wait = length - 1;

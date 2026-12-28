@@ -14,7 +14,7 @@ typedef struct {
 } bank_t;
 
 typedef struct {
-    uint32_t random, frames;
+    uint32_t random, frames, sea_phase;
     int weather, flutter, drops, rest, echo;
     unsigned slot;
     float eaves, stream, leaves;
@@ -68,6 +68,8 @@ static void courtyard_tick(courtyard_t *a, int quiet)
         /* Let the first gust develop during the opening gong tail. */
         if (!a->frames) a->weather += 1610;
         a->target = a->frames == 0 ? 0.84f : 0.08f + 0.92f * field_rand(a);
+        a->weather -= 100 * take.weather;
+        a->target = fm_clampf(a->target + .075f * (float)take.weather, .04f, 1);
         a->drift = field_rand(a) - 0.5f;
     }
     if (--a->flutter <= 0) {
@@ -81,7 +83,8 @@ static void courtyard_tick(courtyard_t *a, int quiet)
      * briefly increases the density of bubbles at the rocks. */
     if (--a->rush <= 0) {
         a->rush = 45 + (int)(field_rand(a) * 310);
-        a->swell = field_rand(a);
+        a->swell = fm_clampf(field_rand(a) + .08f * (float)take.weather, 0, 1);
+        if (take.active && score == EN_SEA) a->rush += 320 + 90 * take.weather;
     }
     a->flow += 0.014f * (a->swell - a->flow);
     a->spray *= 0.92f;
@@ -123,6 +126,10 @@ static void courtyard_tick(courtyard_t *a, int quiet)
     if (!a->rest && quiet && a->gust > 0.54f && field_rand(a) < 0.014f) {
         eave_strike(a, 0.16f + 0.23f * a->gust + 0.10f * field_rand(a));
         a->rest = 2950 + (int)(field_rand(a) * 3700);
+        if (take.active && par[P_EAVES] && par[P_BARAM]) {
+            take.chime_reply = 1;
+            a->rest -= 440 * take.weather;
+        }
         float bounce = field_rand(a);
         if (bounce < 0.62f || a->gust > 0.74f) {
             a->echo = 98 + (int)(bounce * 158);
@@ -170,7 +177,8 @@ static void courtyard_mix(courtyard_t *a)
         if (score == EN_SEA) {
             /* sine() takes nonnegative turns. Wrap the lagging bank
              * before interpolation, also on each 2^19-frame rollover. */
-            float phase = (float)(a->frames & 0x7ffffu) / 524288 + side * .045f;
+            uint32_t phase_frames = take.active ? a->sea_phase : a->frames;
+            float phase = (float)(phase_frames & 0x7ffffu) / 524288 + side * .045f;
             float wave = sine(phase < 0 ? phase + 1.0f : phase);
             b->current *= 1.10f + .72f * wave;
         }
@@ -213,6 +221,8 @@ static inline void courtyard_sample(courtyard_t *a, unsigned j, float level, int
     if (!(a->frames & 127u)) {
         courtyard_tick(a, quiet && level > 0);
         courtyard_mix(a);
+        if (take.active && score == EN_SEA)
+            a->sea_phase = (a->sea_phase + (unsigned)(128 + 12 * take.weather)) & 0x7ffffu;
     }
     a->frames++;
     float left = 0, right = 0, bell = 0;

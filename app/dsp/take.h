@@ -1,0 +1,143 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Private to amb.c. Composition never consumes the noise, bow or field streams.
+ * A take lives in RAM only. Zero-initialised state preserves unseeded DSP probes. */
+#pragma once
+
+static uint32_t take_seed;
+static uint8_t previous_intro[EN_NPIECES];
+static struct {
+    uint32_t random;
+    int active, character, intro, space, strength;
+    int variant, stretch;
+    int memory[3], heard, reply, long_call;
+    uint32_t frames;
+    int curve, arc;
+    int weather, chime_reply;
+    float base_hand;
+    unsigned phrase;
+    float hand;
+} take;
+
+static uint32_t take_roll(void)
+{
+    uint32_t x = take.random;
+    x ^= x << 13;
+    x ^= x >> 17;
+    return take.random = x ^ (x << 5);
+}
+
+static int choose(int count)
+{
+    return (int)((take_roll() >> 8) % (unsigned)count);
+}
+
+static void take_begin(void)
+{
+    /* Weighted character from still (0) to intense (4), in menu order. */
+    static const uint8_t voices[EN_NPIECES][6] = {
+        {0,1,1,2,2,3}, {1,2,2,3,3,4}, {0,0,0,1,1,2},
+        {0,0,1,1,1,2}, {0,1,1,2,2,3}, {0,1,1,2,2,3},
+        {1,2,2,3,3,4}, {0,1,1,2,2,3}, {1,2,3,3,4,4}
+    };
+    int slot = en_index(score);
+    take.active = take_seed && par[P_EVOLVE] > 0;
+    take.random = take_seed ^ (0x9e3779b9u * (unsigned)(slot + 1));
+    if (!take.random) take.random = 1u;
+    take.strength = take.active ? par[P_EVOLVE] : 0;
+    take.intro = take.space = 0;
+    take.hand = 1;
+    take.frames = take.arc = 0;
+    take.weather = take.chime_reply = 0;
+    take.variant = take.stretch = 0;
+    take.phrase = ~0u;
+    take.heard = take.reply = take.long_call = 0;
+    if (!take.active) return;
+    take_roll();
+    take.character = voices[slot][choose(6)];
+    int mood = take.character - 2;
+    take.space = (-mood * 9 + choose(11) - 5) * take.strength / 65;
+    take.hand = 1 + .0017f * (float)(mood * take.strength);
+    take.intro = choose(4);
+    if (previous_intro[slot] == take.intro + 1)
+        take.intro = (take.intro + 1 + choose(3)) % 4;
+    if (take.strength < 30 && choose(30) >= take.strength) take.intro = 0;
+    take.base_hand = take.hand;
+    take.curve = choose(4);
+    take.weather = choose(5) - 2;
+}
+
+/* Five minutes of running audio. Common endpoints let consecutive forms
+ * join without a jump. Update expression only at event boundaries. */
+static void take_shape(void)
+{
+    static const int8_t form[4][6] = {
+        {-6,-3, 3, 9, 4,-6}, {-6,7,-4, 6, 8,-6},
+        {-6,-8,-5,-9,-4,-6}, {-6,9, 5, 1,-4,-6}
+    };
+    if (!take.active) return;
+    const uint32_t minute = 60u * EN_SR;
+    if (take.frames >= minute * 5u) {
+        take.frames %= minute * 5u;
+        take.curve = (take.curve + 1 + choose(3)) % 4;
+    }
+    unsigned i = take.frames / minute;
+    int fraction = (int)((take.frames % minute) / (uint32_t)EN_SR);
+    const int8_t *a = form[take.curve];
+    take.arc = (a[i] * (60-fraction) + a[i+1] * fraction) * take.strength / 3000;
+    take.hand = take.base_hand * (1 + .018f * (float)take.arc);
+}
+
+/* Choose a contour once, never independently per note. Keep both ends
+ * intact, particularly the falling Menari cadence and Yukja bend. */
+static void take_phrase(unsigned phrase)
+{
+    if (!take.active || take.phrase == phrase) return;
+    /* Presets may reset the synth several times before the first audible tick. */
+    if (take.phrase == ~0u) previous_intro[en_index(score)] = (uint8_t)(take.intro + 1);
+    take.phrase = phrase;
+    int old = take.variant;
+    take.variant = choose(100) < take.strength + take.arc ? 1 + choose(3) : 0;
+    if (old && take.variant == old) take.variant = 1 + old % 3;
+    take.stretch = choose(3) - 1;
+}
+
+static int contour_degree(int d, int i, int count)
+{
+    static const int8_t turns[4][3][3] = {
+        {{1,1,0},{-1,0,1},{0,1,-1}},
+        {{1,0,-1},{-1,-1,0},{1,0,1}},
+        {{1,1,0},{0,1,0},{-1,0,0}},
+        {{0,1,-1},{1,0,0},{-1,1,0}}
+    };
+    int m = par[P_MODE] - MODE_PYEONGJO;
+    if (!take.variant || (unsigned)m >= 4 || i <= 0 || i >= count-1) return d;
+    if (m >= 2 && i >= count-2) return d;
+    int v = d + turns[m][take.variant-1][(i-1)%3];
+    return v < 0 || v > 5 ? d : v;
+}
+
+static int breath_length(int ticks, int i)
+{
+    if (ticks < 3 || !take.active) return ticks;
+    return ticks + (i & 1 ? -take.stretch : take.stretch);
+}
+
+/* Remember degrees rather than absolute pitches. An answer can quote,
+ * reflect, or leave the caller's cadence alone. */
+static void remember_call(int degree, int ticks)
+{
+    if (!take.active) return;
+    take.memory[2] = take.memory[1];
+    take.memory[1] = take.memory[0];
+    take.memory[0] = degree;
+    if (take.heard < 3) ++take.heard;
+    take.long_call = ticks >= 6;
+    take.reply = choose(100) < take.strength + take.arc ? 1 + choose(3) : 0;
+}
+
+static int answer_degree(int original, int i)
+{
+    if (!take.reply || i >= take.heard) return original;
+    int d = take.memory[i] % 5;
+    return take.reply == 1 ? d : take.reply == 2 ? 4-d : original;
+}

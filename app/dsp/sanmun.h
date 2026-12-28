@@ -93,6 +93,20 @@ static void temple_reset(void)
     temple.yard.rest = 1250;
     temple.gong_age = 30.0f;
     temple.stage = SAN_JING;
+    take_begin();
+    if (take.active) {
+        temple.seed = take_roll();
+        temple.rosin = take_roll();
+        temple.yard.random = take_roll();
+        if (score == EN_SEA) temple.yard.sea_phase = take_roll() & 0x7ffffu;
+        temple.wait = take.intro == 3 ? 4 + choose(10) : choose(4);
+        if (score == EN_BAMBOO || score == EN_SEOUL || !score)
+            temple.row = take.intro;
+        if (score == EN_SNOW && take.intro == 1) temple.pos = 1;
+        if (score == EN_RAIN || score == EN_SEA) temple.pos = take.intro % 3;
+        if (score == EN_PALACE) temple.pos = take.intro;
+        if (score == EN_RIVER) temple.pos = take.intro == 2 ? 7 : take.intro;
+    }
 }
 
 /* Two near-unisons in the lower modes beat independently. The short,
@@ -279,7 +293,7 @@ static void silk_pluck(int note, float velocity, int flick)
     }
     s->depth = (mode == MODE_PYEONGJO ? 0.52f : 1.0f) * (0.88f + 0.12f * r)
              * (0.65f + 0.35f * velocity);
-    s->hand = 0.01f * (float)par[P_SIGIMSAE];
+    s->hand = fm_minf(1, take.hand * .01f * (float)par[P_SIGIMSAE]);
     s->rate = 2.6f + 1.35f * r;
     s->lag = silk_delay(s, 0);
     /* A displaced string plus a narrow travelling release pulse. Keep
@@ -318,7 +332,7 @@ static inline float silk_sample(silk_t *s, float hiss)
     }
     if (!(s->age & 31u)) {
         float t = (float)s->age / EN_SR;
-        s->hand += 0.055f * (0.01f * (float)par[P_SIGIMSAE] - s->hand);
+        s->hand += 0.055f * (fm_minf(1, take.hand * .01f * (float)par[P_SIGIMSAE]) - s->hand);
         float goal = silk_delay(s, t) - s->period * 0.038f * s->attack;
         s->lag_step = (goal - s->lag) / 32.0f;
     }
@@ -404,7 +418,7 @@ static void daegeum_note(int note, int length)
 static void flute_control(flute_t *f, float dt)
 {
     float t = f->age, left = f->duration - t;
-    float depth = (float)par[P_SIGIMSAE] * 0.01f;
+    float depth = fm_minf(1, take.hand * (float)par[P_SIGIMSAE] * .01f);
     f->depth += (depth - f->depth) * fm_minf(1.0f, dt * 32);
     f->pitch += (f->target - f->pitch) * fm_minf(1.0f, dt * (36.0f + 18.0f * f->gate));
     f->slow += dt * 0.53f;
@@ -472,7 +486,9 @@ static inline float flute_sample(flute_t *f, float hiss)
  * The scale may be edited down to three notes during a phrase. */
 static int temple_note(int degree, int base)
 {
-    return base + steps[degree % nsteps] + 12 * (degree / nsteps);
+    int note = base + steps[degree % nsteps] + 12 * (degree / nsteps);
+    while (note > 90) note -= 12;
+    return note;
 }
 
 static void temple_next(void)
@@ -498,14 +514,15 @@ static void silk_answer(int base)
         {{4,3,2,1,0}, {3,2,1,2,0}, {2,3,2,1,0}},
         {{0,1,3,2,1}, {4,3,2,1,0}, {1,3,2,1,0}}
     };
-    int density = par[P_DENSITY];
+    int density = par[P_DENSITY] + take.arc;
     int mode = par[P_MODE];
     int i = temple.response;
     temple.repeats = 0;
     if (!i) {
-        int variant = temple.answer ? (temple.motif + 1 + irand(2)) % 3 : 0;
+        int variant = temple.answer ? (temple.motif + 1 + irand(2)) % 3 : take.intro % 3;
         temple.motif = variant;
         temple.count = density < 20 ? 2 : density < 60 ? 4 : 5;
+        if (take.long_call && take.reply && temple.count > 2) temple.count -= 2;
         temple.roll_at = density < 20 || (temple.answer && irand(100) >= density + 30)
                        ? -1 : (variant == 1 ? 0 : 1);
         temple.answer++;
@@ -513,9 +530,11 @@ static void silk_answer(int base)
     int last = i == temple.count - 1;
     int index = last ? 4 : i;
     int degree = line[mode - MODE_PYEONGJO][temple.motif][index];
+    degree = contour_degree(degree, i, temple.count);
     /* Answer the caller in a different register. Store scale degrees so
      * a pool or root edit during the breath cannot leave a stale note. */
     if (!i && temple.pos) degree = temple.degree % nsteps;
+    if (!last) degree = answer_degree(degree, i);
     /* Leave a mid-sentence answer open, saving the tonic for the wind. */
     if (last && temple.form == WIND_SPLIT && temple.pos)
         degree = mode == MODE_YUKJA ? 2 : 1;
@@ -552,7 +571,7 @@ static void silk_answer(int base)
         };
         int gap = temple.rhythm ? spacing[temple.rhythm][i]
                   : (!i ? 3 + irand(2) : i == temple.count - 2 ? 3 : 2);
-        temple.answer_wait = gap - 1 + (int)(swing * 3);
+        temple.answer_wait = breath_length(gap, i) - 1 + (int)(swing * 3);
     }
 }
 
@@ -619,6 +638,8 @@ static void bamboo_tick(int base, int space)
         int pulse = par[P_JANGDAN];
         length += pulse ? 3 - 2 * pulse : irand(5) - 2;
     }
+    degree = contour_degree(degree, i, count[row]);
+    length = breath_length(length, i);
     daegeum_note(temple_note(degree, base), length);
     temple.flute.gate *= (i + 1 == count[row]) ? .70f : row == 1 ? .98f : .86f;
     temple.wait = length - 1;
@@ -641,14 +662,26 @@ static void temple_tick(void)
         temple.wait--;
         return;
     }
+    take_shape();
+    take_phrase(temple.phrase);
+    if (take.chime_reply && (temple.stage == SAN_CLEARING || temple.stage == SAN_JING)) {
+        take.chime_reply = 0;
+        if (par[P_BELLS] && temple.phrase && !score && choose(3) == 0) {
+            gayageum_pick(temple_note(2, 48 + par[P_ROOT]), .49f);
+            temple.wait = 5;
+            return;
+        }
+    }
     int base = 60 + par[P_ROOT];
     if (base > 67) base -= 12;
-    int space = (int)fm_clampf((float)par[P_YEOBAEK] - 14 * arcm, 0, 100);
+    int space = (int)fm_clampf((float)(par[P_YEOBAEK] + take.space - take.arc) - 14 * arcm, 0, 100);
     if (score >= EN_RIVER && score <= EN_MOON) {
         collection_tick(base, space);
         return;
     }
     if (score == EN_BAMBOO) {
+        if (take.active && par[P_BARAM] && par[P_LEAVES] && temple.yard.gust > .65f)
+            space += 20;
         bamboo_tick(base, space);
         return;
     }
@@ -666,6 +699,12 @@ static void temple_tick(void)
         if (score == EN_SEOUL) {
             temple.hinge = 2;
             if (!(temple.phrase & 1u)) temple.form = WIND_SPLIT;
+        }
+        if (!temple.phrase && take.intro == 1 && par[P_BELLS]) temple.form = SILK_FIRST;
+        if (!temple.phrase && take.intro == 2 && par[P_PAD]) {
+            temple.form = WIND_FULL;
+            temple.stage = SAN_BREATH;
+            break;
         }
         temple.stage = temple.form == SILK_FIRST ? SAN_REPLY : SAN_BREATH;
         temple.pos = 0;
@@ -699,10 +738,13 @@ static void temple_tick(void)
                    (temple.form == WIND_SPLIT && i == -temple.hinge);
         if (temple.form == WIND_SPLIT && !temple.row && style &&
             par[P_MODE] < MODE_MENARI && i == 4) d = 2;
+        d = contour_degree(d, i, 6);
         if (echo) d = temple.degree % nsteps;
         temple.degree = d;
         int length = spans[style][i] + (style ? 0 : irand(3) - 1);
         if (par[P_MODE] == MODE_MENARI && i == 4) length = 2;
+        length = breath_length(length, i);
+        remember_call(d, length);
         daegeum_note(temple_note(d, base), length);
         temple.flute.gate *= accent[style][i] * (echo ? .84f : 1);
         temple.wait = length - 1;
@@ -712,7 +754,9 @@ static void temple_tick(void)
     case SAN_REPLY:
         /* Always play the first exchange. Later rests omit a whole reply,
          * never interrupt a roll or a cadence. */
-        if (temple.form == WIND_FULL && !temple.response && space > 55 && irand(100) < space - 55) {
+        if (temple.form == WIND_FULL && !temple.response &&
+            ((space > 55 && irand(100) < space - 55) ||
+             (temple.phrase && take.reply == 3 && space > 35))) {
             temple.stage = SAN_TAIL;
         } else {
             silk_answer(base);
@@ -799,6 +843,7 @@ static void render_temple(uint32_t n)
     float air = en_playing && !en_frozen ? 0.005f * (float)par[P_BARAM] : 0;
     if (!par[P_EAVES] && !par[P_STREAM] && !par[P_LEAVES]) air = 0;
     if (!quiet) air *= score == EN_BAMBOO ? 0.30f : 0.44f;
+    if (take.arc > 0) air *= 1 - .012f * (float)take.arc;
     temple.gong_age += (float)n / EN_SR;
     for (uint32_t j = 0; j < n; j++) {
         if (!(j & 31u))

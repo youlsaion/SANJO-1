@@ -55,20 +55,20 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
-## 릴리스 빌드 · SANJO-1 v0.8.9 release build
+## 개발 빌드 · SANJO-1 v0.9.6 development build
 
-**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v0.8.9 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
+**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v0.9.6 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
 
 **EN** · With a recursive checkout, the compiler and SDK above, run on Linux with LF endings. These tests simulate OTA and the loader without writing to a device.
 
 ```
-sh build.sh --release 0.8.9
-SANJO_PACKAGE=app/build/sanjo-0.8.9.fwsc sh tests/run_tests.sh
+sh build.sh --release 0.9.6
+SANJO_PACKAGE=app/build/sanjo-0.9.6.fwsc sh tests/run_tests.sh
 ```
 
-아홉 작품의 WAV를 다시 만들려면 Linux에서 NumPy를 설치한 뒤 아래 명령을 실행하세요. 각 90초의 스테레오 파일, 20초씩 연결한 3분 미리 듣기와 ZIP이 `build/v089/`에 생깁니다. 작품 간 상대 음량을 유지합니다.
+정식판 v0.8.23 태그에서 아홉 작품의 WAV를 다시 만들려면 Linux에서 NumPy를 설치한 뒤 아래 명령을 실행하세요. 각 90초의 스테레오 파일, 20초씩 연결한 3분 미리 듣기와 ZIP이 `build/v089/`에 생깁니다. 작품 간 상대 음량을 유지합니다.
 
-**EN** · With NumPy installed on Linux, these commands write nine 90-second WAVs, a three-minute preview and a ZIP under `build/v089/`, preserving relative levels.
+**EN** · On tag v0.8.23 with NumPy installed on Linux, these commands write nine 90-second WAVs, a three-minute preview and a ZIP under `build/v089/`, preserving relative levels.
 
 ```sh
 sh tools/render_collection.sh
@@ -102,24 +102,24 @@ help cards, the screen reader, an AMB-1 0.9 project carried over), with audio an
 
 ## 설치 · Install
 
-[릴리스](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.9)에서 `sanjo-0.8.9.fwsc`와 `SHA256SUMS.txt`를 받으세요. 설치 파일을 `app/build/`에 두고 SHA-256을 대조하세요. 아래 설치 명령은 저장소 루트에서 실행합니다. 전원과 USB는 재시작이 끝날 때까지 연결합니다. 설치 후 `--info`로 `FM-1_531000809`를 확인합니다.
+[릴리스](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.23)에서 `sanjo-0.8.23.fwsc`와 `SHA256SUMS.txt`를 받으세요. 설치 파일을 `app/build/`에 두고 SHA-256을 대조하세요. 아래 설치 명령은 저장소 루트에서 실행합니다. 전원과 USB는 재시작이 끝날 때까지 연결합니다. 설치 후 `--info`로 `FM-1_531000823`를 확인합니다.
 
-**EN** · Download the .fwsc and checksum list from the release. Put the package in `app/build/`, verify its SHA-256, and run the install command from the repository root. Keep power and USB connected until reboot completes. Check for `FM-1_531000809` using `--info`.
+**EN** · Download the .fwsc and checksum list from the release. Put the package in `app/build/`, verify its SHA-256, and run the install command from the repository root. Keep power and USB connected until reboot completes. Check for `FM-1_531000823` using `--info`.
 
 업데이트 전 필요한 설정을 기록하고 SAVE를 짧게 눌러 저장하세요. 1.5초간 누르면 현재 곡이 초기화됩니다. v0.8.9는 이전 형식 9·10의 서울과 죽림을 새 위치로 옮기고 16곡을 형식 11로 저장합니다. 이전 펌웨어는 형식 11을 읽지 못합니다.
 
 **EN** · Record important settings and tap SAVE before updating. Holding SAVE for 1.5 seconds resets the current piece. v0.8.9 migrates Seoul and, where present, Bamboo from formats 9 and 10. It saves all 16 pieces in format 11, which older firmware cannot read.
 
-FM-1용 패키지 빌드, 업데이트 모의 검사, 저장 형식 이전, 화면과 DSP 테스트, 웹 앱과 에뮬레이터의 WebAssembly 검사를 통과했습니다. 음원은 PC에서 펌웨어 DSP로 렌더링했습니다. v0.8.9의 실기 플래시, USB 녹음, 장시간 CPU 측정은 남아 있습니다.
+실기에는 정상 부팅을 확인한 정식판 v0.8.23을 권장합니다. 개발판 v0.9.6은 PC에서만 검증했습니다.
 
-**EN** · The FM-1 build, simulated update, save migration, display and DSP tests, and WebAssembly checks for the web app and emulator passed. Audio is rendered by the host DSP. Flashing v0.8.9 on hardware, USB capture and sustained CPU measurements are pending.
+**EN** · Stable v0.8.23 was installed and booted on the FM-1. Development v0.9.6 has only been tested on PC.
 
-**한국어** · 아래 명령은 기기에 실제로 씁니다. `pip3 install mido python-rtmidi`로 의존성을 설치하고 빌드한 파일 이름을 확인하세요. 버전 빌드는 `app/build/sanjo-0.8.9.fwsc`처럼 버전이 붙은 파일 경로를 사용합니다. 업데이트 모드 진입은 OCT−와 OCT+를 5초간 함께 누릅니다.
+**한국어** · 아래 명령은 기기에 실제로 씁니다. `pip3 install mido python-rtmidi`로 의존성을 설치하고 빌드한 파일 이름을 확인하세요. 버전 빌드는 `app/build/sanjo-0.8.23.fwsc`처럼 버전이 붙은 파일 경로를 사용합니다. 업데이트 모드 진입은 OCT−와 OCT+를 5초간 함께 누릅니다.
 
-For a versioned package, replace the filename below with the actual build output, for example `app/build/sanjo-0.8.9.fwsc`. From the command line (needs `pip3 install mido python-rtmidi`):
+For a versioned package, replace the filename below with the actual build output, for example `app/build/sanjo-0.8.23.fwsc`. From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 base/tools/fm1_install.py app/build/sanjo-0.8.9.fwsc
+python3 base/tools/fm1_install.py app/build/sanjo-0.8.23.fwsc
 python3 base/tools/fm1_install.py --info
 ```
 

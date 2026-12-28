@@ -86,20 +86,23 @@ int main(int argc, char **argv)
     }
 #endif
     en_score(piece);
-    en_seed(101);
+    en_seed(getenv("SANJO_SEED") ? (uint32_t)strtoul(getenv("SANJO_SEED"), NULL, 10) : 101);
+    if (getenv("SANJO_EVOLVE")) params[P_EVOLVE] = (int16_t)atoi(getenv("SANJO_EVOLVE"));
     if (getenv("SANJO_TRACE")) trace = params[P_MIDI] = 1;
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, params[i]);
     en_pool(EN_MODE_POOL[mode]);
     en_regrow();
     en_play(1);
-    for (left = 90 * 44100; left; ) {
+    int seconds = getenv("SANJO_SECONDS") ? atoi(getenv("SANJO_SECONDS")) : 90;
+    if (seconds < 1 || seconds > 3600) return 2;
+    for (left = seconds * 44100; left; ) {
         int n = left < 256 ? left : 256;
-        elapsed = 90 * 44100 - left;
+        elapsed = seconds * 44100 - left;
         en_render(frames, n, 4096);
         if (!trace && previous != en_chord_root) {
             previous = en_chord_root;
-            fprintf(stderr, "%s %.2f s root %s\n", argv[1], 90.0 - left / 44100.0, EN_NOTE_NAME[previous]);
+            fprintf(stderr, "%s %.2f s root %s\n", argv[1], elapsed / 44100.0, EN_NOTE_NAME[previous]);
         }
         if (fwrite(frames, sizeof(int32_t) * 2, n, stdout) != (size_t)n)
             return 1;

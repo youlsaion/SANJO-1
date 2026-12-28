@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#include <assert.h>
+#include <stdio.h>
+#include <math.h>
+#include "amb.c"
+
+void en_midi_out(uint32_t st, uint32_t a, uint32_t b)
+{
+    if ((st & 0xf0) == 0x90) assert(a < 128 && b < 128);
+}
+
+int main(void)
+{
+    int16_t p[P_NPARAMS];
+    uint16_t mask;
+    int32_t lr[512];
+    en_init();
+    for (int index=0; index<EN_NPIECES; ++index) {
+        int id = en_slot(index), last=-1, intros=0, curves=0;
+        en_piece(id,p,&mask);
+        for (unsigned s=1; s<=128; ++s) {
+            en_score(id);
+            en_seed(s * 217u);
+            for (int j=0; j<P_NPARAMS; ++j) en_set(j,p[j]);
+            en_set(P_MODE, MODE_PYEONGJO + (int)(s%4));
+            en_set(P_ROOT, (int)(s%12));
+            en_set(P_EVOLVE, s & 1 ? 100 : 60);
+            en_pool(s%3 ? mask : 0x43);
+            en_regrow();
+            en_play(1);
+            drain();
+            assert(take.active && take.intro != last);
+            last = take.intro;
+            intros |= 1 << last;
+            curves |= 1 << take.curve;
+            for (int i=0; i<1024; ++i) {
+                if (i == 280) pool_set(0x801u | 4u);
+                if (i == 440) temple_next();
+                if (i == 850) take.frames = 300u * 44100u;
+                temple_tick();
+                assert(temple.wait >= 0 && temple.wait < 160);
+                assert(temple.pos >= 0 && temple.pos <= 13);
+                assert(temple.row >= 0 && temple.row < 4);
+                assert(temple.response >= 0 && temple.response <= 4);
+                assert(isfinite(take.hand) && take.arc >= -18 && take.arc <= 18);
+                if (!(i%64)) {
+                    en_render(lr,256,4096);
+                    for (int k=0;k<512;++k) assert(lr[k] > -8388608 && lr[k] < 8388608);
+                }
+            }
+            assert(temple.phrase && take.frames < 300u * 44100u);
+        }
+        assert(intros == 15 && curves == 15);
+        en_set(P_EVOLVE,0);
+        en_regrow();
+        drain();
+        assert(!take.active && !take.intro && !take.space && take.hand==1);
+    }
+    puts("9 pieces x 128 seeds x 1024 ticks: modes, pools, phrase edits, intro history and form wrap OK");
+    return 0;
+}

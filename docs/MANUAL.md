@@ -16,9 +16,9 @@
 
 <a id="collection"></a>
 
-## v0.8.9 아홉 풍경 · Nine Scenes
+## v0.8.23 아홉 풍경 · Nine Scenes
 
-[펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/sanjo-0.8.9.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SHA256SUMS.txt)
+[펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/sanjo-0.8.23.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SANJO-1_v0.8.23_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SANJO-1_v0.8.23_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SHA256SUMS.txt)
 
 산문에서 PRESETS를 왼쪽으로 돌린 칸 수와 3분 미리 듣기의 시작 시각입니다. 저장된 곡으로 시작하면 먼저 Sanmun을 찾으세요. 개발 버전 v0.8.16부터 아홉 작품만 순환합니다. 산문에서 오른쪽으로 두 칸 돌리면 서울 야경과 눈 덮인 북악 팔각정이 보이는 설경입니다. 마지막에 저장한 곡이 목록에서 빠졌다면 산문으로 시작하고 아홉 작품의 설정은 유지됩니다.
 
@@ -62,6 +62,16 @@ HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 
 | SEL / HOME + SELECT | SEL 0.9초 누르기 / HOME 누르고 SELECT 회전 | Hold SEL for 0.9 s for shortcuts / hold HOME and turn SELECT for tempo |
 | PLAY / REC | 재생·정지 / 고정·해제 | Start or stop / freeze or resume |
 | SAVE | 짧게 저장. 1.5초 누르면 현재 곡 초기화 | Tap to save. Holding for 1.5 s resets the current piece. |
+
+### 새 연주 · New Take (v0.9.6)
+
+개발판에서 SEL을 누른 채 K2를 돌려 Evolve(0~100)를 정합니다. SEL을 누른 채 EDIT를 짧게 누르면 같은 작품을 새로운 도입부와 호흡으로 다시 연주합니다. 정지하거나 고정한 상태라면 연주가 시작되고, 투어 중에는 현재 곡의 시간만 다시 셉니다. EDIT 단독은 기존처럼 다음 마디에서 악구를 바꿉니다.
+
+**EN** · In the development build, hold SEL and turn K2 to set Evolve (0–100). Hold SEL and tap EDIT to restart the same piece with a fresh opening and phrasing. This resumes stopped or frozen playback and restarts the current tour timer. EDIT alone still changes phrases on the next bar.
+
+SAVE를 짧게 누르면 변주 강도와 현재 설정이 저장됩니다. 현재 연주의 난수와 번호는 저장되지 않습니다. 원래 도입부를 들으려면 Evolve를 0으로 내리고 SEL + EDIT를 누르세요. 기존 연주의 미세한 흔들림은 남습니다. [검증 기록](TAKES.md)
+
+**EN** · Tap SAVE to store the variation level and current settings. Seeds and take numbers are temporary. For the original opening, set Evolve to zero and press SEL + EDIT. The original small variations remain. [Test notes](TAKES.md)
 
 ### v0.8.22 조작과 자동 투어 · Controls and automatic tour
 

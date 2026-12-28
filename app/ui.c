@@ -79,6 +79,7 @@ static struct {
     uint32_t frame;
     uint32_t tour_ms, tour_tick;
     uint8_t tour;
+    uint16_t take_number;
     uint32_t attack, hit_ms, voice;
     uint8_t full;
     uint32_t sig[3];                   /* what each band shows: redrawn when it changes */
@@ -334,7 +335,7 @@ static void step_piece(int direction, int automatic)
     ui.touch_until = 0;
     project_piece(en_index(proj.piece) + direction);
     project_apply();
-    en_seed(plat_ms());
+    en_seed(plat_ticks24() ^ plat_ms());
     en_regrow();
     if (temple_mode() && (!proj.piece || proj.piece>=EN_RIVER))
         ui.msg_until=0;  /* The artwork already identifies the piece in both languages. */
@@ -397,7 +398,7 @@ static void button(int b)
             en_play(0);
             say("RESTING", 0);
         } else {
-            en_seed(plat_ms());
+            en_seed(plat_ticks24() ^ plat_ms());
             en_play(1);
             say("GROWING", 0);
         }
@@ -482,7 +483,24 @@ static void input(void)
             ui.down_t[i] = plat_ms();
             if (i == B_SAVE)
                 ui.reset_done = 0;
-            if ((btn & (1u << B_SEL)) && i == B_PLAY) {
+            if ((btn & (1u << B_SEL)) && i == B_EDIT && temple_mode()) {
+                ui.btn_used |= m | (1u << B_SEL);
+                ui.help = 0;
+                if (ui.tour) en_tour(TOUR_CANCEL);
+                ui.tour_ms = 0;
+                ui.tour_tick = plat_ms();
+                if (en_frozen) en_freeze(0);
+                en_seed(plat_ticks24() ^ plat_ms() ^ ++ui.take_number);
+                en_regrow();
+                if (!en_playing) {
+                    sp_tp.playing = 1;
+                    sp_tp.play_t = plat_ms();
+                    en_play(1);
+                }
+                char id[8] = "#";
+                itoa_u(ui.take_number, id+1);
+                say("NEW TAKE", id);
+            } else if ((btn & (1u << B_SEL)) && i == B_PLAY) {
                 ui.btn_used |= m | (1u << B_SEL);
                 ui.help = 0;
                 ui.tour ^= 1;
@@ -492,7 +510,7 @@ static void input(void)
                 if (ui.tour && !en_playing) {
                     sp_tp.playing = 1;
                     sp_tp.play_t = plat_ms();
-                    en_seed(plat_ms());
+                    en_seed(plat_ticks24() ^ plat_ms());
                     en_play(1);
                 }
                 if (ui.tour) {
@@ -570,6 +588,16 @@ static void input(void)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
             if (ui.cover) continue;             /* no blind edits to setup */
             title_skip();
+            if (i == 1 && (btn & (1u << B_SEL)) && temple_mode()) {
+                char value[8];
+                ui.btn_used |= 1u << B_SEL;
+                ui.help = 0;
+                turn(EN_K1 + 1, P_EVOLVE, e);
+                itoa_u(proj.par[P_EVOLVE], value);
+                say("EVOLVE", value);
+                ui.act_t = ui.turn_t = plat_ms();
+                continue;
+            }
             turn(EN_K1 + (int)i, view_knob(ui.view, i), e);
             ui.touched = (int8_t)i;
             ui.touch_until = plat_ms() + 1200u;
@@ -977,8 +1005,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_SEL:
-        L("GLO: TIMBRE"); L("GLO TWICE: NATURE");
-        L("SEL+PLAY: TOUR 5-10 MIN"); L("OCT- PREV / OCT+ NEXT"); break;
+        L("GLO: TIMBRE / 2X NATURE"); L("SEL+PLAY: TOUR 5-10 MIN");
+        L("OCT- PREV / OCT+ NEXT"); L("SEL+EDIT: NEW TAKE"); break;
     case B_HOME:
         if (temple_mode()) {
             L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -1001,7 +1029,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_SEQ: L(temple_mode() ? "JING / CHIMES" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
     case B_GLO: L("GLO: TIMBRE"); L("WIND, PLUCK, LOW, STRIKE"); L("GLO TWICE: NATURE"); L("CHIME, STREAM, LEAVES, BARAM"); break;
-    case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
+    case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR");
+        if (temple_mode()) { L("SEL+EDIT: NEW TAKE"); L("SEL+K2: EVOLVE"); }
+        break;
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("PREVIOUS PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L("NEXT PIECE"); L("SEL + PLAY: TOUR ON / OFF"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
@@ -1714,6 +1744,11 @@ void ui_init(void)
     title_pending = 0;
     ui.title_start = plat_ms();
     lcd_fill(0, 0, 240, 240, ui.title_active ? 0 : K_BG);
+#ifdef PLAT_HOST
+    /* Fixed-timing screenshots use the original opening. */
+    if (!getenv("SANJO_REFERENCE"))
+#endif
+        en_seed(plat_ticks24() ^ plat_ms() ^ plat_master());
     if (!en_playing)
         en_play(1);                              /* it grows from the start */
     sp_tp.playing = 1;

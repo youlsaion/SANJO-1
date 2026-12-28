@@ -354,6 +354,7 @@ volatile uint8_t en_pad_note[EN_NPAD];
 volatile float en_pad_amp[EN_NPAD];
 
 static int16_t par[P_NPARAMS];
+#include "take.h"
 static uint32_t pool = 0xAADu;                  /* Ionian until told */
 static int nsteps, steps[12];                   /* the scale */
 static int deg;                                 /* the chord's scale degree */
@@ -1382,7 +1383,10 @@ static void apply(int p, int v)
         break;
     case P_BRIGHT: bright = (float)v; break;
     case P_SWELL: swell = (float)v; break;
-    case P_EVOLVE: evolve = (float)v * 0.01f; break;
+    case P_EVOLVE:
+        evolve = (float)v * 0.01f;
+        take.strength = v;
+        break;
     case P_BTONE: btone = (float)v * 0.01f; break;
     case P_PADTONE: pad_handoff(); break;        /* the voices cross over as they did for a new key */
     case P_MOTION: motion = (float)v * 0.01f; break;
@@ -1483,6 +1487,8 @@ void en_init(void)
     int i;
     tour_request = tail_frames = en_tour_done = 0;
     score = 0;
+    take_seed = 0;
+    for (i = 0; i < EN_NPIECES; ++i) previous_intro[i] = 0;
     temple_reset();
     for (i = 0; i <= SN; i++)
         sint[i] = fm_sinf((float)i * (FM_TWO_PI / (float)SN));
@@ -1612,6 +1618,7 @@ static void drain(void)
             break;
         case C_FREEZE: en_frozen = (uint8_t)(a != 0); break;
         case C_SEED:
+            take_seed = (uint32_t)(b & 0xFFFF) + 1u;
             rng ^= (uint32_t)(b & 0xFFFF) * 2654435761u;
             if (!rng)
                 rng = 1u;
@@ -2076,6 +2083,7 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         }
         if (timed)
             pulse_left -= (float)k;
+        if (take.active && en_playing && !en_frozen) take.frames += k;
         control(k);
         float level = gain;
         if (tour_request == TOUR_FORCE) {
