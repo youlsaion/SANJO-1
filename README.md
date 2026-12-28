@@ -3,10 +3,13 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-**[▶ Sanmun · 산문 v0.7.0 듣기 · Listen (WAV, 1:30)](docs/audio/Sanmun_v0.7.0.wav)**<br>
-대금 · 가야금 · 드론 · 징 — PC에서 펌웨어 DSP로 생성한 연주 / Host rendering of the firmware DSP
+## [v0.8.9 · 아홉 풍경 / Nine Scenes](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.9)
 
-[Listen / 비교 음원](https://github.com/youlsaion/SANJO-1/releases/download/v0.1.0/SANJO-1_v0.1_comparison.wav) · [v0.1.0 release](https://github.com/youlsaion/SANJO-1/releases/tag/v0.1.0) · [개발 로드맵 · Roadmap](docs/SANJO-1.md#roadmap)
+[펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/sanjo-0.8.9.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SANJO-1_v0.8.9_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.9/SHA256SUMS.txt)
+
+산문에서 PRESETS를 왼쪽으로 돌려 서울부터 강산까지 여덟 작품을 탐색하세요. 오른쪽으로는 기존 일곱 곡을 만날 수 있습니다. [곡별 조작과 저장 안내](docs/MANUAL.md#collection)
+
+**EN** · From Sanmun turn PRESETS left for eight more Korean scenes, or right for seven legacy pieces. [Controls and save migration](docs/MANUAL.md#collection)
 
 <img src="docs/img/sanjo-1.png" width="540" alt="SANJO-1 · A gayageum, a brass gong and a wind instrument in the shadow of a lattice window">
 
@@ -14,23 +17,21 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 
 **EN** · SANJO-1 builds on Charles Vestal’s AMB-1. In Sanmun, a gong opens the piece. Wind and plucked strings pick up each other’s last notes, leaving room for stream sounds, wind and fading resonance.
 
-> **[v0.8.2 · 죽림 / Bamboo](docs/SANJO-1.md#bamboo)**<br>
-> 산문에서 PRESETS를 왼쪽으로 두 칸 돌리면 대나무 숲에서 대금이 잎새 바람에 답합니다.<br>
-> **EN** · Turn PRESETS two steps left from Sanmun to hear solo daegeum and rustling leaves.
+| 산문 · Sanmun | 서울 · Seoul | 죽림 · Bamboo |
+|---|---|---|
+| ![Sanmun](docs/img/v089/Sanmun.png) | ![Seoul](docs/img/v089/Seoul.png) | ![Bamboo](docs/img/v089/Bamboo.png) |
+| 월하 · Moon | 우중 · Rain | 궁 · Palace |
+| ![Moon](docs/img/v089/Moon.png) | ![Rain](docs/img/v089/Rain.png) | ![Palace](docs/img/v089/Palace.png) |
+| 해무 · Sea | 설경 · Snow | 강산 · River |
+| ![Sea](docs/img/v089/Sea.png) | ![Snow](docs/img/v089/Snow.png) | ![River](docs/img/v089/River.png) |
 
-> **[v0.8.1 · 부팅과 업데이트 화면 / Startup and update screens](docs/SANJO-1.md#title)**<br>
-> 첫 소리와 함께 표지가 나타납니다. 버튼이나 건반을 누르거나 노브를 돌리면 곧바로 연주 화면을 조작할 수 있습니다.<br>
-> **EN** · The cover appears as playback begins. The first button, key or knob action skips it and controls the instrument.
+FM-1용 패키지 빌드, 업데이트 모의 검사, 저장 형식 이전, 화면과 DSP 테스트, 웹 앱과 에뮬레이터의 WebAssembly 검사를 통과했습니다. 음원은 PC에서 펌웨어 DSP로 렌더링했습니다. v0.8.9의 실기 플래시, USB 녹음, 장시간 CPU 측정은 남아 있습니다.
 
-> **v0.8.0 · 서울과 아홉 가지 풍경 / Seoul and nine scenes**<br>
-> 산문에서 PRESETS를 왼쪽으로 한 칸 돌리면 서울이 열립니다. 한강 야경 위로 피리와 가야금이 짧은 가락을 주고받습니다.<br>
-> **EN** · Turn PRESETS one step left from Sanmun for Seoul. Piri and gayageum trade short phrases over the Han River at night. [풍경 모음 · Gallery](docs/SANJO-1.md#seoul)<br>
-> SEL을 길게 눌러 단축키를 확인하세요. 시뮬레이터에서 검증했으며 기기와 웹 확인은 남아 있습니다.<br>
-> **EN** · Hold SEL for shortcuts. The simulator passed. Hardware and web checks are pending.
+**EN** · The FM-1 build, simulated update, save migration, display and DSP tests, and WebAssembly checks for the web app and emulator passed. Audio is rendered by the host DSP. Flashing v0.8.9 on hardware, USB capture and sustained CPU measurements are pending.
 
-[빠른 시작 · Quick start](docs/MANUAL.md) · [조작표 · Controls](docs/SANJO-1.md#landscape) · [문답 연주 · Call and response](docs/SANJO-1.md#dialogue) · [빌드 · Build](BUILDING.md)
+[빠른 시작 · Quick start](docs/MANUAL.md) · [로드맵 · Roadmap](docs/SANJO-1.md#roadmap) · [빌드와 설치 · Build and install](BUILDING.md) · [릴리스 노트 · Release notes](docs/RELEASE-0.8.9.md)
 
-![서울 · Seoul](docs/img/v08/Seoul.png) ![음색](docs/img/v071/voices.png) ![도움말](docs/img/v071/shortcuts.png)
+## 이전 버전 기록 · Earlier versions
 
 ## v0.4 · 여백과 장단 / Space and rhythm
 
@@ -68,7 +69,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | Keys | Edit the note pool | 중심음을 유지하며 허용음 편집 |
 | EDIT | Request a new phrase | 다음 마디에 새 문장 시작 |
 | PLAY / REC | Play or rest / freeze | 재생·쉼 / 패드와 잔향 유지 |
-| PRESETS | Choose a piece | 기존 AMB-1 프리셋 선택 |
+| PRESETS | Select one of 16 pieces | 국악 9곡과 기존 7곡 선택 |
 
 ## Roadmap · 개발 계획
 
@@ -96,18 +97,16 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 
 ## Development · 개발 환경
 
-하위 모듈까지 복제하세요. Linux에서 비교 음원을 만들려면 기준 커밋 `9157f76`, C 컴파일러, Python 3, NumPy가 필요합니다. 생성한 WAV는 `build/audio/`에 저장합니다. 공개 프리뷰는 `main`, 개발은 `develop`에서 관리합니다.
+v0.8.9 태그를 하위 모듈과 함께 복제하세요. Linux에서 C 컴파일러, Python 3와 NumPy로 아홉 작품을 렌더링하면 WAV가 `build/v089/`에 생성됩니다. 개발 브랜치는 `develop`입니다.
 
-**EN** · Clone with submodules. On Linux, the listening tool needs Git history including commit 9157f76, a C compiler, Python 3 and NumPy. See [BUILDING.md](BUILDING.md) for host simulator prerequisites.
+**EN** · Clone the release tag recursively. On Linux with a C compiler, Python 3 and NumPy, these commands write the WAV collection under `build/v089/`. Development continues on `develop`.
 
 ```sh
-git clone --recursive https://github.com/youlsaion/SANJO-1.git
+git clone --recursive --branch v0.8.9 https://github.com/youlsaion/SANJO-1.git
 cd SANJO-1
-python3 tools/listen.py
-sh tests/run_tests.sh
+sh tools/render_collection.sh
+python3 tools/collection.py
 ```
-
-WAV files are written to `build/audio/`. The `main` branch tracks published previews. Work continues on `develop`.
 
 ## 제작진과 라이선스 · Credits and license
 

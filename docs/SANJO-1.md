@@ -53,11 +53,11 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 
 ## 버전별 로드맵 · Roadmap
 
-**현재 로컬 버전은 [v0.8.2 죽림](#bamboo)이다.** FM-1 USB 녹음은 v0.6.1까지 확인했다.
+**현재 릴리스는 [v0.8.9 아홉 풍경](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.9)입니다.** [작품별 안내와 검증 범위](RELEASE-0.8.9.md)를 참고하세요.
 
-**EN** · The current local build is v0.8.2. USB recordings on hardware cover versions through v0.6.1. See [build instructions](../BUILDING.md) for the local package.
+**EN** · The current release is v0.8.9. See the [track guide and validation scope](RELEASE-0.8.9.md).
 
-### v0.8.2까지의 개발 이력 · Version history
+### v0.8.9까지의 개발 이력 · Version history
 
 **EN** · Versions 0.1–0.3 introduced modal tuning, ornamentation and the Sanmun ensemble. Versions 0.4–0.6 added phrasing, nature levels and selectable instruments. Version 0.7 introduced exchanges between players and the landscape display. Version 0.8 added Seoul and a distinct scene for each piece.
 
@@ -83,25 +83,30 @@ M-VAVE FM-1을 위한 생성형 국악 앰비언트 펌웨어 개발 기록
 | **[0.8.0 서울](#seoul)** | 아홉 곡에 각기 다른 풍경을 배정한다 | 한강 야경과 빠른 세마치 문답 | 곡별 화면, 기존 설정 불러오기와 저장·재시작 검사 |
 | **[0.8.1 타이틀](#title)** | 첫 소리와 표지를 함께 보여 준다 | 페이드, 즉시 조작, 업데이트 진행률 | 부팅 입력과 업데이트 로더 모의 검사 |
 | **[0.8.2 죽림](#bamboo)** | 대금 독주와 바람 | 메나리 하행과 긴 쉼 | 선율, 화면, 서울 설정 이전 검사 |
+| **[0.8.3–0.8.9 아홉 풍경](#expansion)** | 작품별 연주 규칙과 풍경 | 6곡 추가, 총 16곡 | 설정 이전, 90초씩 렌더링, 화면·업데이트 모의 검사 |
 
 <a id="expansion"></a>
 
 ### v0.8.2–v0.8.9 국악 앰비언트 작품 확장 · New Korean ambient pieces
 
-각 작품에 독립적인 선율 생성 규칙과 연주 순서, 여백, 풍경을 부여한다. 매 버전에서 단독 WAV와 비교 음원을 듣고, 곡 전환과 저장 데이터 이전을 확인한다. 기존 일곱 곡은 우선 유지한다. 0.8.9에서 국악 아홉 작품을 한데 묶고 기존 곡의 접근 방법을 정리한다.
+v0.8.3~0.8.8은 작품별 개발 단계이며 v0.8.9에 통합해 한 번에 공개합니다. 산문·서울·죽림과 새 여섯 작품에 기존 일곱 곡을 더해 총 16곡입니다. [화면과 조작](MANUAL.md#collection)
 
-**EN** · Each piece has its own phrase rules, form, rests and scene. Check solo and comparative renders, switching and save migration at each step. Retain the seven legacy pieces while developing the nine-piece Korean collection.
+**EN** · Milestones 0.8.3–0.8.8 ship together in v0.8.9. Nine Korean pieces and seven legacy presets share one bank. [Controls](MANUAL.md#collection)
 
 | 버전 · Version | 작품 · Piece | 음악과 화면 · Music and scene |
 |---|---|---|
-| **[0.8.2 죽림](#bamboo)** | Bamboo · 로컬 구현 / Local build | 안개 낀 대숲에서 대금의 하행 종지와 잎새 소리 / Solo daegeum, falling cadences and leaves in mist |
+| **[0.8.2 죽림](#bamboo)** | Bamboo | 안개 낀 대숲에서 대금의 하행 종지와 잎새 소리 / Solo daegeum, falling cadences and leaves in mist |
 | 0.8.3 월하 | Moon | 달빛 아래 정자, 가야금의 연튕김에 느린 농현으로 응답 / Gayageum rolls answered by sustained bends under moonlight |
 | 0.8.4 우중 | Rain | 한옥 처마의 빗방울 밀도에 따라 쉬어 가는 거문고와 저음 / Geomungo and a low drone pause with rain on a tiled roof |
 | 0.8.5 궁 | Palace | 단청과 궁궐, 편종과 편경이 서로 다른 주기로 교대 / Bronze and stone chimes alternate in a palace courtyard |
 | 0.8.6 해무 | Sea | 동해의 물결에 맞춰 긴 아쟁 활과 계면조 종지 / Long ajaeng strokes and Gyemyeon cadences over waves |
 | 0.8.7 설경 | Snow | 눈 덮인 산사에서 풍경의 잔향 뒤에 드문 가야금 한 음 / Sparse plucks follow fading chimes in a snowy temple |
 | 0.8.8 강산 | River | 굽이진 강을 따라 굿거리로 피리와 대금이 주고받기 / Piri and daegeum exchange Gutgeori phrases along the river |
-| 0.8.9 아홉 작품 통합 | Collection | 산문과 서울의 전개 보강, 작품별 음량·전환·저장 검증 / Refine Sanmun and Seoul, balance and test the full set |
+| 0.8.9 아홉 작품 통합 | Collection | 산문의 긴 호흡과 서울의 짧은 응답, 음량·전환·저장 검증 / Contrast Sanmun’s long phrases with quicker Seoul replies, balance and test the set |
+
+FM-1용 패키지 빌드, 업데이트 모의 검사, 저장 형식 이전, 화면과 DSP 테스트, 웹 앱과 에뮬레이터의 WebAssembly 검사를 통과했습니다. 음원은 PC에서 펌웨어 DSP로 렌더링했습니다. v0.8.9의 실기 플래시, USB 녹음, 장시간 CPU 측정은 남아 있습니다.
+
+**EN** · The FM-1 build, simulated update, save migration, display and DSP tests, and WebAssembly checks for the web app and emulator passed. Audio is rendered by the host DSP. Flashing v0.8.9 on hardware, USB capture and sustained CPU measurements are pending.
 
 ### 다음 개발 계획 · Next milestones
 

@@ -1,5 +1,9 @@
 # SANJO-1의 기반과 출처 · AMB-1 licensing
 
+v0.8.9의 펌웨어 변경 소스는 [릴리스 태그](https://github.com/youlsaion/SANJO-1/tree/v0.8.9)에 있습니다. 빌드에는 해당 태그에 고정된 fm1-base와 felucca-bsp 하위 모듈이 필요합니다. 릴리스의 WAV는 SANJO-1 합성 엔진으로 생성했으며 참고 MP3는 배포하지 않습니다. 표지는 프로젝트에 제공된 그림을 기기용으로 변환했습니다.
+
+**EN** · The [v0.8.9 source](https://github.com/youlsaion/SANJO-1/tree/v0.8.9) pins fm1-base and felucca-bsp as submodules. Release audio comes from the SANJO-1 synthesizer. The reference MP3 is excluded. The title uses artwork supplied to the project.
+
 **한국어** · 이 문서는 SANJO-1이 계승한 AMB-1 코드와 외부 자료의 출처를 정리합니다. [MPL 2.0 원문](LICENSE)은 파일 단위로 적용됩니다. 해당 파일을 바꾸어 배포할 때에는 수정한 파일의 소스도 MPL로 제공합니다. 원작 AMB-1 0.9 이하에는 기존 GPL이 적용됩니다.
 
 AMB-1 is free software under the **Mozilla Public License 2.0** (`MPL-2.0`, full text in `LICENSE`), file by file.
