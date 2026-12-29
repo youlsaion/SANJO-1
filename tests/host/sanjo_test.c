@@ -687,6 +687,15 @@ int main(void)
     check_bridge();
     assert(invalid_audio(NAN) && invalid_audio(INFINITY) && invalid_audio(-INFINITY));
     assert(!invalid_audio(-1.0f) && !invalid_audio(0.0f));
+    int32_t stereo[2];
+    stereo_out(stereo, 9, -9);
+    assert(stereo[0] > 0 && stereo[0] < 7304000 && stereo[0] == -stereo[1]);
+    stereo_out(stereo, NAN, 1);
+    assert(!stereo[0] && !stereo[1]);
+    for (int i=0;i<11025;i++) stereo_out(stereo,.1f,.2f);
+    assert(!stereo[0] && !stereo[1]);
+    for (int i=0;i<882;i++) stereo_out(stereo,.1f,.2f);
+    assert(stereo[0]>0 && stereo[1]>stereo[0] && !fault_hold);
     puts("sanjo: 36 ensembles, 4 modes x 12 roots, edited pools, cadences, low voices, tuning and sigimsae ok");
     return 0;
 }

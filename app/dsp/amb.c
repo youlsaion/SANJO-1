@@ -321,6 +321,9 @@ volatile uint8_t en_tour_done;
 static unsigned fade_out, fade_in;
 static int carry_air;
 static float colour_phase, colour;
+static float piece_trim;
+static unsigned fault_hold;
+static volatile unsigned output_faults;
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
 static void post(uint32_t c, int a, int b)
@@ -1497,6 +1500,8 @@ void en_init(void)
     tour_request = tail_frames = en_tour_done = 0;
     fade_out = fade_in = carry_air = 0;
     colour_phase = colour = 0;
+    piece_trim = 1;
+    fault_hold = output_faults = 0;
     score = 0;
     take_seed = 0;
     for (i = 0; i < EN_NPIECES; ++i) previous_intro[i] = 0;
@@ -2049,10 +2054,43 @@ static inline int invalid_audio(float x)
     return (u.bits & 0x7fffffffu) >= 0x7f800000u;
 }
 
+/* Linked stereo knee after the existing saturation. Don't let a corrupt
+ * sample pin either channel at full scale. Reopen over 20 ms after a
+ * quarter second of clean audio. This is a sample ceiling, not a DAC model. */
+static inline void stereo_out(int32_t *out, float l, float r)
+{
+    if (invalid_audio(l) || invalid_audio(r) || fm_fabsf(l)>16 || fm_fabsf(r)>16) {
+        if (!fault_hold) ++output_faults;
+        fault_hold = 1 + 11025 + 882;
+    }
+    float scale = 8300000.0f;
+    if (fault_hold) {
+        if (--fault_hold >= 882) {
+            out[0] = out[1] = 0;
+            return;
+        }
+        scale *= (882-fault_hold) * (1.0f/882);
+    }
+    l = fm_tanhf(l);
+    r = fm_tanhf(r);
+    float peak = fm_maxf(fm_fabsf(l),fm_fabsf(r));
+    if (peak > .74f) {
+        float x = peak - .74f;
+        scale *= (.74f + .14f*x/(.14f+x))/peak;
+    }
+    out[0] = (int32_t)(l*scale);
+    out[1] = (int32_t)(r*scale);
+}
+
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
     const int is_sanmun = sanmun();
+    /* Index order follows en_index, including the old slot gap. */
+    static const float trim[EN_NPIECES] = {1, .90f, 1.35f, 1.27f, 1.04f, 1.04f, .76f, .82f, .97f};
+    float target = is_sanmun ? trim[en_index(score)] : 1;
+    piece_trim += (target-piece_trim)*((float)n/(.05f*EN_SR));
+    gain *= piece_trim;
     const float rg = rev_send * rev_in_gain * (1.0f - 0.25f * arcm), eg = echo_send;
     for (j = 0; j < n; j++)
         mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
@@ -2096,12 +2134,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         }
         l = (mixl[j] + 0.75f * el + 0.3f * xl + 1.3f * wl) * 0.36f * gain;
         r = (mixr[j] + 0.75f * er + 0.3f * xr + 1.3f * wr) * 0.36f * gain;
-        if (!gain || invalid_audio(l) || invalid_audio(r)) {
-            out[2 * j] = out[2 * j + 1] = 0;
-            continue;
-        }
-        out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
-        out[2 * j + 1] = (int32_t)(fm_tanhf(r) * 8300000.0f);
+        stereo_out(out + 2*j, l, r);
     }
 }
 

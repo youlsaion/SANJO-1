@@ -79,6 +79,24 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 
 **EN** · Compare saved and factory settings on FM-1. Prioritize River tempo, Palace and Moon wind levels, Sea output integrity and Seoul dynamics. Keep RC2 hardware checks open until measured.
 
+## v1.0.0-RC1B · 음량과 출력 보호 · Mastering
+
+같은 조건의 5분 연주로 아홉 곡의 통합 음량과 트루 피크를 측정합니다. 곡별 음량을 조정하되 설경과 해무의 여백은 유지합니다. 좌우 채널에 같은 피크 감쇄를 적용하고 비정상 신호를 차단합니다. 실기 USB 측정은 별도로 기록합니다.
+
+**EN** · Measure integrated loudness and true peaks over matched five-minute renders. Trim each piece while preserving Snow and Sea dynamics, link stereo peak control and mute invalid output. Track FM-1 USB measurements separately.
+
+## v1.0.0-RC1C · 장시간 연주와 순회 · Long listening
+
+약 5분 단위의 편성과 최근 악구를 기억해 긴 연주의 반복을 줄입니다. 자동 순회는 잔향과 자연음으로 두 곡을 연결하고 수동 이동은 빠르게 유지합니다. 합성 엔진은 하나만 실행합니다.
+
+**EN** · Retain recent arrangements and phrases across five-minute cycles. Join automatic transitions with ambience and tails from one engine. Keep manual transitions short.
+
+## v1.0.0-RC1D · 풍경과 취침 · Motion and sleep
+
+아홉 풍경에 작은 움직임을 더하고 취침 시간을 15·30·60·90·120분 중 선택합니다. 마지막 30초에 출력을 줄이고 연주를 멈춘 뒤 화면을 어둡게 합니다. PLAY로 복귀합니다.
+
+**EN** · Add subtle motion to all nine scenes and a 15/30/60/90/120-minute sleep timer. Fade the final 30 seconds, stop and dim. Press PLAY to resume.
+
 ## v1.0.0-RC2 · 출시 전 검사 · Release checks
 
 아래 항목은 출시 후보에서 다시 확인합니다. PC 결과와 실기 결과를 구분하고 빌드 식별자, 설정, 측정 조건, 재현 방법을 함께 기록합니다.
