@@ -20,6 +20,8 @@ int app_expect(const char *what, int *got)
         g = ui.title_level;
     else if (!strcmp(what, "playing"))
         g = en_playing;
+    else if (!strcmp(what, "usb_id"))
+        g = (int)plat_usb_session();
     else if (!strcmp(what, "tour"))
         g = ui.tour;
     else if (!strcmp(what, "tour_hint"))
@@ -106,6 +108,38 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     }
     if (!strcmp(cmd, "battery")) {               /* battery N: plat_battery as N (-1..4), "battery off" its own */
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
+        return 1;
+    }
+    if (!strcmp(cmd, "panic")) {
+        app_panic();
+        return 1;
+    }
+    if (!strcmp(cmd, "store0823")) {
+        /* Format 11 from a5b245c, with independent widths and reserved bytes. */
+        struct slot0823 { int16_t par[39]; uint16_t pool; };
+        struct {
+            uint32_t magic, format;
+            int16_t par[39];
+            uint16_t pool;
+            uint8_t leds, piece, reserved[2];
+            struct slot0823 slot[16];
+            uint8_t tail[16];
+        } old = {0};
+        if (P_NPARAMS != 39 || NPIECES != 16) return 0;
+        old.magic = 0x314A4E53u;
+        old.format = 11;
+        old.leds = 1;
+        for (int i = 0; i < 16; ++i) {
+            en_piece(i, old.slot[i].par, &old.slot[i].pool);
+            old.slot[i].par[29] = (int16_t)(32 + i);
+            old.slot[i].par[37] = 0;
+        }
+        old.piece = 8;
+        memcpy(old.par, old.slot[8].par, sizeof old.par);
+        old.pool = old.slot[8].pool;
+        old.par[16] = -7;
+        old.par[17] = 0;
+        plat_store_save(OBJ_PROJ, &old, sizeof old);
         return 1;
     }
     if (!strcmp(cmd, "store_colour")) {

@@ -39,6 +39,9 @@ if [ -f "$PKG" ]; then
     run update-loader sh -c "head -c 100000 $B/sanjo.bin > $OUT/old_app.bin && \
         $PY base/tools/fm1pkg_make.py $OUT/old_app.bin $B/loader/ota.bin $OUT/old.fwsc >/dev/null && \
         $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $PKG"
+    if [ -f "$OUT/old.fwsc" ]; then
+        run loader-retry "$PY" tests/loader_retry.py "$OUT/old.fwsc" "$PKG"
+    fi
 else
     echo "  skip update path (no $PKG: ./build.sh)"
 fi

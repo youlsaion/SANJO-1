@@ -1,0 +1,86 @@
+wait 3300
+store0823
+reboot
+wait 3300
+expect piece 8
+expect order 0
+expect par16 -7
+expect par17 0
+expect par29 40
+turn PRESET 1
+wait 450
+expect piece 9
+expect par29 41
+turn PRESET 1
+wait 450
+expect piece 10
+expect par29 42
+turn PRESET 1
+wait 450
+expect piece 11
+expect par29 43
+turn PRESET 1
+wait 450
+expect piece 12
+expect par29 44
+turn PRESET 1
+wait 450
+expect piece 13
+expect par29 45
+turn PRESET 1
+wait 450
+expect piece 14
+expect par29 46
+turn PRESET 1
+wait 450
+expect piece 15
+expect par29 47
+turn PRESET 1
+wait 450
+expect piece 0
+expect par29 32
+turn PRESET 1
+wait 450
+expect piece 8
+expect par29 40
+spin K2 3
+tap SAVE
+reboot
+wait 3300
+expect piece 8
+expect par29 43
+expect par16 -7
+expect par17 0
+expect usb_id >0
+usb unplug
+wait 400
+expect usb_id 0
+expect playing 1
+usb plug
+wait 400
+expect usb_id >1
+midi FA 00 00
+midi F8 00 00
+wait 20
+expect ext 1
+midi FC 00 00
+wait 1300
+expect playing 0
+tap PLAY
+tap REC
+wait 400
+expect frozen 1
+tap REC
+wait 400
+expect frozen 0
+panic
+wait 10000
+expect playing 0
+peakreset
+wait 1000
+expect peak_db_max -55
+tap PLAY
+peakreset
+wait 12000
+expect playing 1
+expect peak_db_min -48
