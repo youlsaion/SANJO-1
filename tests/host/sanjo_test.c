@@ -489,6 +489,37 @@ static void check_bamboo(void)
     assert(temple.gong_age == 0);
 }
 
+static void check_weather_bridge(void)
+{
+    en_init();
+    en_play(1);
+    drain();
+    en_frozen = 0;
+    par[P_EAVES] = 65;
+    par[P_BARAM] = 20;
+    courtyard_t *a = &temple.yard;
+    for (int i=0;i<3;++i) {
+        unsigned before=en_chime_hit;
+        eave_strike(a,.3f);
+        assert(en_chime_hit==before+(i==0));
+        par[P_EAVES] = i ? 65 : 0;
+        if (i) par[P_BARAM]=0;
+    }
+    score=EN_PALACE;
+    courtyard_mix(a);
+    field_bridge();
+    score=EN_RAIN;
+    for (unsigned i=0;i<FIELD_TICKS/2;i++) courtyard_mix(a);
+    assert(a->rain>.49f && a->rain<.51f);
+    float halfway=a->rain;
+    field_bridge();
+    score=EN_MOON;
+    courtyard_mix(a);
+    assert(fabsf(a->rain-halfway)<.0001f);
+    for (unsigned i=1;i<FIELD_TICKS;i++) courtyard_mix(a);
+    assert(!a->rain && !a->blend && !a->remaining);
+}
+
 static void check_bridge(void)
 {
     int32_t lr[512];
@@ -514,7 +545,7 @@ static void check_bridge(void)
     en_set(P_EVOLVE, 0);
     en_bridge();
     en_regrow();
-    for (int j = 0; j < 10; ++j) en_render(lr, 256, 4096);
+    for (int j = 0; j < 80; ++j) en_render(lr, 256, 4096);
     assert(!colour && !carry_air && q_r == q_w);
 }
 
@@ -684,6 +715,7 @@ int main(void)
     check_collection();
     check_sea_phase();
     check_low_parts();
+    check_weather_bridge();
     check_bridge();
     assert(invalid_audio(NAN) && invalid_audio(INFINITY) && invalid_audio(-INFINITY));
     assert(!invalid_audio(-1.0f) && !invalid_audio(0.0f));

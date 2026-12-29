@@ -28,8 +28,8 @@ def scenes(version):
 
 
 def scene_folder(version):
-    if version == '1.0.0-RC1E':
-        return ROOT / 'docs/img/rc1e'
+    if version in ('1.0.0-RC1E', '1.0.0-RC1F'):
+        return ROOT / 'docs/img' / version.split('-')[-1].lower()
     return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else
                                 'rc1d' if version == '1.0.0-RC1D' else 'rc1a')
 

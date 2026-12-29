@@ -40,7 +40,7 @@ int main(void)
                 en_bridge();
                 select_score((i + 1) % EN_NPIECES);
             }
-            for (int k = 0; k < 10; k++) {
+            for (int k = 0; k < 80; k++) {
                 int left = lr[510], right = lr[511];
                 int switching = carry_air;
                 en_render(lr, 256, 4096);
@@ -59,7 +59,7 @@ int main(void)
     }
     for (int i = 0; i < 2; i++)
         printf("%s %.3f%% of realtime\n", i ? "switch" : "steady",
-               100.0 * cost[i] / CLOCKS_PER_SEC * 44100 / (90 * 10 * 256));
+               100.0 * cost[i] / CLOCKS_PER_SEC * 44100 / (90 * 80 * 256));
     printf("largest reset step %.6f FS\n", max_jump / 8388608.0);
     /* Regression threshold for these deterministic switches only. */
     assert(resets == 90 && max_jump < 8388608 / 12);

@@ -48,7 +48,22 @@ static void instrument(int kind, int voice, int light)
 {
     uint16_t gold=mix(K_BG,LAMP,light), rim=mix(K_BG,RGB(255,239,189),light);
     uint16_t wood=mix(K_BG,RGB(172,94,46),light);
-    if (kind==SCENE_WIND) {
+    if (kind==SCENE_CHIME) {
+        /* Temple eaves, flared bronze cover, clapper and fish vane. */
+        cv_rect(115,1,24,1,wood);
+        cv_rect(126,2,2,4,rim);
+        cv_round(120,5,14,10,5,gold);
+        cv_rect(119,11,16,4,gold);
+        cv_rect(117,14,20,2,rim);
+        cv_rect(123,7,2,5,rim);
+        cv_rect(126,16,2,6,wood);
+        cv_rect(125,16,4,2,gold);
+        for (int i=-2;i<=2;i++) cv_rect(120+2*i*i,23+i,13-2*i*i,1,gold);
+        for (int i=0;i<4;i++) cv_rect(132+i,23-i,1,1+2*i,rim);
+        cv_rect(123,22,1,1,K_BG);
+        for (int side=-1;side<=1;side+=2)
+            for (int j=-3;j<=3;j++) cv_rect(127+side*(14-j*j/6),11+j,1,1,wood);
+    } else if (kind==SCENE_WIND) {
         for (int i=0;i<46;i++) {
             int x=104+i,y=18-i/4;
             cv_rect(x,y,1,voice?4:6,i%12==1?wood:gold);
@@ -100,9 +115,9 @@ static void instrument(int kind, int voice, int light)
 static void performance(uint32_t h)
 {
     uint32_t now=plat_ms();
-    static unsigned phase;
-    if (en_playing && !en_frozen && !ui.dimmed) phase = now / 400u;
-    unsigned beat = phase;
+    unsigned beat = ui.motion_ms / 160u;
+    unsigned fade_step = ui.transition ? (now-ui.transition_ms)/80u : 16u;
+    h = hash(h,fade_step | (unsigned)ui.from_piece<<8);
     int msg=now<ui.msg_until;
     /* Moon is a solo string piece. The pluck replaces Sanmun's gong clock. */
     unsigned age=(now-ui.hit_ms)/100u;
@@ -137,11 +152,12 @@ static void performance(uint32_t h)
         screen_blit(0,0);
     }
     int live=en_playing && !en_frozen;
-    unsigned elapsed=now-ui.hit_ms;
-    int kind=ui.voice&255, voice=ui.voice>>8;
+    unsigned elapsed=now-(ui.chime_live ? ui.chime_ms : ui.hit_ms);
+    unsigned active=ui.chime_live ? SCENE_CHIME : ui.voice;
+    int kind=active&255, voice=active>>8;
     int fade=elapsed>=1600 ? 0 : 1600-(int)elapsed;
     int light=live ? 5+(11*fade*fade+1280000)/2560000 : 5;
-    h=hash(ui.voice,light | (live<<8) | (en_playing<<9));
+    h=hash(active,light | (live<<8) | (en_playing<<9));
     for (int i=0;i<4;i++) h=hash(h,en_loop_pos[i]);
     if (ui.sig[1]==h) return;
     ui.sig[1]=h;

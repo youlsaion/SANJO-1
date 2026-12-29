@@ -1,5 +1,9 @@
 # 자동 순회 · TOUR
 
+RC1F에서 화면은 1.28초, 자연음은 약 5초에 걸쳐 전환됩니다. 수동 이동 시 악기 소리는 약 160ms 동안 줄고 다음 곡은 240ms 동안 커집니다. 연속 이동이나 재생 조작이 들어오면 대기 시간을 줄입니다. [RC1F 검증 기록](RC1F.md)을 참고하세요.
+
+**EN** · RC1F dissolves the image over 1.28 seconds and blends ambience for about five seconds. Manual skips fade instruments out over 160 ms and in over 240 ms. Further skips or transport input shorten the wait.
+
 RC1C부터 자동 전환에 6초 감쇠와 4초 상승을 적용합니다. 자연음과 잔향은 이어집니다. 아래는 이전 버전의 기록입니다. [최신 사용법](GUIDE.md)과 [검사 기록](RC1D.md)을 참고하세요.
 
 **EN** · Since RC1C, automatic changes fade out over six seconds and in over four while ambience and effects continue. The notes below are historical. See the current guide and test report above.

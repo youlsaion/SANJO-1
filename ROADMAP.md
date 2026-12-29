@@ -14,10 +14,11 @@
 | [v1.0.0-RC1A](docs/RC1A.md) | develop에서 실기 검증 준비 | Hardware test build on develop |
 | [RC1B–RC1D](docs/RC1D.md) | 음량·순회·장시간 편성·풍경·취침 구현과 PC 검사 완료. 실기 검증 대기 | PC tests complete. FM-1 checks pending |
 | [RC1E](docs/RC1E.md) | 아홉 영문 제목과 한글 명패를 함께 표시 | English titles in title case beside the Korean nameplates |
+| [RC1F](docs/RC1F.md) | 풍경 표시와 곡 전환 개선. 실기 설치·부팅 확인 | Chime indicator and smoother transitions. Installed and booted on FM-1 |
 
-정식 배포판은 v0.8.23입니다. RC1E는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
+정식 배포판은 v0.8.23입니다. RC1F는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
 
-**EN** · The published stable release is v0.8.23. RC1E is an interim test build ahead of RC2. The stable tag and main remain unchanged.
+**EN** · The published stable release is v0.8.23. RC1F is an interim test build ahead of RC2. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
@@ -104,6 +105,12 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 산문은 Mountain Temple로, 강산은 Winding River로 표시합니다. [아홉 작품의 화면](docs/RC1E.md)과 음성 안내, 웹 데모, 설명서에 같은 표기를 씁니다. 곡 번호와 연주 설정은 유지합니다.
 
 **EN** · HOME, spoken prompts, web demo and guide share the nine English titles. Piece IDs and musical settings are unchanged.
+
+## v1.0.0-RC1F · 처마 풍경과 전환 · Chime and transitions
+
+처마 풍경의 타격을 표시하고 아홉 장면의 움직임을 160ms마다 갱신합니다. 배경 그림은 1.28초, 자연음은 약 5초에 걸쳐 전환합니다. 실기에서 우중 전후의 소리와 화면 전환 중 부하를 다시 확인합니다.
+
+**EN** · Wind chime strikes now have a dedicated icon. All nine scenes animate at 160 ms intervals, with a 1.28-second dissolve and roughly five seconds of ambience blending. Check the changes around Night Rain and measure CPU during scene changes on hardware.
 
 ## v1.0.0-RC2 · 출시 전 검사 · Release checks
 

@@ -1,4 +1,4 @@
-# SANJO-1 · v1.0.0-RC1E
+# SANJO-1 · v1.0.0-RC1F
 
 ## 첫 연주 · First performance
 
@@ -42,9 +42,14 @@ HOME에서 GLO를 한 번 누릅니다. K1은 대금과 피리, K2는 가야금�
 **EN** · From HOME press GLO once. K1 selects flute or reed, K2 a plucked zither, K3 Neoul, bowed ajaeng or saenghwang, K4 gong, bronze or stone chimes. Sea Mist defaults to saenghwang, the rest to Neoul.
 
 ### GLO × 2 / NATURE
-HOME에서 GLO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 잎새 바람을 각각 조절하세요. K4 바람이 전체 자연음의 크기입니다. 우중에서는 물소리가 비로 들립니다.
+HOME에서 GLO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 잎새 바람을 각각 조절하세요. K4 바람이 전체 자연음의 크기입니다. 우중에서는 물소리가 비로 들립니다. 처마 풍경이 울리면 HOME에 풍경 그림과 Chime이 나타납니다.
 
-**EN** · Press GLO twice from HOME. Mix Chime, Stream and Leaves on K1–K3. K4 Baram sets their combined level. Stream becomes rainfall in Night Rain.
+**EN** · Press GLO twice from HOME. Mix Chime, Stream and Leaves on K1–K3. K4 Baram sets their combined level. Stream becomes rainfall in Night Rain. HOME shows a bell icon and Chime when it rings.
+
+### 풍경의 변화 · Changing scenes
+곡을 바꾸면 두 그림이 1.28초간 겹치고 자연음은 약 5초에 걸쳐 바뀝니다. 정지·고정·감광 중에는 배경의 움직임이 멈춥니다.
+
+**EN** · Pictures dissolve over 1.28 seconds and ambience changes over about five seconds. Motion pauses when playback stops, freezes or the screen dims.
 
 ### ALGORITHM / 선법 · Modes
 평조의 담백함, 계면조의 애잔함, 메나리의 하행, 육자배기의 꺾임을 비교합니다. 전통 선법에서 영감을 받은 합성용 해석입니다.
@@ -103,19 +108,19 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
 ## 설치와 복구 · Installation and recovery
 
 ### 01 / 확인 · Check
-RC1E는 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
+RC1F는 설치와 부팅을 확인한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
 
-**EN** · Emulator-tested FM-1 candidate. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
+**EN** · This candidate was installed and booted on FM-1. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
 
     python -m pip install mido python-rtmidi
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1E를 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1F를 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1E. USB identity alone cannot identify the suffix.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1F. USB identity alone cannot identify the suffix.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1E.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1F.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

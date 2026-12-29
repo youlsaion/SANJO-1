@@ -322,9 +322,10 @@ static int automatic_bridge;
  * Allow multiple complete presets plus clocks during a fast turn. */
 #define QN 256u
 #define C_BRIDGE 16u
-#define BRIDGE_OUT 882u
-#define BRIDGE_IN 529u
-static unsigned fade_out, fade_in;
+#define BRIDGE_OUT 7056u   /* 160 ms: let a pluck decay before resetting */
+#define BRIDGE_IN 10584u  /* 240 ms */
+static unsigned fade_out, fade_in, fade_step;
+static uint32_t bridge_checked;
 static int carry_air;
 static float colour_phase, colour;
 static float piece_trim;
@@ -417,6 +418,7 @@ int en_mode_cents(int mode, int relative_pc)
 static int sanjo(void) { return par[P_MODE] >= MODE_PYEONGJO; }
 static int sanmun(void) { return par[P_PADTONE] == 2 && sanjo(); }
 static void temple_reset(void);
+static void field_bridge(void);
 static void temple_tick(void);
 static void temple_next(void);
 static void temple_release(void);
@@ -1098,7 +1100,7 @@ static void garden_tick(void)
 static void tick(void)
 {
     if (sanmun()) {
-        if (!en_frozen && tour_request != TOUR_FORCE && arrival_frames <= ARRIVAL_FRAMES / 2)
+        if (!en_frozen && !fade_out && !carry_air && tour_request != TOUR_FORCE && arrival_frames <= ARRIVAL_FRAMES / 2)
             temple_tick();
         for (int l = 0; l < EN_NLOOP; l++)
             en_loop_pos[l] = (uint8_t)((sixteenth / 4u) % EN_LOOP_LEN[l]);
@@ -1619,7 +1621,19 @@ static void play_stop(void)
 
 static void drain(void)
 {
-    if (fade_out) return;
+    if (fade_out) {
+        /* Do not queue transport changes or a second skip behind a long tail.
+         * Inspect only newly published commands, without consuming them. */
+        uint32_t end = q_w;
+        BARRIER();
+        while (bridge_checked != end) {
+            unsigned op = q[bridge_checked++ % QN] >> 24;
+            if (op == C_PLAY || op == C_BRIDGE || op == C_PANIC ||
+                op == C_FREEZE || op == C_CLOCK)
+                fade_step = 12;
+        }
+        return;
+    }
     int was_temple = sanmun(), was_playing = en_playing;
     while (q_r != q_w) {
         uint32_t c = q[q_r % QN];
@@ -1629,8 +1643,13 @@ static void drain(void)
         switch (c >> 24) {
         case C_BRIDGE:
             automatic_bridge = a;
-            arrival_frames = 0;
             if (en_playing && sanmun() && !carry_air) {
+                if (fade_in == BRIDGE_IN) {
+                    carry_air = 1; /* No samples from this preset reached the output. */
+                    break;
+                }
+                bridge_checked = q_r;
+                fade_step = 1;
                 fade_out = BRIDGE_OUT;
                 return;
             }
@@ -1690,8 +1709,9 @@ static void drain(void)
                 bass.amp = 0;
                 bass.note = bass.target;
                 carry_air = 0;
+                field_bridge();
                 fade_in = BRIDGE_IN;
-                if (automatic_bridge) arrival_frames = ARRIVAL_FRAMES;
+                arrival_frames = automatic_bridge ? ARRIVAL_FRAMES : 0;
             }
             break;
         }
@@ -2124,18 +2144,22 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         /* The field and the wet returns bypass the dry ramp. */
         float dry = (1 - smooth01((float)tail_frames / TAIL_FRAMES))
                   * smooth01(1 - (float)arrival_frames / ARRIVAL_FRAMES);
+        float air = temple.air_level;
+        if (temple.yard.blend && en_playing && !en_frozen)
+            air += (temple.yard.from_gain - air) * temple.yard.blend;
         for (j = 0; j < n; j++) {
             float a = dry;
             if (fade_in) a *= 1 - smooth01((float)fade_in-- / BRIDGE_IN);
             if (fade_out) {
                 a *= smooth01((float)fade_out / BRIDGE_OUT);
-                if (!--fade_out) carry_air = 1;
+                fade_out = fade_out > fade_step ? fade_out - fade_step : 0;
+                if (!fade_out) carry_air = 1;
             } else if (carry_air) a = 0;
             mixl[j] *= a;
             mixr[j] *= a;
-            esend[j] *= dry;
-            rsend[j] *= dry;
-            courtyard_sample(&temple.yard, j, temple.air_level, temple.air_quiet);
+            esend[j] *= a;
+            rsend[j] *= a;
+            courtyard_sample(&temple.yard, j, air, temple.air_quiet);
         }
     } else {
         render_pad(n);

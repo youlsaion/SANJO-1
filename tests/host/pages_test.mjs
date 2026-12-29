@@ -11,9 +11,22 @@ e.web_boot();
 const run = n => { while(n--) e.web_render(128); };
 const read = e.sanjo_read;
 run(80);
+// Exclude the nameplate, controls and instrument flashes from landscape checks.
+const art = () => new Uint16Array(e.memory.buffer,e.web_fb(),240*140).slice(240*40);
 for(let i=0;i<9;i++){
+  const old = art();
   e.sanjo_control(6,i);
-  run(500);
+  run(220);
+  const middle = art();
+  run(280);
+  const next = art();
+  if(i){
+    // A hard cut has no intermediate pixels common to neither endpoint.
+    let changing=0;
+    for(let p=0;p<next.length;p++)
+      if(middle[p]!==old[p] && middle[p]!==next[p]) changing++;
+    assert(changing>6000, 'missing dissolve on piece '+i);
+  }
   assert.equal(read(6),i);
   let peak = 0;
   for(let j=0;j<2400;j++){
@@ -22,6 +35,7 @@ for(let i=0;i<9;i++){
       for(const x of new Float32Array(e.memory.buffer,ptr,128)) peak=Math.max(peak,Math.abs(x));
     }
   }
+  assert.notDeepEqual(art(),next,'static scene '+i);
   console.log(i,peak);
   assert(peak>0.0001 && peak<1);
 }

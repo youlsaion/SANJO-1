@@ -101,8 +101,9 @@ extern volatile uint8_t en_playing, en_frozen, en_ext;
 /* One aligned snapshot per block. Low byte = foreground, next = MIDI
  * pitch, then strike age (tenths, capped), then actual instrument index. */
 enum { LOW_NEOUL, LOW_AJAENG, LOW_SAENG };
-enum { SCENE_GAP, SCENE_STRIKE, SCENE_WIND, SCENE_PLUCK, SCENE_LOW, SCENE_AIR };
+enum { SCENE_GAP, SCENE_STRIKE, SCENE_WIND, SCENE_PLUCK, SCENE_LOW, SCENE_AIR, SCENE_CHIME };
 extern volatile uint32_t en_scene;
+extern volatile uint32_t en_chime_hit;
 extern volatile uint32_t en_attack; /* serial:16, voice:8, scene:8 */
 extern volatile uint8_t en_chord[EN_NPAD];     /* the chord's notes (MIDI), pad voices' targets */
 extern volatile uint8_t en_chord_root;         /* the chord's root, MIDI pitch class 0..11 */

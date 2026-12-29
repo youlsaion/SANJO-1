@@ -1,8 +1,18 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1E는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1E.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC1F는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1F.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1E guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+**EN** · Start with the RC1F guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+
+## HOME · 처마 풍경과 배경 전환 · Chime and transitions
+
+작은 종소리가 나면 악기 칸에 처마 풍경 그림과 Chime이 잠시 나타납니다. HOME에서 GLO를 두 번 누르고 K1으로 풍경, K4로 자연음 전체를 조절합니다. [화면 예시와 확인 방법](RC1F.md)을 참고하세요.
+
+**EN** · A hanging bell and Chime briefly light up with each wind chime strike. From HOME press GLO twice, then adjust Chime with K1 and overall ambience with K4. See the linked screenshots and checks.
+
+OCT−·OCT+ 또는 PRESETS로 곡을 바꾸거나 TOUR에서 다음 곡으로 넘어가면 그림이 1.28초 동안 겹칩니다. 자연음은 약 5초에 걸쳐 이어집니다. 우중의 빗소리는 월하가 시작된 뒤에도 잠시 남습니다.
+
+**EN** · OCT−, OCT+, PRESETS and automatic TOUR changes dissolve the pictures over 1.28 seconds. Ambience blends for about five seconds, so rain lingers briefly into Moonlight.
 
 ## SEL + K4 / SLEEP
 SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지·고정 중에도 시간이 흐릅니다. 마지막 30초 동안 소리가 줄고 연주와 순회가 멈추며 화면이 어두워집니다. PLAY로 다시 시작합니다. 타이머는 저장되지 않습니다.
@@ -136,7 +146,7 @@ PLAY로 정지하거나 REC로 고정하면 투어 시간도 멈춥니다. SEL�
 
 **EN** · Stopping with PLAY or freezing with REC pauses the timer. Hold SEL and tap PLAY again to exit the tour without changing playback. Automatic transitions do not request a save. Tour mode is off after reboot.
 
-![산문 화면 · Mountain Temple display](img/rc1e/Sanmun.png)
+![산문 화면 · Mountain Temple display](img/rc1f/Sanmun.png)
 
 ## 원작 안내 · Original AMB-1
 

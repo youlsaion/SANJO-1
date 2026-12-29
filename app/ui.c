@@ -85,7 +85,9 @@ static struct {
     uint32_t shuffle_rng, idle_since;
     uint8_t dimmed, low_warned, sleep;
     uint16_t take_number;
-    uint32_t attack, hit_ms, voice;
+    uint32_t attack, hit_ms, voice, chime_serial, chime_ms;
+    uint32_t transition_ms, motion_ms, motion_tick;
+    uint8_t from_piece, transition, chime_live;
     uint8_t full;
     uint32_t sig[3];                   /* what each band shows: redrawn when it changes */
 } ui;
@@ -362,7 +364,15 @@ static void step_piece(int direction, int automatic)
     ui.tour_ms = 0;
     ui.tour_tick = plat_ms();
     ui.touch_until = 0;
+    /* If the user scrolls again early, keep the dominant source image. */
+    uint32_t now = plat_ms();
+    if (!ui.transition || now-ui.transition_ms >= 640) ui.from_piece = proj.piece;
+    ui.transition_ms = now;
+    ui.transition = 1;
+    ui.chime_live = 0;
+    ui.chime_serial = en_chime_hit;
     project_piece(en_index(proj.piece) + direction);
+    if (ui.from_piece == proj.piece) ui.transition = 0;
     project_apply();
     en_seed(plat_ticks24() ^ plat_ms());
     en_regrow();
@@ -1836,6 +1846,7 @@ void ui_init(void)
 {
     memset(&ui, 0, sizeof ui);
     ui.touched = -1;
+    ui.chime_serial = en_chime_hit;
     ui.title_active = title_pending;
     title_pending = 0;
     ui.title_start = plat_ms();
@@ -1886,6 +1897,18 @@ void ui_frame(void)
         ui.hit_ms=plat_ms();
         ui.voice=event&65535u;
     }
+    uint32_t chime = en_chime_hit;
+    if (ui.chime_serial != chime) {
+        ui.chime_serial = chime;
+        ui.chime_ms = now;
+        ui.chime_live = 1;
+    }
+    if (ui.chime_live && (now-ui.chime_ms >= 1600 || !en_playing ||
+        (now-ui.chime_ms >= 420 && (int32_t)(ui.hit_ms-ui.chime_ms)>0)))
+        ui.chime_live = 0;
+    if (ui.transition && now-ui.transition_ms >= 1280) ui.transition = 0;
+    if (en_playing && !en_frozen && !ui.dimmed) ui.motion_ms += now-ui.motion_tick;
+    ui.motion_tick = now;
     if (!title_draw()) {
         int full=full_art() && !ui.help;
         if (full!=ui.full) {

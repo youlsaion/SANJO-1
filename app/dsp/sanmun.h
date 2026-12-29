@@ -82,6 +82,20 @@ static void lcd_attack(unsigned scene, unsigned voice)
     en_attack = ((en_attack + 65536u) & 0xffff0000u) | (voice << 8) | scene;
 }
 
+/* Start from the actual mix, even on a second skip during a transition. */
+static void field_bridge(void)
+{
+    courtyard_t *a = &temple.yard;
+    a->from_gain = a->gain;
+    a->from_eaves = a->eaves;
+    a->from_stream = a->stream;
+    a->from_leaves = a->leaves;
+    a->from_rain = a->rain;
+    a->from_sea = a->sea;
+    a->blend = 1;
+    a->remaining = FIELD_TICKS;
+}
+
 static void temple_reset(void)
 {
     lcd_attack(SCENE_GAP, 0);

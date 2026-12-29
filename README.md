@@ -3,15 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1E · 실기 테스트판 · Hardware test build
+## v1.0.0-RC1F · 실기 테스트판 · Hardware test build
 
-한글 명패 옆에 Mountain Temple, Winding River 등 아홉 작품의 영문 제목을 표시합니다. RC1D의 음량 조정, 순회와 취침 타이머도 포함합니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1E.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. 실기 검증은 남아 있습니다.
+처마 풍경이 울리면 HOME에 물고기 모양 풍경과 Chime이 뜹니다. 곡을 바꾸면 그림은 1.28초 동안 겹치고 자연음은 약 5초 동안 변합니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1F.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. FM-1에서 설치와 부팅을 확인했습니다.
 
-**EN** · New English titles appear beside the Korean nameplates. Includes RC1D levels, tours and sleep timer. Hardware testing is pending. Review the checklist and recovery guide and save wanted settings before installing.
+**EN** · HOME shows a fish-shaped wind chime when Chime sounds. Scenes dissolve over 1.28 seconds and ambience shifts over about five seconds. Installation and startup were verified on FM-1. Review the checklist and recovery guide and save wanted settings before installing.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1E.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1E.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1E.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1F.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1F.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1F.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
-![아홉 작품 · Nine scenes](docs/img/rc1e/Web.png)
+![아홉 작품 · Nine scenes](docs/img/rc1f/Web.png)
 
 ## v1.0.0-RC1 · 이전 후보판 · Previous candidate
 
@@ -25,7 +25,7 @@
 
 ## [v0.9.9 개발판 · Development build](docs/TOUR.md)
 
-해무의 생황과 여덟 작품의 너울에 이어 곡 전환과 투어를 다듬었습니다. SEL + PLAY로 투어를 켜고, SEL + K1으로 순서대로·무작위·한 곡 반복을 고릅니다. 아래 개발판은 PC에서 검증했으며 FM-1 실기 검증은 남아 있습니다.
+해무의 생황과 여덟 작품의 너울에 이어 곡 전환과 투어를 다듬었습니다. SEL + PLAY로 투어를 켜고, SEL + K1으로 순서대로·무작위·한 곡 반복을 고릅니다. 아래 개발판은 PC에서 검증했으며 FM-1 FM-1에서 설치와 부팅을 확인했습니다.
 
 **EN** · This development build carries ambience across changes. Toggle tours with SEL + PLAY and select ordered, shuffled or single-piece playback with SEL + K1. Tested on PC, pending FM-1 validation.
 
@@ -47,11 +47,11 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 
 | 산문 · Mountain Temple | 서울 · Seoul | 죽림 · Bamboo Grove |
 |---|---|---|
-| ![Mountain Temple](docs/img/rc1e/Sanmun.png) | ![Seoul](docs/img/rc1e/Seoul.png) | ![Bamboo Grove](docs/img/rc1e/Bamboo.png) |
+| ![Mountain Temple](docs/img/rc1f/Sanmun.png) | ![Seoul](docs/img/rc1f/Seoul.png) | ![Bamboo Grove](docs/img/rc1f/Bamboo.png) |
 | 월하 · Moonlight | 우중 · Night Rain | 궁 · Royal Palace |
-| ![Moonlight](docs/img/rc1e/Moon.png) | ![Night Rain](docs/img/rc1e/Rain.png) | ![Royal Palace](docs/img/rc1e/Palace.png) |
+| ![Moonlight](docs/img/rc1f/Moon.png) | ![Night Rain](docs/img/rc1f/Rain.png) | ![Royal Palace](docs/img/rc1f/Palace.png) |
 | 해무 · Sea Mist | 설경 · Winter Lights | 강산 · Winding River |
-| ![Sea Mist](docs/img/rc1e/Sea.png) | ![Winter Lights](docs/img/rc1e/Snow.png) | ![Winding River](docs/img/rc1e/River.png) |
+| ![Sea Mist](docs/img/rc1f/Sea.png) | ![Winter Lights](docs/img/rc1f/Snow.png) | ![Winding River](docs/img/rc1f/River.png) |
 
 v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정식판입니다. v0.8.9 사용자는 재생 전에 업데이트하세요. [v0.9.7 개발판](docs/LOW.md)은 해무에 생황을, 다른 여덟 곡에 너울을 배정했습니다.
 

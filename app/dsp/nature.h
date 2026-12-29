@@ -3,6 +3,10 @@
  * change of ambience never consumes a musical or string noise draw. */
 #pragma once
 
+/* 128 frames per weather tick. No second noise generator or delay line. */
+#define FIELD_TICKS 1723u
+volatile uint32_t en_chime_hit;
+
 typedef struct {
     float phase, step, amp, decay, pan, rise;
     float quadrature, rotation;
@@ -18,6 +22,9 @@ typedef struct {
     int weather, flutter, drops, rest, echo;
     unsigned slot;
     float eaves, stream, leaves;
+    unsigned remaining;
+    float blend, from_gain, from_eaves, from_stream, from_leaves;
+    float rain, sea, from_rain, from_sea;
     float angle, sway, rebound, spray, canopy, flick;
     int rush, cluster;
     float swell;
@@ -34,6 +41,9 @@ static inline float field_rand(courtyard_t *a)
 
 static void eave_strike(courtyard_t *a, float force)
 {
+    /* Separate serial so a simultaneous low note cannot erase the hit. */
+    if (par[P_EAVES] && par[P_BARAM] && en_playing && !en_frozen)
+        ++en_chime_hit;
     static const float hz[] = { 1046, 1048.3f, 2574, 3911, 5843 };
     static const float weight[] = { 0.88f, 0.62f, 0.65f, 0.52f, 0.31f };
     static const float loss[] = { 0.999974f, 0.999967f, 0.999952f, 0.99991f, 0.99968f };
@@ -108,15 +118,17 @@ static void courtyard_tick(courtyard_t *a, int quiet)
         float gap = field_rand(a);
         a->spray = 0.17f + 0.83f * gap;
         a->drops = 5 + (int)(gap * gap * (57 - 34 * a->flow));
-        if (score == EN_RAIN) {
+        if (a->rain > 0) {
             /* Stagger close roof taps over a wider sheet of rain. */
-            m->step = (640 + 2900 * r) / EN_SR;
-            m->rise *= 1.35f;
-            m->decay = .994f - .004f * r;
-            a->drops = 2 + (int)(gap * gap * (22 - 18 * a->flow));
-        } else if (score == EN_SEA) {
-            m->rise *= .08f;
-            a->drops += 35;
+            m->step += a->rain * ((640 + 2900 * r) / EN_SR - m->step);
+            m->rise *= 1 + .35f*a->rain;
+            m->decay += a->rain * (.994f - .004f * r - m->decay);
+            int gap_rain = 2 + (int)(gap * gap * (22 - 18 * a->flow));
+            a->drops += (int)(a->rain * (gap_rain-a->drops));
+        }
+        if (a->sea > 0) {
+            m->rise *= 1 - .92f*a->sea;
+            a->drops += (int)(35*a->sea);
         }
     }
     if (a->rest > 0) a->rest--;
@@ -168,9 +180,20 @@ static float approach(float x, int knob)
 
 static void courtyard_mix(courtyard_t *a)
 {
-    a->eaves = approach(a->eaves, par[P_EAVES]);
-    a->stream = approach(a->stream, par[P_STREAM]);
-    a->leaves = approach(a->leaves, par[P_LEAVES]);
+    a->rain = score == EN_RAIN;
+    a->sea = score == EN_SEA;
+    if (a->remaining) {
+        float t = a->blend = smooth01((float)--a->remaining / FIELD_TICKS);
+        a->rain += t * (a->from_rain - a->rain);
+        a->sea += t * (a->from_sea - a->sea);
+        a->eaves = t*a->from_eaves + (1-t)*par[P_EAVES]/70.0f;
+        a->stream = t*a->from_stream + (1-t)*par[P_STREAM]/70.0f;
+        a->leaves = t*a->from_leaves + (1-t)*par[P_LEAVES]/70.0f;
+    } else {
+        a->eaves = approach(a->eaves, par[P_EAVES]);
+        a->stream = approach(a->stream, par[P_STREAM]);
+        a->leaves = approach(a->leaves, par[P_LEAVES]);
+    }
     for (int i = 0; i < 2; ++i) {
         bank_t *b = &a->bank[i];
         float side = i ? -1.0f : 1.0f;
@@ -178,19 +201,19 @@ static void courtyard_mix(courtyard_t *a)
         b->near = a->leaves * a->gust * (0.09f + 0.65f * a->rustle * a->rustle
                 + a->flick * (0.37f + side * a->drift * 0.64f));
         b->current = a->stream * (0.72f + 0.50f * a->flow + side * 0.08f);
-        if (score == EN_SEA) {
+        if (a->sea > 0) {
             /* sine() takes nonnegative turns. Wrap the lagging bank
              * before interpolation, also on each 2^19-frame rollover. */
             uint32_t phase_frames = take.active ? a->sea_phase : a->frames;
             float phase = (float)(phase_frames & 0x7ffffu) / 524288 + side * .045f;
             float wave = sine(phase < 0 ? phase + 1.0f : phase);
-            b->current *= 1.10f + .72f * wave;
+            b->current *= 1 + a->sea * (.10f + .72f * wave);
         }
-        if (score == EN_RAIN) b->current *= .44f + .54f * a->flow;
+        b->current *= 1 + a->rain * (-.56f + .54f * a->flow);
     }
 }
 
-static inline float bank_sample(bank_t *b, float leaf, float water, float spray)
+static inline float bank_sample(bank_t *b, float leaf, float water, float spray, float rain)
 {
     /* Distant canopy under the close, shorter leaf transients. */
     b->low += 0.009f * (leaf - b->low);
@@ -203,16 +226,17 @@ static inline float bank_sample(bank_t *b, float leaf, float water, float spray)
     b->foam += 0.47f * (water - b->foam);
     b->stone += 0.128f * b->splash;
     b->splash += 0.128f * (water - b->stone - 0.34f * b->splash);
-    if (score == EN_RAIN)
-        return wind + b->current * (.24f * (b->foam - b->deep) + .075f * (water - b->foam));
-    return wind + b->current * (0.57f * b->deep + 0.28f * b->ripple
-         + (0.085f + 0.18f * spray) * (b->foam - b->ripple) + 0.099f * b->splash);
+    float stream = .57f * b->deep + .28f * b->ripple
+         + (.085f + .18f * spray) * (b->foam - b->ripple) + .099f * b->splash;
+    if (rain > 0)
+        stream += rain * (.24f*(b->foam-b->deep) + .075f*(water-b->foam) - stream);
+    return wind + b->current * stream;
 }
 
 static inline void courtyard_sample(courtyard_t *a, unsigned j, float level, int quiet)
 {
     a->gain += 0.00015f * (level - a->gain);
-    if (!level && a->gain < 1e-7f) {
+    if (!level && a->gain < 1e-7f && !(a->remaining && en_playing && !en_frozen)) {
         if (a->gain > 0) {
             a->echo = 0;
             a->clink = 0;
@@ -225,7 +249,7 @@ static inline void courtyard_sample(courtyard_t *a, unsigned j, float level, int
     if (!(a->frames & 127u)) {
         courtyard_tick(a, quiet && level > 0);
         courtyard_mix(a);
-        if (take.active && score == EN_SEA)
+        if (take.active && a->sea > 0)
             a->sea_phase = (a->sea_phase + (unsigned)(128 + 12 * take.weather)) & 0x7ffffu;
     }
     a->frames++;
@@ -248,9 +272,9 @@ static inline void courtyard_sample(courtyard_t *a, unsigned j, float level, int
     }
     float leaf = 2 * field_rand(a) - 1;
     float spray = 2 * field_rand(a) - 1;
-    float l = bank_sample(a->bank, leaf, spray, a->spray);
+    float l = bank_sample(a->bank, leaf, spray, a->spray, a->rain);
     float r = bank_sample(a->bank + 1, 0.45f * leaf + 0.89f * (2 * field_rand(a) - 1),
-                          2 * field_rand(a) - 1, a->spray);
+                          2 * field_rand(a) - 1, a->spray, a->rain);
     bell = a->eaves * (bell + a->clink * leaf);
     if (a->clink > 1e-6f) a->clink *= 0.984f;
     else a->clink = 0;
