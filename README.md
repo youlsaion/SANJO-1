@@ -3,15 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1D · 실기 테스트판 · Hardware test build
+## v1.0.0-RC1E · 실기 테스트판 · Hardware test build
 
-곡별 음량을 조정하고, 긴 연주의 편성과 자동 순회 전환을 다듬었습니다. 아홉 풍경이 움직이며 SEL + K4로 취침 시간을 설정합니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1D.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. 실기 검증은 남아 있습니다.
+한글 명패 옆에 Mountain Temple, Winding River 등 아홉 작품의 영문 제목을 표시합니다. RC1D의 음량 조정, 순회와 취침 타이머도 포함합니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1E.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. 실기 검증은 남아 있습니다.
 
-**EN** · Adjusted levels, evolving arrangements, smoother tours and subtle motion in all nine scenes. Hold SEL and turn K4 for sleep. Hardware testing is pending. Review the checklist and recovery guide and save wanted settings before installing.
+**EN** · New English titles appear beside the Korean nameplates. Includes RC1D levels, tours and sleep timer. Hardware testing is pending. Review the checklist and recovery guide and save wanted settings before installing.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1D.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1D.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1D.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1E.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1E.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1E.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
-![아홉 작품 · Nine scenes](docs/img/rc1d/Web.png)
+![아홉 작품 · Nine scenes](docs/img/rc1e/Web.png)
 
 ## v1.0.0-RC1 · 이전 후보판 · Previous candidate
 
@@ -43,15 +43,15 @@ v0.8.23에서는 PRESETS로 아홉 작품을 순환합니다. 산문에서 왼�
 
 SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)을 바탕으로 만든 국악 앰비언트 펌웨어입니다. 산문에서는 징이 길게 울린 뒤 관악기와 현악기가 서로의 끝음을 이어받습니다. 악구 사이에는 물소리와 바람, 잔향이 남습니다.
 
-**EN** · SANJO-1 builds on Charles Vestal’s AMB-1. In Sanmun, a gong opens the piece. Wind and plucked strings pick up each other’s last notes, leaving room for stream sounds, wind and fading resonance.
+**EN** · SANJO-1 builds on Charles Vestal’s AMB-1. In Mountain Temple, a gong opens the piece. Wind and plucked strings pick up each other’s last notes, leaving room for stream sounds, wind and fading resonance.
 
-| 산문 · Sanmun | 서울 · Seoul | 죽림 · Bamboo |
+| 산문 · Mountain Temple | 서울 · Seoul | 죽림 · Bamboo Grove |
 |---|---|---|
-| ![Sanmun](docs/img/v0816/Sanmun.png) | ![Seoul](docs/img/v0816/Seoul.png) | ![Bamboo](docs/img/v0816/Bamboo.png) |
-| 월하 · Moon | 우중 · Rain | 궁 · Palace |
-| ![Moon](docs/img/v0816/Moon.png) | ![Rain](docs/img/v0816/Rain.png) | ![Palace](docs/img/v0816/Palace.png) |
-| 해무 · Sea | 설경 · Snow | 강산 · River |
-| ![Sea](docs/img/v0816/Sea.png) | ![Snow](docs/img/v0816/Snow.png) | ![River](docs/img/v0816/River.png) |
+| ![Mountain Temple](docs/img/rc1e/Sanmun.png) | ![Seoul](docs/img/rc1e/Seoul.png) | ![Bamboo Grove](docs/img/rc1e/Bamboo.png) |
+| 월하 · Moonlight | 우중 · Night Rain | 궁 · Royal Palace |
+| ![Moonlight](docs/img/rc1e/Moon.png) | ![Night Rain](docs/img/rc1e/Rain.png) | ![Royal Palace](docs/img/rc1e/Palace.png) |
+| 해무 · Sea Mist | 설경 · Winter Lights | 강산 · Winding River |
+| ![Sea Mist](docs/img/rc1e/Sea.png) | ![Winter Lights](docs/img/rc1e/Snow.png) | ![Winding River](docs/img/rc1e/River.png) |
 
 v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정식판입니다. v0.8.9 사용자는 재생 전에 업데이트하세요. [v0.9.7 개발판](docs/LOW.md)은 해무에 생황을, 다른 여덟 곡에 너울을 배정했습니다.
 
@@ -63,9 +63,9 @@ v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정�
 
 ## v0.4 · 여백과 장단 / Space and rhythm
 
-새 프로젝트의 첫 프리셋에서 징이 울리고 대금과 가야금이 차례로 들어옵니다. HOME에서는 시김새, 여백, 장단, 울림을 조절합니다. LFO 4번으로 바람을 조절하고 HOME을 누른 채 SELECT를 돌려 템포를 바꿉니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Sanmun으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
+새 프로젝트의 첫 프리셋에서 징이 울리고 대금과 가야금이 차례로 들어옵니다. HOME에서는 시김새, 여백, 장단, 울림을 조절합니다. LFO 4번으로 바람을 조절하고 HOME을 누른 채 SELECT를 돌려 템포를 바꿉니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Mountain Temple으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
 
-**EN** · Sanmun pairs a gong with breath and plucked responses. HOME controls ornament, space, rhythm and reverb. Use LFO K4 for ambience and HOME + SELECT for tempo. For older saves, select Pyeongjo, Gyemyeon or Menari and set ENV K4 to Sanmun.
+**EN** · Mountain Temple pairs a gong with breath and plucked responses. HOME controls ornament, space, rhythm and reverb. Use LFO K4 for ambience and HOME + SELECT for tempo. For older saves, select Pyeongjo, Gyemyeon or Menari and set ENV K4 to Mountain Temple.
 
 ## v0.2 · 시김새 / Ornamentation
 

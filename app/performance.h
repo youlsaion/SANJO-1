@@ -29,17 +29,16 @@ static void nameplate(void)
     cv_round(width+15,20,14,15,1,RGB(192,45,26));
     for (int y=0;y<10;y++) for (int x=0;x<10;x++)
         if (seal[y]&(1<<x)) cv_rect(width+17+x,22+y,1,1,paper);
-    char title[16];
-    caps(title,piece_name(proj.piece),sizeof title);
+    const char *title=piece_name(proj.piece);
     int x=10+w;
     int y=!proj.piece || proj.piece==EN_PALACE || proj.piece==EN_SEOUL ? 8 : 16;
-    if (proj.piece==EN_RIVER) {
+    if (proj.piece==EN_SNOW || proj.piece==EN_BAMBOO) y=5;
+    /* Keep the narrow strokes legible against snow, leaves and lit roofs. */
+    if (proj.piece) {
         cv_text(x-1,y,&FONT_S,title,ink);
         cv_text(x+1,y,&FONT_S,title,ink);
         cv_text(x,y-1,&FONT_S,title,ink);
         cv_text(x,y+1,&FONT_S,title,ink);
-    } else if (proj.piece) {
-        cv_text(x+1,y+1,&FONT_S,title,ink);
     }
     cv_text(x,y,&FONT_S,title,proj.piece ? paper : ink);
 }

@@ -13,10 +13,11 @@
 | v0.9.9 | main에 반영한 기준 커밋 c2f99d1 | Baseline on main at c2f99d1 |
 | [v1.0.0-RC1A](docs/RC1A.md) | develop에서 실기 검증 준비 | Hardware test build on develop |
 | [RC1B–RC1D](docs/RC1D.md) | 음량·순회·장시간 편성·풍경·취침 구현과 PC 검사 완료. 실기 검증 대기 | PC tests complete. FM-1 checks pending |
+| [RC1E](docs/RC1E.md) | 아홉 영문 제목과 한글 명패를 함께 표시 | English titles in title case beside the Korean nameplates |
 
-정식 배포판은 v0.8.23입니다. RC1D는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
+정식 배포판은 v0.8.23입니다. RC1E는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
 
-**EN** · The published stable release is v0.8.23. RC1D is an interim test build ahead of RC2. The stable tag and main remain unchanged.
+**EN** · The published stable release is v0.8.23. RC1E is an interim test build ahead of RC2. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
@@ -97,6 +98,12 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 아홉 풍경에 작은 움직임을 더하고 SEL + K4로 취침 시간을 15·30·60·90·120분 중 선택합니다. 마지막 30초에 출력을 줄이고 연주를 멈춘 뒤 화면을 어둡게 합니다. PLAY로 복귀합니다.
 
 **EN** · Add subtle motion to all nine scenes and a 15/30/60/90/120-minute sleep timer on SEL + K4. Fade the final 30 seconds, stop and dim. Press PLAY to resume.
+
+## v1.0.0-RC1E · 작품명 · Piece titles
+
+산문은 Mountain Temple로, 강산은 Winding River로 표시합니다. [아홉 작품의 화면](docs/RC1E.md)과 음성 안내, 웹 데모, 설명서에 같은 표기를 씁니다. 곡 번호와 연주 설정은 유지합니다.
+
+**EN** · HOME, spoken prompts, web demo and guide share the nine English titles. Piece IDs and musical settings are unchanged.
 
 ## v1.0.0-RC2 · 출시 전 검사 · Release checks
 

@@ -16,7 +16,7 @@ expect par18 66
 expect par20 10
 expect par34 94
 where
-said Piece Bamboo, E Menari, tempo 66
+said Piece Bamboo Grove, E Menari, tempo 66
 wait 1800
 shot Bamboo.png
 turn PRESET 1

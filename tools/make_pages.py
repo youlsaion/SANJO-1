@@ -7,12 +7,29 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from verify_release import ROOT, verify
 
-SCENES = ["산문 Sanmun", "강산 River", "설경 Snow", "해무 Sea", "궁 Palace",
-          "우중 Rain", "월하 Moon", "죽림 Bamboo", "서울 Seoul"]
+# Stable image keys are independent of the displayed piece titles.
+SCENES = [
+    ("산문", "Sanmun", "Mountain Temple"),
+    ("강산", "River", "Winding River"),
+    ("설경", "Snow", "Winter Lights"),
+    ("해무", "Sea", "Sea Mist"),
+    ("궁", "Palace", "Royal Palace"),
+    ("우중", "Rain", "Night Rain"),
+    ("월하", "Moon", "Moonlight"),
+    ("죽림", "Bamboo", "Bamboo Grove"),
+    ("서울", "Seoul", "Seoul"),
+]
 FIELDS = ["시김새 Sigimsae", "여백 Yeobaek", "바람 Baram", "풍경 Chime", "계곡물 Stream", "잎새 Leaves"]
 
 
+def scenes(version):
+    legacy = version in {'1.0.0-RC1', '1.0.0-RC1A', '1.0.0-RC1B', '1.0.0-RC1C', '1.0.0-RC1D'}
+    return [(key + '.png', f'{ko} {key if legacy else title}') for ko, key, title in SCENES]
+
+
 def scene_folder(version):
+    if version == '1.0.0-RC1E':
+        return ROOT / 'docs/img/rc1e'
     return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else
                                 'rc1d' if version == '1.0.0-RC1D' else 'rc1a')
 
@@ -43,14 +60,14 @@ def build(version, wasm, dest):
         shutil.copyfile(ROOT / 'docs/img/sanjo-1.png', out / 'cover.png')
         (out / 'mark.svg').write_text(logo(), encoding='utf8')
         buttons = []
-        for scene in SCENES:
-            name = scene.split()[1] + '.png'
+        for name, scene in scenes(version):
             shutil.copyfile(scene_folder(version) / name, out / name)
             buttons.append(f'<button class="piece"><img src="{name}" alt="">{scene}</button>')
         knobs = ''.join(f'<label>{field}<input type="range" min="0" max="100"><output></output></label>'
                         for field in FIELDS)
         page = out / 'index.html'
         html = page.read_text('utf8').replace('__VERSION__', version)
+        html = html.replace('__FIRST__', scenes(version)[0][1])
         page.write_text(html.replace('__PIECES__', ''.join(buttons)).replace('__CONTROLS__', knobs),
                         encoding='utf8')
         (out / '.nojekyll').touch()

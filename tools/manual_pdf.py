@@ -6,7 +6,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
-from make_pages import ROOT, SCENES, scene_folder
+from make_pages import ROOT, scenes, scene_folder
 
 parser = argparse.ArgumentParser()
 parser.add_argument('regular')
@@ -52,9 +52,9 @@ for i, page in enumerate(pages, 1):
         pdf.drawImage(str(docs / 'img/sanjo-1.png'), 168, 446, 260, 260)
         y = 431
     if i == 2:
-        for j, scene in enumerate(SCENES):
+        for j, (filename, scene) in enumerate(scenes(version)):
             x, top = 85 + (j % 3) * 153, 711 - (j // 3) * 151
-            pdf.drawImage(str(scene_folder(version) / (scene.split()[1]+'.png')), x, top-120, 120, 120)
+            pdf.drawImage(str(scene_folder(version) / filename), x, top-120, 120, 120)
             line(x, top-134, scene, 9, 'Head')
         y = 260
     for s in body:

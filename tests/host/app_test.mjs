@@ -12,7 +12,7 @@ const cstr = (p) => { const m = new Uint8Array(ex.memory.buffer); let e = p; whi
 let fails = 0;
 const check = (ok, what) => { if (!ok) { console.log("FAIL", what); fails++; } };
 check(ex.app_npieces() === 9, "nine pieces");
-["Sanmun","River","Snow","Sea","Palace","Rain","Moon","Bamboo","Seoul"].forEach((name,i) =>
+["Mountain Temple","Winding River","Winter Lights","Sea Mist","Royal Palace","Night Rain","Moonlight","Bamboo Grove","Seoul"].forEach((name,i) =>
   check(cstr(ex.app_piece_name(i)) === name, name));
 check(ex.app_piece_par(1, 18) === 66, "River tempo 66");
 check(cstr(ex.app_param_text(6, 100)) === "5:00", "Drift's text");

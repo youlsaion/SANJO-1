@@ -1,8 +1,8 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1D는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1D.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC1E는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1E.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1D guide or PDF above. The timed listening table documents an earlier recording. Sea now defaults to saenghwang.
+**EN** · Start with the RC1E guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
 
 ## SEL + K4 / SLEEP
 SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지·고정 중에도 시간이 흐릅니다. 마지막 30초 동안 소리가 줄고 연주와 순회가 멈추며 화면이 어두워집니다. PLAY로 다시 시작합니다. 타이머는 저장되지 않습니다.
@@ -13,11 +13,11 @@ SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지
 
 [RC1A 실기 점검표](RC1A.md)에서 이전 설정이 유지되는 조건을 확인하세요. 강산의 새 기본 템포는 66 BPM이며 궁과 월하의 기본 관악기 음량은 각각 26과 24입니다.
 
-**EN** · See the [RC1A hardware checklist](RC1A.md) for settings migration. River defaults to 66 BPM. Palace and Moon start with wind levels of 26 and 24.
+**EN** · See the [RC1A hardware checklist](RC1A.md) for settings migration. Winding River defaults to 66 BPM. Royal Palace and Moonlight start with wind levels of 26 and 24.
 
 **한국어** · SANJO-1을 처음 쓰신다면 아래 산문 조작표부터 확인하세요. 그 뒤의 1~12장은 원작 AMB-1의 설명서입니다. 원작 설치 링크와 파일은 AMB-1용입니다. SANJO-1 설치는 저장소의 [빌드 안내](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md)를 참고하세요.
 
-**EN** · Start with the Sanmun controls below. Chapters 1–12 document the original AMB-1 firmware. Their installer and packages install AMB-1. For SANJO-1 builds and installation, see the [build guide](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md).
+**EN** · Start with the Mountain Temple controls below. Chapters 1–12 document the original AMB-1 firmware. Their installer and packages install AMB-1. For SANJO-1 builds and installation, see the [build guide](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md).
 
 ## 시작과 업데이트 · Startup and updates
 
@@ -35,35 +35,35 @@ SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지
 
 [펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/sanjo-0.8.23.fwsc) · [3분 듣기 · Preview](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SANJO-1_v0.8.23_Preview.wav) · [아홉 곡 WAV · All tracks](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SANJO-1_v0.8.23_WAV.zip) · [SHA-256](https://github.com/youlsaion/SANJO-1/releases/download/v0.8.23/SHA256SUMS.txt)
 
-산문에서 PRESETS를 왼쪽으로 돌린 칸 수와 3분 미리 듣기의 시작 시각입니다. 저장된 곡으로 시작하면 먼저 Sanmun을 찾으세요. 개발 버전 v0.8.16부터 아홉 작품만 순환합니다. 산문에서 오른쪽으로 두 칸 돌리면 서울 야경과 눈 덮인 북악 팔각정이 보이는 설경입니다. 마지막에 저장한 곡이 목록에서 빠졌다면 산문으로 시작하고 아홉 작품의 설정은 유지됩니다.
+산문에서 PRESETS를 왼쪽으로 돌린 칸 수와 3분 미리 듣기의 시작 시각입니다. 저장된 곡으로 시작하면 먼저 Mountain Temple을 찾으세요. 개발 버전 v0.8.16부터 아홉 작품만 순환합니다. 산문에서 오른쪽으로 두 칸 돌리면 서울 야경과 눈 덮인 북악 팔각정이 보이는 설경입니다. 마지막에 저장한 곡이 목록에서 빠졌다면 산문으로 시작하고 아홉 작품의 설정은 유지됩니다.
 
-**EN** · The table counts PRESETS clicks left from Sanmun and shows offsets in the preview. If another piece loads, find Sanmun first. Starting with development build v0.8.16, PRESETS cycles through nine pieces. Turn right twice from Sanmun for Snow, featuring Bukak Pavilion above the city lights. If the last saved selection was removed, the device opens Sanmun and retains settings for the nine pieces.
+**EN** · The table counts PRESETS clicks left from Mountain Temple and shows offsets in the preview. If another piece loads, find Mountain Temple first. Starting with development build v0.8.16, PRESETS cycles through nine pieces. Turn right twice from Mountain Temple for Winter Lights, featuring Bukak Pavilion above the city lights. If the last saved selection was removed, the device opens Mountain Temple and retains settings for the nine pieces.
 
 | 왼쪽 칸 수 · Left | 작품 · Piece | 시작 · Start | 들을 지점 · Listen for |
 |---:|---|---:|---|
-| 0 | 산문 · Sanmun | 0:00 | 징 뒤에 이어지는 대금과 가야금 / Gong, flute and plucked replies |
+| 0 | 산문 · Mountain Temple | 0:00 | 징 뒤에 이어지는 대금과 가야금 / Gong, flute and plucked replies |
 | 1 | 서울 · Seoul | 0:20 | 짧은 세마치 문답 / Quick Semachi exchanges |
-| 2 | 죽림 · Bamboo | 0:40 | 잎새 사이로 내려오는 대금 / Falling flute line and rustling leaves |
-| 3 | 월하 · Moon | 1:00 | 연튕김 뒤 길게 떠는 줄 / Gayageum rolls and sustained bends |
-| 4 | 우중 · Rain | 1:20 | 빗줄기가 굵어질 때 쉬는 거문고 / Geomungo rests in heavier rain |
-| 5 | 궁 · Palace | 1:40 | 다른 간격으로 답하는 편종과 편경 / Bronze and stone chimes at unequal intervals |
-| 6 | 해무 · Sea | 2:00 | 파도 위로 내려오는 아쟁 / Bowed descent over waves |
-| 7 | 설경 · Snow | 2:20 | 처마 풍경과 드문 가야금 / Wind chimes and sparse plucks |
-| 8 | 강산 · River | 2:40 | 굿거리 위에서 피리와 대금의 교대 / Piri and daegeum trading Gutgeori phrases |
+| 2 | 죽림 · Bamboo Grove | 0:40 | 잎새 사이로 내려오는 대금 / Falling flute line and rustling leaves |
+| 3 | 월하 · Moonlight | 1:00 | 연튕김 뒤 길게 떠는 줄 / Gayageum rolls and sustained bends |
+| 4 | 우중 · Night Rain | 1:20 | 빗줄기가 굵어질 때 쉬는 거문고 / Geomungo rests in heavier rain |
+| 5 | 궁 · Royal Palace | 1:40 | 다른 간격으로 답하는 편종과 편경 / Bronze and stone chimes at unequal intervals |
+| 6 | 해무 · Sea Mist | 2:00 | 파도 위로 내려오는 아쟁 / Bowed descent over waves |
+| 7 | 설경 · Winter Lights | 2:20 | 처마 풍경과 드문 가야금 / Wind chimes and sparse plucks |
+| 8 | 강산 · Winding River | 2:40 | 굿거리 위에서 피리와 대금의 교대 / Piri and daegeum trading Gutgeori phrases |
 
 HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 두 번 누르면 NATURE가 열립니다. K1 Chime은 처마 끝 풍경 소리, K2 Stream은 물소리, K3 Leaves는 잎새 바람, K4 Baram은 자연음 전체 음량을 조절합니다. 우중에서 물소리는 비, 해무에서는 파도입니다. 강산에서는 ENV를 두 번 누르고 Wind를 바꾸면 두 관악기의 순서가 바뀝니다. 작품에 따라 일부 악기는 연주하지 않습니다.
 
-**EN** · HOME K2 lengthens the rests. From HOME, double-tap GLO or LFO to open NATURE. K1 Chime controls the hanging wind chime, K2 Stream the water, K3 Leaves the rustling foliage and K4 Baram the overall ambience. Water becomes rain in Rain and surf in Sea. In River, tap ENV twice and switch Wind to reverse the two players. Some scores intentionally omit layers.
+**EN** · HOME K2 lengthens the rests. From HOME, double-tap GLO or LFO to open NATURE. K1 Chime controls the hanging wind chime, K2 Stream the water, K3 Leaves the rustling foliage and K4 Baram the overall ambience. Water becomes rain in Night Rain and surf in Sea Mist. In Winding River, tap ENV twice and switch Wind to reverse the two players. Some scores intentionally omit layers.
 
 업데이트 전 필요한 설정을 기록하고 SAVE를 짧게 눌러 저장하세요. 1.5초간 누르면 현재 곡이 초기화됩니다. v0.8.9는 이전 형식 9·10의 서울과 죽림을 새 위치로 옮기고 16곡을 형식 11로 저장합니다. 이전 펌웨어는 형식 11을 읽지 못합니다.
 
-**EN** · Record important settings and tap SAVE before updating. Holding SAVE for 1.5 seconds resets the current piece. v0.8.9 migrates Seoul and, where present, Bamboo from formats 9 and 10. It saves all 16 pieces in format 11, which older firmware cannot read.
+**EN** · Record important settings and tap SAVE before updating. Holding SAVE for 1.5 seconds resets the current piece. v0.8.9 migrates Seoul and, where present, Bamboo Grove from formats 9 and 10. It saves all 16 pieces in format 11, which older firmware cannot read.
 
-## 산문 빠른 시작 · Sanmun quick start
+## 산문 빠른 시작 · Mountain Temple quick start
 
-산문에서 징이 울리면 다음 악기까지 잠시 기다리세요. HOME의 여백을 줄이면 응답이 빨라집니다. PRESETS로 Sanmun을 고르고 ALGORITHM으로 선법을 바꾸세요.
+산문에서 징이 울리면 다음 악기까지 잠시 기다리세요. HOME의 여백을 줄이면 응답이 빨라집니다. PRESETS로 Mountain Temple을 고르고 ALGORITHM으로 선법을 바꾸세요.
 
-**EN** · Give the opening gong time to decay. Reduce Yeobaek for shorter waits. Use PRESETS to select Sanmun and ALGORITHM to change modes. The landscape names the foreground instrument. A gold dot means there are unsaved changes.
+**EN** · Give the opening gong time to decay. Reduce Yeobaek for shorter waits. Use PRESETS to select Mountain Temple and ALGORITHM to change modes. The landscape names the foreground instrument. A gold dot means there are unsaved changes.
 
 | 조작 · Control | 기능 | English |
 |---|---|---|
@@ -86,7 +86,7 @@ SEL을 누른 채 K1을 돌려 재생 순서를 고릅니다. SEL + PLAY로 투�
 
 | 모드 · Mode | 동작 | English |
 |---|---|---|
-| ORDER | 산문부터 서울까지 차례로 순환 | Follow the collection, wrapping from Seoul to Sanmun |
+| ORDER | 산문부터 서울까지 차례로 순환 | Follow the collection, wrapping from Seoul to Mountain Temple |
 | SHUFFLE | 현재 곡을 포함해 아홉 곡을 한 번씩 재생. 수동 이동 시 새 바퀴 시작 | Play each piece once per cycle. Manual navigation starts a new cycle |
 | SINGLE | 같은 작품을 새 연주로 반복. 변주량은 SEL + K2 | Start a fresh take of the same piece. SEL + K2 sets variation |
 
@@ -102,7 +102,7 @@ SAVE를 짧게 눌러 순서와 화면 옵션을 저장합니다. 재부팅하�
 
 HOME에서 GLO를 한 번 누르고 TIMBRE K3로 Neoul(너울), Ajaeng(아쟁), Saeng(생황)을 선택합니다. 해무는 생황, 나머지는 너울이 기본입니다. LFO K1이 0이면 저음이 들리지 않습니다. [작품별 레벨과 이전 설정 처리](LOW.md)를 확인하고 변경을 남기려면 SAVE를 짧게 누르세요.
 
-**EN** · From HOME tap GLO once and use TIMBRE K3 to select Neoul, Ajaeng or Saeng (saenghwang). Sea defaults to Saeng, the rest to Neoul. LFO K1 at zero mutes Low. See [levels and migration](LOW.md). Tap SAVE to keep edits.
+**EN** · From HOME tap GLO once and use TIMBRE K3 to select Neoul, Ajaeng or Saeng (saenghwang). Sea Mist defaults to Saeng, the rest to Neoul. LFO K1 at zero mutes Low. See [levels and migration](LOW.md). Tap SAVE to keep edits.
 
 ### 새 연주 · New Take (v0.9.6)
 
@@ -130,13 +130,13 @@ SETUP에서 SELECT를 오른쪽으로 한 칸 더 돌리면 SANJO-1 표지가 �
 
 SEL을 누른 채 PLAY를 짧게 누르면 현재 곡부터 투어가 시작됩니다. 정지 상태라면 연주도 시작합니다. HOME에는 현재 곡의 투어 경과 시간이 표시됩니다. 5분이 지나면 다음 악구 끝에서 6초간 소리를 줄인 뒤 다음 곡을 4초간 키우며 OCT+ 방향으로 넘어갑니다. 악구가 끝나지 않아도 9분 54초에 감쇠를 시작합니다. 서울 다음에는 산문으로 돌아옵니다. PRESETS나 OCT−, OCT+로 직접 이동하면 시간을 처음부터 셉니다.
 
-**EN** · Hold SEL and tap PLAY to start touring from the current piece, starting playback if stopped. HOME shows elapsed tour time for this piece. After five minutes, the next phrase ending triggers a six-second fade out starting by 9:54, followed by a four-second fade in. The tour advances in the OCT+ direction, wrapping from Seoul to Sanmun. PRESETS or either OCT button resets the timer.
+**EN** · Hold SEL and tap PLAY to start touring from the current piece, starting playback if stopped. HOME shows elapsed tour time for this piece. After five minutes, the next phrase ending triggers a six-second fade out starting by 9:54, followed by a four-second fade in. The tour advances in the OCT+ direction, wrapping from Seoul to Mountain Temple. PRESETS or either OCT button resets the timer.
 
 PLAY로 정지하거나 REC로 고정하면 투어 시간도 멈춥니다. SEL을 누른 채 PLAY를 다시 누르면 현재 연주 상태를 유지하며 투어만 종료합니다. 자동 전환은 저장을 요청하지 않으며 전원을 다시 켜면 투어는 꺼집니다.
 
 **EN** · Stopping with PLAY or freezing with REC pauses the timer. Hold SEL and tap PLAY again to exit the tour without changing playback. Automatic transitions do not request a save. Tour mode is off after reboot.
 
-![산문 화면 · Sanmun display](img/v0816/Sanmun.png)
+![산문 화면 · Mountain Temple display](img/rc1e/Sanmun.png)
 
 ## 원작 안내 · Original AMB-1
 
