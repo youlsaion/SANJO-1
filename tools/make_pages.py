@@ -28,6 +28,8 @@ def scenes(version):
 
 
 def scene_folder(version):
+    if version == "1.0.0-RC1H":  # Only menu titles changed.
+        return ROOT / "docs/img/rc1g"
     if version in ('1.0.0-RC1E', '1.0.0-RC1F', '1.0.0-RC1G'):
         return ROOT / 'docs/img' / version.split('-')[-1].lower()
     return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else

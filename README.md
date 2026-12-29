@@ -3,15 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1G · 실기 테스트판 · Hardware test build
+## v1.0.0-RC1H · 실기 테스트판 · Hardware test build
 
-HOME에서 GLO를 한 번 누르면 악대(AKDAE)가 열립니다. K2 Jul(줄)로 가야금과 거문고를 선택하세요. GLO를 한 번 더 누르면 NATURE에서 K1 Punggyeong(풍경)을 조절할 수 있습니다. 설치 전 필요한 설정을 저장하고 [변경점과 점검표](docs/RC1G.md), [설치·복구 절차](docs/GUIDE.md)를 확인하세요.
+HOME에서 GLO를 두 번 누르면 자연 NATURE, FX를 누르면 여백 SPACE가 열립니다. 악기 10종도 한글과 영문으로 표시합니다. 설치 전 필요한 설정을 저장하고 [메뉴 화면과 점검표](docs/RC1H.md), [설치·복구 절차](docs/GUIDE.md)를 확인하세요.
 
-**EN** · From HOME tap GLO once for AKDAE and use K2 Jul to select gayageum or geomungo. Tap GLO again for NATURE and adjust Punggyeong with K1. Save wanted edits and review the checklist and recovery guide before installing.
+**EN** · From HOME tap GLO twice for Nature or FX for Space. All ten instrument menus also show Korean and English titles. Save edits before installing and review the linked menu gallery and recovery guide.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1G.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1G.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1G.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1H.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1H.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1H.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
-![악대 · AKDAE](docs/img/rc1g/Akdae.png) ![풍경 · Punggyeong](docs/img/rc1g/Bell.png) ![자연음 · Nature](docs/img/rc1g/Punggyeong.png)
+![자연 · Nature](docs/img/rc1h/Nature.png) ![가야금 · Gayageum](docs/img/rc1h/Gayageum.png) ![여백 · Space](docs/img/rc1h/Space.png)
 
 ## v1.0.0-RC1 · 이전 후보판 · Previous candidate
 

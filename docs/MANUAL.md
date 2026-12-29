@@ -1,8 +1,14 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1G는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1G.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC1H는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1H.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1G guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+**EN** · Start with the RC1H guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+
+## RC1H · 한글 메뉴 · Bilingual titles
+
+HOME에서 GLO를 두 번 누르면 자연 NATURE, FX를 누르면 여백 SPACE가 열립니다. ENV, ARP, LFO, SEQ는 악대에서 고른 악기 이름을 한글과 영문으로 보여 줍니다. HOME의 여백 노브는 음 사이의 쉼을, FX의 여백 메뉴는 에코와 잔향을 조절합니다. [메뉴별 화면](RC1H.md)을 참고하세요.
+
+**EN** · From HOME tap GLO twice for 자연 NATURE or FX for 여백 SPACE. ENV, ARP, LFO and SEQ show the selected instruments in Korean and English. HOME Yeobaek controls rests, while FX controls echo and reverb. See the linked menu gallery.
 
 ## RC1G · 악대와 풍경 · Akdae and Punggyeong
 

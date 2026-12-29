@@ -1146,15 +1146,33 @@ static void draw_help(void)
 #include "landscape.h"
 #include "ensemble.inc"
 
-static void ensemble_label(int i, int cx, int y, uint16_t ink)
+static int menu_title_x(int view)
 {
+    /* Same order as tools/ensemble_labels.py. */
+    unsigned i;
+    switch (view) {
+    case V_TIMBRE: i=0; break;
+    case V_NATURE: i=1; break;
+    case V_SPACE: i=2; break;
+    default:
+        if (!temple_mode()) return 7;
+        switch (view) {
+        case V_PAD:   i=3+proj.par[P_WIND]; break;
+        case V_BELLS: i=5+proj.par[P_PLUCK]; break;
+        case V_BASS:  i=7+proj.par[P_BOW]; break;
+        case V_PULSE: i=10+proj.par[P_CHIME]; break;
+        default: return 7;
+        }
+    }
+    if (i>=sizeof ensemble_labels/sizeof ensemble_labels[0]) return 7;
     const uint8_t *mask=ensemble_labels[i];
     int w=mask[0], h=mask[1];
     for (int r=0;r<h;++r)
         for (int x=0;x<w;++x) {
             unsigned a=(mask[2+(r*w+x)/4] >> (2*(x%4))) & 3;
-            if (a) px_blend(cx-w/2+x,y+r,ink,(a*16+1)/3);
+            if (a) px_blend(7+x,1+r,K_ACC,(a*16+1)/3);
         }
+    return 12+w;
 }
 
 static void draw_main(void)
@@ -1262,8 +1280,8 @@ static void draw_knobs(void)
         } else {
             char name[16];
             caps(name,view_name(ui.view),sizeof name);
-            if (ui.view==V_TIMBRE) ensemble_label(0,19,1,K_ACC);
-            cv_text(ui.view==V_TIMBRE ? 36 : 7,1,&FONT_XS,name,K_ACC);
+            int x=menu_title_x(ui.view);
+            cv_text(x,1,&FONT_XS,name,K_ACC);
         }
         if (ui.tour && ui.view==V_GARDEN) {
             unsigned seconds=ui.tour_ms/1000;

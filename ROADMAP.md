@@ -16,10 +16,11 @@
 | [RC1E](docs/RC1E.md) | 아홉 영문 제목과 한글 명패를 함께 표시 | English titles in title case beside the Korean nameplates |
 | [RC1F](docs/RC1F.md) | 풍경 표시와 곡 전환 개선. 실기 설치·부팅 확인 | Chime indicator and smoother transitions. Installed and booted on FM-1 |
 | [RC1G](docs/RC1G.md) | 악대와 Jul, 풍경 아이콘, 아홉 작품의 움직임 개선 | AKDAE and Jul, refined wind chime and clearer motion in nine scenes |
+| [RC1H](docs/RC1H.md) | 자연·여백 및 악기 10종의 한영 제목 | Bilingual titles for Nature, Space and ten instruments |
 
-정식 배포판은 v0.8.23입니다. RC1G는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
+정식 배포판은 v0.8.23입니다. RC1H는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
 
-**EN** · The published stable release is v0.8.23. RC1G is an interim test build ahead of RC2. The stable tag and main remain unchanged.
+**EN** · The published stable release is v0.8.23. RC1H is an interim test build ahead of RC2. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
