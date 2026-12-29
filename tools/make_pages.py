@@ -19,7 +19,7 @@ SCENES = [
     ("죽림", "Bamboo", "Bamboo Grove"),
     ("서울", "Seoul", "Seoul"),
 ]
-FIELDS = ["시김새 Sigimsae", "여백 Yeobaek", "바람 Baram", "풍경 Chime", "계곡물 Stream", "잎새 Leaves"]
+FIELDS = ["시김새 Sigimsae", "여백 Yeobaek", "바람 Baram", "풍경 Punggyeong", "계곡물 Stream", "잎새 Leaves"]
 
 
 def scenes(version):
@@ -28,7 +28,7 @@ def scenes(version):
 
 
 def scene_folder(version):
-    if version in ('1.0.0-RC1E', '1.0.0-RC1F'):
+    if version in ('1.0.0-RC1E', '1.0.0-RC1F', '1.0.0-RC1G'):
         return ROOT / 'docs/img' / version.split('-')[-1].lower()
     return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else
                                 'rc1d' if version == '1.0.0-RC1D' else 'rc1a')

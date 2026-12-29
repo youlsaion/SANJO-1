@@ -13,9 +13,9 @@ static const char *scene_name(uint32_t s)
     case SCENE_WIND: return voice ? "Piri" : "Daegeum";
     case SCENE_PLUCK: return voice ? "Geomungo" : "Gayageum";
     case SCENE_LOW: return voice == LOW_SAENG ? "Saenghwang" : voice ? "Ajaeng" : "Neoul";
-    case SCENE_CHIME: return "Chime";
+    case SCENE_CHIME: return "Punggyeong";
     case SCENE_AIR: return "Yeobaek";
-    default: return "Breath";
+    default: return "Soom";
     }
 }
 

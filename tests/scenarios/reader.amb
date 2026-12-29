@@ -11,11 +11,11 @@ said Scale D, E, G, A, B
 # a page settles before it is said
 tap ENV
 wait 300
-said Daegeum page: Level 60, Swell 60, Bright 40, Colour Sanmun
+said Daegeum page: Level 60, Swell 60, Bright 40
 tap GLO
 tap GLO
 wait 300
-said Nature page: Chime 70, Stream 70, Leaves 70, Baram 12
+said Nature page: Punggyeong 70, Stream 70, Leaves 70, Baram 12
 tap GLO
 wait 300
 said Setup page: Root D, Tune 0, MIDI out On, Lights On

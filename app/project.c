@@ -355,6 +355,10 @@ int project_load(void)
     else
         proj = buf.now;
     if (n >= 8 && project_valid()) {
+        /* Keep the slot layout, but retire the AMB-1 pad selector. */
+        proj.par[P_PADTONE] = 2;
+        for (int i=0; i<EN_NPIECES; ++i)
+            proj.slot[en_slot(i)].par[P_PADTONE] = 2;
         if (proj.order > 2) proj.order = 0;
         if (proj.dim > 1) proj.dim = 0;
         /* A removed preset cannot become the live score on reboot. */

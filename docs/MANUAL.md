@@ -1,14 +1,22 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1F는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1F.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC1G는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1G.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1F guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+**EN** · Start with the RC1G guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
 
-## HOME · 처마 풍경과 배경 전환 · Chime and transitions
+## RC1G · 악대와 풍경 · Akdae and Punggyeong
 
-작은 종소리가 나면 악기 칸에 처마 풍경 그림과 Chime이 잠시 나타납니다. HOME에서 GLO를 두 번 누르고 K1으로 풍경, K4로 자연음 전체를 조절합니다. [화면 예시와 확인 방법](RC1F.md)을 참고하세요.
+HOME에서 GLO를 한 번 누르면 악대(AKDAE)가 열립니다. K1 Soom(숨결)은 관악기, K2 Jul(줄)은 가야금과 거문고, K3 Mit-eum(밑음)은 저음, K4 Dudeurim(두드림)은 타악기를 고릅니다. 연주 표시의 Breath도 Soom으로 바뀌었습니다.
 
-**EN** · A hanging bell and Chime briefly light up with each wind chime strike. From HOME press GLO twice, then adjust Chime with K1 and overall ambience with K4. See the linked screenshots and checks.
+**EN** · Tap GLO once from HOME to open AKDAE. Soom selects winds, Jul plucked strings, Mit-eum the low part and Dudeurim percussion. Soom also replaces Breath on the performance strip.
+
+대금과 피리 화면에서는 K1~K3로 Level, Swell, Bright를 조절합니다. K4 단독 조작은 꺼져 있고 SEL+K4는 취침 타이머입니다. 이전에 저장한 Colour는 불러올 때 SANJO-1 음원으로 돌아옵니다.
+
+**EN** · Daegeum and Piri use K1–K3 for Level, Swell and Bright. K4 alone is inactive. SEL+K4 still sets the sleep timer. Older Colour settings load with the SANJO-1 engine.
+
+작은 종소리가 나면 악기 칸에 처마 풍경 그림과 Punggyeong이 잠시 나타납니다. HOME에서 GLO를 두 번 누르고 K1으로 풍경, K4로 자연음 전체를 조절합니다. [RC1F의 이전 화면과 확인 방법](RC1F.md)을 참고하세요.
+
+**EN** · A hanging bell and Punggyeong briefly light up with each wind chime strike. From HOME press GLO twice, then adjust Punggyeong with K1 and overall ambience with K4. The linked RC1F screenshots show the previous label.
 
 OCT−·OCT+ 또는 PRESETS로 곡을 바꾸거나 TOUR에서 다음 곡으로 넘어가면 그림이 1.28초 동안 겹칩니다. 자연음은 약 5초에 걸쳐 이어집니다. 우중의 빗소리는 월하가 시작된 뒤에도 잠시 남습니다.
 
@@ -61,9 +69,9 @@ SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지
 | 7 | 설경 · Winter Lights | 2:20 | 처마 풍경과 드문 가야금 / Wind chimes and sparse plucks |
 | 8 | 강산 · Winding River | 2:40 | 굿거리 위에서 피리와 대금의 교대 / Piri and daegeum trading Gutgeori phrases |
 
-HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 두 번 누르면 NATURE가 열립니다. K1 Chime은 처마 끝 풍경 소리, K2 Stream은 물소리, K3 Leaves는 잎새 바람, K4 Baram은 자연음 전체 음량을 조절합니다. 우중에서 물소리는 비, 해무에서는 파도입니다. 강산에서는 ENV를 두 번 누르고 Wind를 바꾸면 두 관악기의 순서가 바뀝니다. 작품에 따라 일부 악기는 연주하지 않습니다.
+HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 두 번 누르면 NATURE가 열립니다. K1 Punggyeong은 처마 끝 풍경 소리, K2 Stream은 물소리, K3 Leaves는 잎새 바람, K4 Baram은 자연음 전체 음량을 조절합니다. 우중에서 물소리는 비, 해무에서는 파도입니다. 강산에서는 ENV를 두 번 누르고 Soom을 바꾸면 두 관악기의 순서가 바뀝니다. 작품에 따라 일부 악기는 연주하지 않습니다.
 
-**EN** · HOME K2 lengthens the rests. From HOME, double-tap GLO or LFO to open NATURE. K1 Chime controls the hanging wind chime, K2 Stream the water, K3 Leaves the rustling foliage and K4 Baram the overall ambience. Water becomes rain in Night Rain and surf in Sea Mist. In Winding River, tap ENV twice and switch Wind to reverse the two players. Some scores intentionally omit layers.
+**EN** · HOME K2 lengthens the rests. From HOME, double-tap GLO or LFO to open NATURE. K1 Punggyeong controls the hanging wind chime, K2 Stream the water, K3 Leaves the rustling foliage and K4 Baram the overall ambience. Water becomes rain in Night Rain and surf in Sea Mist. In Winding River, tap ENV twice and switch Soom to reverse the two players. Some scores intentionally omit layers.
 
 업데이트 전 필요한 설정을 기록하고 SAVE를 짧게 눌러 저장하세요. 1.5초간 누르면 현재 곡이 초기화됩니다. v0.8.9는 이전 형식 9·10의 서울과 죽림을 새 위치로 옮기고 16곡을 형식 11로 저장합니다. 이전 펌웨어는 형식 11을 읽지 못합니다.
 
@@ -78,10 +86,10 @@ HOME에서 K2를 올리면 쉼이 길어집니다. HOME에서 GLO 또는 LFO를 
 | 조작 · Control | 기능 | English |
 |---|---|---|
 | HOME K1–K4 | 시김새, 여백, 장단, 울림 | Ornament depth, space, rhythmic feel, reverb |
-| ENV / ENV ×2 | 관악기 / 네 파트의 악기 선택 | Wind / Timbre for all four parts |
-| LFO / LFO ×2 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / Chime, Stream, Leaves, master ambience |
+| ENV / ENV ×2 | 관악기 / 네 파트의 악기 선택 | Wind / Akdae for all four parts |
+| LFO / LFO ×2 | 저음 / 풍경, 계곡물, 잎새, 바람 총량 | Low voice / Punggyeong, Stream, Leaves, master ambience |
 | ARP / SEQ / FX | 현, 타악, 공간 | Plucked strings, percussion, effects |
-| GLO | HOME에서 한 번은 악기 선택, 두 번은 자연음 | From HOME, tap once for Timbre or twice for Nature |
+| GLO | HOME에서 한 번은 악기 선택, 두 번은 자연음 | From HOME, tap once for Akdae or twice for Nature |
 | EDIT | 다음 마디에 새 악구 요청 | Request a new phrase at the next bar |
 | OCT− / OCT+ | 이전 곡 / 다음 곡. 짧게 누르거나 0.9초간 누르면 한 곡 이동 | Previous / next piece. Tap or hold for 0.9 s to move once |
 | SEL / HOME + SELECT | SEL 0.9초 누르기 / HOME 누르고 SELECT 회전 | Hold SEL for 0.9 s for shortcuts / hold HOME and turn SELECT for tempo |
@@ -110,9 +118,9 @@ SAVE를 짧게 눌러 순서와 화면 옵션을 저장합니다. 재부팅하�
 
 ### 저음 선택 · Low voice (v0.9.7)
 
-HOME에서 GLO를 한 번 누르고 TIMBRE K3로 Neoul(너울), Ajaeng(아쟁), Saeng(생황)을 선택합니다. 해무는 생황, 나머지는 너울이 기본입니다. LFO K1이 0이면 저음이 들리지 않습니다. [작품별 레벨과 이전 설정 처리](LOW.md)를 확인하고 변경을 남기려면 SAVE를 짧게 누르세요.
+HOME에서 GLO를 한 번 누르고 AKDAE K3 Mit-eum으로 Neoul(너울), Ajaeng(아쟁), Saeng(생황)을 선택합니다. 해무는 생황, 나머지는 너울이 기본입니다. LFO K1이 0이면 저음이 들리지 않습니다. [작품별 레벨과 이전 설정 처리](LOW.md)를 확인하고 변경을 남기려면 SAVE를 짧게 누르세요.
 
-**EN** · From HOME tap GLO once and use TIMBRE K3 to select Neoul, Ajaeng or Saeng (saenghwang). Sea Mist defaults to Saeng, the rest to Neoul. LFO K1 at zero mutes Low. See [levels and migration](LOW.md). Tap SAVE to keep edits.
+**EN** · From HOME tap GLO once and use AKDAE K3 Mit-eum to select Neoul, Ajaeng or Saeng (saenghwang). Sea Mist defaults to Saeng, the rest to Neoul. LFO K1 at zero mutes Low. See [levels and migration](LOW.md). Tap SAVE to keep edits.
 
 ### 새 연주 · New Take (v0.9.6)
 
@@ -130,9 +138,9 @@ SAVE를 짧게 누르면 변주 강도와 현재 설정이 저장됩니다. 현�
 
 **EN** · A two-second tip appears when you start a tour. Tap OCT− for the previous piece or OCT+ for the next. In normal playback and on tour, holding either key for 0.9 s also moves once, with no repeats or extra step on release. Use one key at a time. Holding both together for five seconds enters update mode.
 
-HOME에서 SELECT를 오른쪽으로 한 칸 돌리면 Timbre, 두 칸 돌리면 Nature입니다. 이어서 관악기, 현악기, 저음, 타악기, 공간, 설정 순입니다. OCT−와 OCT+로는 옥타브가 바뀌지 않습니다. 발현악기 옥타브는 ARP 화면의 K4에서 조절하세요.
+HOME에서 SELECT를 오른쪽으로 한 칸 돌리면 Akdae, 두 칸 돌리면 Nature입니다. 이어서 관악기, 현악기, 저음, 타악기, 공간, 설정 순입니다. OCT−와 OCT+로는 옥타브가 바뀌지 않습니다. 발현악기 옥타브는 ARP 화면의 K4에서 조절하세요.
 
-**EN** · From HOME, turn SELECT right for Timbre, Nature, wind, strings, low voice, percussion, space and setup, in that order. OCT− and OCT+ now navigate pieces. Use ARP K4 for the plucked instrument octave.
+**EN** · From HOME, turn SELECT right for Akdae, Nature, wind, strings, low voice, percussion, space and setup, in that order. OCT− and OCT+ now navigate pieces. Use ARP K4 for the plucked instrument octave.
 
 SETUP에서 SELECT를 오른쪽으로 한 칸 더 돌리면 SANJO-1 표지가 계속 표시됩니다. 오른쪽 아래의 샴페인 골드 I-ON SIDE-B 로고는 이 화면에만 표시됩니다. 연주와 투어는 그대로 이어집니다. 표지에서는 K1~K4로 설정이 바뀌지 않습니다. SELECT를 왼쪽으로 한 칸 돌리면 SETUP으로, HOME을 누르면 연주 화면으로 돌아갑니다.
 

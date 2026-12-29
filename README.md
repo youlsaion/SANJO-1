@@ -3,15 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1F · 실기 테스트판 · Hardware test build
+## v1.0.0-RC1G · 실기 테스트판 · Hardware test build
 
-처마 풍경이 울리면 HOME에 물고기 모양 풍경과 Chime이 뜹니다. 곡을 바꾸면 그림은 1.28초 동안 겹치고 자연음은 약 5초 동안 변합니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1F.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. FM-1에서 설치와 부팅을 확인했습니다.
+HOME에서 GLO를 한 번 누르면 악대(AKDAE)가 열립니다. K2 Jul(줄)로 가야금과 거문고를 선택하세요. GLO를 한 번 더 누르면 NATURE에서 K1 Punggyeong(풍경)을 조절할 수 있습니다. 설치 전 필요한 설정을 저장하고 [변경점과 점검표](docs/RC1G.md), [설치·복구 절차](docs/GUIDE.md)를 확인하세요.
 
-**EN** · HOME shows a fish-shaped wind chime when Chime sounds. Scenes dissolve over 1.28 seconds and ambience shifts over about five seconds. Installation and startup were verified on FM-1. Review the checklist and recovery guide and save wanted settings before installing.
+**EN** · From HOME tap GLO once for AKDAE and use K2 Jul to select gayageum or geomungo. Tap GLO again for NATURE and adjust Punggyeong with K1. Save wanted edits and review the checklist and recovery guide before installing.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1F.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1F.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1F.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1G.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1G.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1G.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
-![아홉 작품 · Nine scenes](docs/img/rc1f/Web.png)
+![악대 · AKDAE](docs/img/rc1g/Akdae.png) ![풍경 · Punggyeong](docs/img/rc1g/Bell.png) ![자연음 · Nature](docs/img/rc1g/Punggyeong.png)
 
 ## v1.0.0-RC1 · 이전 후보판 · Previous candidate
 
@@ -47,11 +47,11 @@ SANJO-1은 [Charles Vestal의 AMB-1](https://github.com/charlesvestal/fm1-amb)�
 
 | 산문 · Mountain Temple | 서울 · Seoul | 죽림 · Bamboo Grove |
 |---|---|---|
-| ![Mountain Temple](docs/img/rc1f/Sanmun.png) | ![Seoul](docs/img/rc1f/Seoul.png) | ![Bamboo Grove](docs/img/rc1f/Bamboo.png) |
+| ![Mountain Temple](docs/img/rc1g/Sanmun.png) | ![Seoul](docs/img/rc1g/Seoul.png) | ![Bamboo Grove](docs/img/rc1g/Bamboo.png) |
 | 월하 · Moonlight | 우중 · Night Rain | 궁 · Royal Palace |
-| ![Moonlight](docs/img/rc1f/Moon.png) | ![Night Rain](docs/img/rc1f/Rain.png) | ![Royal Palace](docs/img/rc1f/Palace.png) |
+| ![Moonlight](docs/img/rc1g/Moon.png) | ![Night Rain](docs/img/rc1g/Rain.png) | ![Royal Palace](docs/img/rc1g/Palace.png) |
 | 해무 · Sea Mist | 설경 · Winter Lights | 강산 · Winding River |
-| ![Sea Mist](docs/img/rc1f/Sea.png) | ![Winter Lights](docs/img/rc1f/Snow.png) | ![Winding River](docs/img/rc1f/River.png) |
+| ![Sea Mist](docs/img/rc1g/Sea.png) | ![Winter Lights](docs/img/rc1g/Snow.png) | ![Winding River](docs/img/rc1g/River.png) |
 
 v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정식판입니다. v0.8.9 사용자는 재생 전에 업데이트하세요. [v0.9.7 개발판](docs/LOW.md)은 해무에 생황을, 다른 여덟 곡에 너울을 배정했습니다.
 

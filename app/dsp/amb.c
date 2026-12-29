@@ -34,8 +34,8 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},
     {"Sigimsae", 0, 100, 65},
     {"Yeobaek", 0, 100, 50}, {"Jangdan", 0, 3, 0}, {"Baram", 0, 100, 12},
-    {"Chime", 0, 100, 70}, {"Stream", 0, 100, 70}, {"Leaves", 0, 100, 70},
-    {"Wind", 0, 1, 0}, {"Pluck", 0, 1, 0}, {"Low", 0, 2, 0}, {"Strike", 0, 2, 0},
+    {"Punggyeong", 0, 100, 70}, {"Stream", 0, 100, 70}, {"Leaves", 0, 100, 70},
+    {"Soom", 0, 1, 0}, {"Jul", 0, 1, 0}, {"Mit-eum", 0, 2, 0}, {"Dudeurim", 0, 2, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 

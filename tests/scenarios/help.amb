@@ -48,5 +48,5 @@ listen
 press GLO
 wait 1000
 shot help_glo.png
-said CHIME, STREAM, LEAVES, BARAM
+said GLO: AKDAE
 release GLO

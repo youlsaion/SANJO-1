@@ -4,7 +4,7 @@
 
 **EN** · Neoul is the original sustained low voice, formerly called Drone. In Sea, saenghwang enters in pairs between waves. The other eight pieces select Neoul, silent at level zero in three of them.
 
-| 작품 · Piece | TIMBRE K3 | LFO K1 |
+| 작품 · Piece | AKDAE K3 Mit-eum | LFO K1 |
 |---|---|---:|
 | 산문 Sanmun | Neoul | 45 |
 | 강산 River | Neoul | 16 |
@@ -30,9 +30,9 @@
 
 **EN** · Ajaeng frames the phrases in Sanmun and Seoul. Sea leaves a wave between two pairs of strokes while the surf and room decay continue. In Palace, saenghwang answers strikes one, three and six.
 
-HOME에서 GLO를 누른 뒤 TIMBRE K3로 음색을 고르고 LFO K1으로 레벨을 조절합니다. 저장 번호는 Drone 0, Ajaeng 1, Saeng 2입니다. 기존 저장값을 불러오면 아래 기본 편성과 다를 수 있습니다. 저음이 꺼진 작품에는 아쟁이 선택되어 있습니다.
+HOME에서 GLO를 누른 뒤 AKDAE K3 Mit-eum으로 음색을 고르고 LFO K1으로 레벨을 조절합니다. 저장 번호는 Drone 0, Ajaeng 1, Saeng 2입니다. 기존 저장값을 불러오면 아래 기본 편성과 다를 수 있습니다. 저음이 꺼진 작품에는 아쟁이 선택되어 있습니다.
 
-**EN** · From HOME tap GLO, select a voice with TIMBRE K3 and adjust LFO K1. Stored IDs are Drone 0, Ajaeng 1 and Saeng 2. Existing saves can override the factory settings below. Muted presets have Ajaeng selected.
+**EN** · From HOME tap GLO, select a voice with AKDAE K3 Mit-eum and adjust LFO K1. Stored IDs are Drone 0, Ajaeng 1 and Saeng 2. Existing saves can override the factory settings below. Muted presets have Ajaeng selected.
 
 ## 비교 청취 · Listening comparison
 

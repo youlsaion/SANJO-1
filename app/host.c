@@ -108,6 +108,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
         return 1;
     }
+    if (!strcmp(cmd, "store_colour")) {
+        keep();
+        project_t old = proj;
+        old.par[P_PADTONE] = 0;
+        old.slot[en_slot(1)].par[P_PADTONE] = 1;
+        plat_store_save(OBJ_PROJ, &old, sizeof old);
+        return 1;
+    }
     if (!strcmp(cmd, "store_removed")) {
         keep();
         project_t old = proj;

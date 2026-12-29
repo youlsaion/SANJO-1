@@ -49,20 +49,27 @@ static void instrument(int kind, int voice, int light)
     uint16_t gold=mix(K_BG,LAMP,light), rim=mix(K_BG,RGB(255,239,189),light);
     uint16_t wood=mix(K_BG,RGB(172,94,46),light);
     if (kind==SCENE_CHIME) {
-        /* Temple eaves, flared bronze cover, clapper and fish vane. */
-        cv_rect(115,1,24,1,wood);
-        cv_rect(126,2,2,4,rim);
-        cv_round(120,5,14,10,5,gold);
-        cv_rect(119,11,16,4,gold);
-        cv_rect(117,14,20,2,rim);
-        cv_rect(123,7,2,5,rim);
-        cv_rect(126,16,2,6,wood);
-        cv_rect(125,16,4,2,gold);
-        for (int i=-2;i<=2;i++) cv_rect(120+2*i*i,23+i,13-2*i*i,1,gold);
-        for (int i=0;i<4;i++) cv_rect(132+i,23-i,1,1+2*i,rim);
-        cv_rect(123,22,1,1,K_BG);
+        /* The suspension, clapper and dorsal attachment share one axis. */
+        const int x=127;
+        cv_rect(x-10,1,21,1,wood);
+        cv_rect(x,2,1,3,rim);
+        cv_rect(x-1,4,3,1,gold);
+        cv_rect(x-3,5,7,1,gold);
+        cv_rect(x-4,6,9,7,gold);
+        cv_rect(x-5,13,11,2,gold);
+        cv_rect(x-6,15,13,1,rim);
+        cv_rect(x-3,7,1,5,rim);
+        cv_rect(x-1,16,3,2,gold);
+        cv_rect(x,18,1,5,rim);
+        /* Slender fish, with a small forked tail. */
+        cv_rect(x-4,23,6,3,gold);
+        cv_rect(x-5,24,10,1,gold);
+        cv_rect(x-3,24,1,1,K_BG);
+        cv_rect(x+5,23,1,3,rim);
+        cv_rect(x+6,22,1,2,rim);
+        cv_rect(x+6,25,1,2,rim);
         for (int side=-1;side<=1;side+=2)
-            for (int j=-3;j<=3;j++) cv_rect(127+side*(14-j*j/6),11+j,1,1,wood);
+            for (int j=-3;j<=3;j++) cv_rect(x+side*(10-j*j/6),11+j,1,1,wood);
     } else if (kind==SCENE_WIND) {
         for (int i=0;i<46;i++) {
             int x=104+i,y=18-i/4;
@@ -115,7 +122,7 @@ static void instrument(int kind, int voice, int light)
 static void performance(uint32_t h)
 {
     uint32_t now=plat_ms();
-    unsigned beat = ui.motion_ms / 160u;
+    unsigned beat = ui.motion_ms / 125u;
     unsigned fade_step = ui.transition ? (now-ui.transition_ms)/80u : 16u;
     h = hash(h,fade_step | (unsigned)ui.from_piece<<8);
     int msg=now<ui.msg_until;

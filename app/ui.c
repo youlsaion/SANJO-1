@@ -2,13 +2,13 @@
  * Copyright (C) 2026 Charles Vestal */
 /* SANJO-1 panel. Included after gfx.c and project.c.
  * SELECT changes page, HOME + SELECT sets tempo. In Sanmun,
- * a second ENV or LFO press opens Timbre or Nature respectively.
+ * a second ENV or LFO press opens Akdae or Nature respectively.
  * Hold SEL for the shortcut card. PLAY acts on press. */
 #include "fastmath.h"
 
 /* Keep page IDs stable for saved host scenarios. SELECT follows PAGE_ORDER. */
 enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_NATURE, V_TIMBRE, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup", "Nature", "Timbre"};
+static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup", "Nature", "Akdae"};
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_GLO, B_GLO};
 static const uint8_t PAGE_ORDER[NVIEWS] = {V_GARDEN,V_TIMBRE,V_NATURE,V_PAD,V_BELLS,V_BASS,V_PULSE,V_SPACE,V_SETUP};
 #define TOUR_MIN_MS 300000u
@@ -20,7 +20,7 @@ static const char *const order_name[] = {"ORDER","SHUFFLE","SINGLE"};
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
-    {P_PAD, P_SWELL, P_BRIGHT, P_PADTONE},
+    {P_PAD, P_SWELL, P_BRIGHT, K_NONE},
     {P_BELLS, P_DENSITY, P_BTONE, P_BOCT},
     {P_BASS, P_BASSOCT, P_GLIDE, P_FIFTH},
     {P_PULSE, P_HITS, P_SWING, P_HATS},
@@ -31,14 +31,14 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
-    {"Level", "Swell", "Bright", "Colour"},
+    {"Level", "Swell", "Bright", ""},
     {"Level", "Density", "Tone", "Octave"},
     {"Level", "Octave", "Glide", "Fifth"},
     {"Level", "Hits", "Swing", "Hats"},
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Tune", "MIDI out", "Lights"},
-    {"Chime", "Stream", "Leaves", "Baram"},
-    {"Wind", "Pluck", "Low", "Strike"},
+    {"Punggyeong", "Stream", "Leaves", "Baram"},
+    {"Soom", "Jul", "Mit-eum", "Dudeurim"},
 };
 
 /* Night ink, celadon, paper and brass, in RGB565. */
@@ -683,7 +683,9 @@ static void input(void)
                 ui.act_t = ui.turn_t = plat_ms();
                 continue;
             }
-            turn(EN_K1 + (int)i, view_knob(ui.view, i), e);
+            int k = view_knob(ui.view, i);
+            if (k == K_NONE) continue;
+            turn(EN_K1 + (int)i, k, e);
             ui.touched = (int8_t)i;
             ui.touch_until = plat_ms() + 1200u;
             ui.act_t = ui.turn_t = plat_ms();
@@ -1090,7 +1092,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_SEL:
-        L("GLO: TIMBRE / 2X NATURE"); L("SEL+PLAY: TOUR 5-10 MIN");
+        L("GLO: AKDAE / 2X NATURE"); L("SEL+PLAY: TOUR 5-10 MIN");
         L("SEL+K1 ORDER / K3 DIM"); L("SEL+K4 SLEEP / EDIT TAKE"); break;
     case B_HOME:
         if (temple_mode()) {
@@ -1099,22 +1101,22 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:
         if (temple_mode()) {
-            L("WIND"); L("LEVEL, SWELL, BRIGHT, COLOUR"); L("GLO: TIMBRE");
-        } else { L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); }
+            L(view_name(V_PAD)); L("LEVEL, SWELL, BRIGHT"); L("GLO: AKDAE");
+        } else { L("THE PAD"); L("LEVEL, SWELL, BRIGHT"); }
         break;
     case B_ARP: L(temple_mode() ? (proj.par[P_PLUCK] ? "GEOMUNGO" : "GAYAGEUM") : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO:
         if (temple_mode()) {
             L(proj.par[P_BOW] == LOW_SAENG ? "SAENGHWANG" : proj.par[P_BOW] ? "AJAENG" : "NEOUL");
-            L("TIMBRE K3: LOW VOICE");
+            L("AKDAE K3: MIT-EUM");
             L("LEVEL, OCTAVE, GLIDE, BARAM"); L("GLO TWICE: NATURE");
         } else {
             L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH");
         }
         break;
-    case B_SEQ: L(temple_mode() ? "JING / CHIMES" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
+    case B_SEQ: L(temple_mode() ? "JING / P.JONG / P.GYEONG" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("GLO: TIMBRE"); L("K3 LOW: NEOUL/AJAENG/SAENG"); L("GLO TWICE: NATURE"); L("CHIME, STREAM, LEAVES, BARAM"); break;
+    case B_GLO: L("GLO: AKDAE"); L("K3: NEOUL/AJAENG/SAENG"); L("GLO TWICE: NATURE"); L("K1 PUNGGYEONG / K4 BARAM"); break;
     case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR");
         if (temple_mode()) { L("SEL+EDIT: NEW TAKE"); L("SEL+K2: EVOLVE"); }
         break;
@@ -1142,6 +1144,18 @@ static void draw_help(void)
 }
 
 #include "landscape.h"
+#include "ensemble.inc"
+
+static void ensemble_label(int i, int cx, int y, uint16_t ink)
+{
+    const uint8_t *mask=ensemble_labels[i];
+    int w=mask[0], h=mask[1];
+    for (int r=0;r<h;++r)
+        for (int x=0;x<w;++x) {
+            unsigned a=(mask[2+(r*w+x)/4] >> (2*(x%4))) & 3;
+            if (a) px_blend(cx-w/2+x,y+r,ink,(a*16+1)/3);
+        }
+}
 
 static void draw_main(void)
 {
@@ -1237,7 +1251,7 @@ static void draw_knobs(void)
     ui.sig[2] = h;
     cv_begin(240, KNB_H, K_BG);
     if (temple_mode()) {
-        static const char *const hint[] = {"HOLD SEL  HELP", "GLO > TIMBRE", "ARP",
+        static const char *const hint[] = {"HOLD SEL  HELP", "GLO > AKDAE", "ARP",
             "GLO x2 > NATURE", "SEQ", "FX", "GLO", "GLO x2", "GLO > NATURE"};
         const char *tip = hint[ui.view];
         cv_rect(0, 0, 240, 15, K_PANEL);
@@ -1248,7 +1262,8 @@ static void draw_knobs(void)
         } else {
             char name[16];
             caps(name,view_name(ui.view),sizeof name);
-            cv_text(7,1,&FONT_XS,name,K_ACC);
+            if (ui.view==V_TIMBRE) ensemble_label(0,19,1,K_ACC);
+            cv_text(ui.view==V_TIMBRE ? 36 : 7,1,&FONT_XS,name,K_ACC);
         }
         if (ui.tour && ui.view==V_GARDEN) {
             unsigned seconds=ui.tour_ms/1000;
@@ -1301,7 +1316,10 @@ static void draw_knobs(void)
             if (i) cv_rect(x, 20, 1, 43, K_LINE);
             knob_range(k, &lo, &hi);
             v = knob_get(k);
-            text_c(cx, 18, &FONT_XS, view_label(ui.view, i), hot ? K_ACC : K_DIM);
+            {
+                const char *label=view_label(ui.view,i);
+                text_c(cx,18,text_w(&FONT_XS,label)>58 ? &FONT_T : &FONT_XS,label,hot ? K_ACC : K_DIM);
+            }
             knob_text(k, t);
             if (text_w(&FONT_B, t) > 56) text_c(cx, 36, &FONT_XS, t, hot ? K_ACC : K_TEXT);
             else text_c(cx, 34, &FONT_B, t, hot ? K_ACC : K_TEXT);
@@ -1326,7 +1344,7 @@ static void draw_knobs(void)
         knob_range(k, &lo, &hi);
         v = knob_get(k);
         caps(t, view_label(ui.view, i), sizeof t);
-        text_c(cx, 12, &FONT_XS, t, hot ? K_TEXT : K_DIM);
+        text_c(cx,12,text_w(&FONT_XS,t)>58 ? &FONT_T : &FONT_XS,t,hot ? K_TEXT : K_DIM);
         if (k != K_CPU && hi - lo < 6) {         /* a switch: its positions as pips */
             int n = hi - lo + 1, j, pw = n > 4 ? 6 : 9, gap = 3, w0 = n * (pw + gap) - gap;
             for (j = 0; j < n; j++)
@@ -1488,6 +1506,7 @@ static void sp_page(int all)
     sp_cat(view_name(ui.view));
     sp_cat(" page");
     for (i = 0; i < 4; i++) {
+        if (view_knob(ui.view, i) == K_NONE) continue;
         sp_cat(i ? ", " : ": ");
         sp_knob(ui.view, i);
     }
@@ -1565,7 +1584,7 @@ static void sp_garden(void)
         sp_cat(". Pulse resting");
 }
 
-/* a help card: its button, then its lines ("ENV button. THE PAD. LEVEL, SWELL, BRIGHT, COLOUR") */
+/* a help card: its button, then its lines ("ENV button. THE PAD. LEVEL, SWELL, BRIGHT") */
 static void sp_line(const char *s)
 {
     char p = sp_n ? sp_buf[sp_n - 1] : 0;
@@ -1742,6 +1761,7 @@ static void speak_dump(void)
         sp_print("SCREEN", sp_buf);
         for (i = 0; i < 4; i++) {
             int k = view_knob(v, i);
+            if (k == K_NONE) continue;
             knob_range(k, &lo, &hi);
             for (x = lo; x <= hi; x++) {
                 if (k < P_NPARAMS)

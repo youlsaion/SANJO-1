@@ -1,0 +1,37 @@
+wait 3300
+tap ENV
+spin K4 -2
+wait 200
+expect par22 2
+expect dirty 0
+tap GLO
+spin K1 1
+wait 300
+expect view 8
+shot Ensemble.png
+tap ENV
+spin K4 -2
+wait 300
+expect par22 2
+expect view 1
+shot Piri.png
+press SEL
+spin K4 1
+release SEL
+expect sleep 1
+press SEL
+spin K4 -1
+release SEL
+expect sleep 0
+tap GLO
+tap GLO
+wait 300
+expect view 7
+shot Nature.png
+store_colour
+reboot
+wait 3300
+expect par22 2
+turn PRESET 1
+wait 2000
+expect par22 2

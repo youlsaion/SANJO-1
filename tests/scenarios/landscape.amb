@@ -27,7 +27,7 @@ spin K4 2
 wait 300
 expect view 8
 where
-said Timbre page: Wind Piri, Pluck Geomungo, Low Saeng, Strike Pyeongyeong
+said Akdae page: Soom Piri, Jul Geomungo, Mit-eum Saeng, Dudeurim Pyeongyeong
 shot voices.png
 tap LFO
 tap LFO
@@ -64,7 +64,7 @@ tap HOME
 press SEL
 wait 1100
 shot shortcuts.png
-said SEL button. GLO: TIMBRE
+said SEL button. GLO: AKDAE
 release SEL
 expect view 0
 expect dirty 0
