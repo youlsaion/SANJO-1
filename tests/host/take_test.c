@@ -60,6 +60,19 @@ int main(void)
             }
             assert(temple.phrase && take.frames < 300u * 44100u);
             assert(sections == 31);
+            for (int cycle=0; cycle<12; ++cycle) {
+                int a = take.arrangement, b = take.previous;
+                take.frames = 300u * 44100u;
+                take_shape();
+                assert(take.arrangement != a && take.arrangement != b);
+                unsigned seen = 0;
+                for (int i=0; i<5; ++i) {
+                    take.frames = (30u + 60u*i) * 44100u;
+                    take_phrase(100000u + 5u*cycle + i);
+                    seen |= 1u << take.section;
+                }
+                assert(seen == 31);
+            }
         }
         assert(intros == 15 && curves == 15);
         en_set(P_EVOLVE,0);

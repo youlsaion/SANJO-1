@@ -12,6 +12,7 @@ static struct {
     int memory[3], heard, reply, long_call;
     uint32_t frames;
     int curve, arc, section;
+    int arrangement, previous, last_row;
     int weather, chime_reply;
     float base_hand;
     unsigned phrase;
@@ -46,6 +47,8 @@ static void take_begin(void)
     take.strength = take.active ? par[P_EVOLVE] : 0;
     take.intro = take.space = 0;
     take.hand = 1;
+    take.arrangement = 0;
+    take.previous = take.last_row = -1;
     take.frames = take.arc = take.section = 0;
     take.weather = take.chime_reply = 0;
     take.variant = take.stretch = 0;
@@ -79,6 +82,13 @@ static void take_shape(void)
     if (take.frames >= minute * 5u) {
         take.frames %= minute * 5u;
         take.curve = (take.curve + 1 + choose(3)) % 4;
+        /* Exclude both recent forms, with bounded work in the audio callback. */
+        int next = (take.arrangement + 1 + choose(5)) % 6;
+        if (next == take.previous) next = (next + 1) % 6;
+        if (next == take.arrangement) next = (next + 1) % 6;
+        take.previous = take.arrangement;
+        take.arrangement = next;
+        take.weather = choose(5) - 2;
     }
     unsigned i = take.frames / minute;
     int fraction = (int)((take.frames % minute) / (uint32_t)EN_SR);
@@ -106,7 +116,11 @@ static void take_phrase(unsigned phrase)
     }
     if (score != EN_RIVER && (take.curve & 1) && (part == 1 || part == 2)
         && score != EN_RAIN && score != EN_SEOUL) part = 3-part;
-    take.section = part;
+    static const uint8_t sections[6][5] = {
+        {0,1,2,3,4}, {2,0,3,4,1}, {3,1,4,0,2},
+        {1,4,0,2,3}, {0,3,1,4,2}, {2,4,3,1,0}
+    };
+    take.section = sections[take.arrangement][part];
     int old = take.variant;
     take.variant = choose(100) < take.strength + take.arc ? 1 + choose(3) : 0;
     if (old && take.variant == old) take.variant = 1 + old % 3;

@@ -837,7 +837,13 @@ static void temple_event(void)
     case SAN_TAIL:
         temple.phrase++;
         if (tour_request == TOUR_ARM) tour_request = TOUR_FORCE;
+        int prior = temple.row;
         temple.row = frand() < evolve ? irand(4) : (int)((temple.phrase + (unsigned)deg) % 4);
+        if (take.active && take.previous >= 0) {
+            for (int j=0; j<2 && (temple.row==prior || temple.row==take.last_row); ++j)
+                temple.row = (temple.row + 1) % 4;
+        }
+        take.last_row = prior;
         temple.stage = space >= 30 && ((temple.phrase & 1u) || space >= 75)
                      ? SAN_CLEARING : SAN_JING;
         temple.wait = 6 + space / 4 + irand(5);

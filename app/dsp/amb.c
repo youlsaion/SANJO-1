@@ -311,7 +311,10 @@ static int score;
 static int tour_request;
 static uint32_t tail_frames;
 volatile uint8_t en_tour_done;
-#define TAIL_FRAMES (2u * EN_SR)
+#define TAIL_FRAMES (6u * EN_SR)
+#define ARRIVAL_FRAMES (4u * EN_SR)
+static uint32_t arrival_frames;
+static int automatic_bridge;
 /* Leave the preset in the SPSC queue during a short dry release.
  * Allow multiple complete presets plus clocks during a fast turn. */
 #define QN 256u
@@ -345,6 +348,7 @@ void en_freeze(int on) { post(C_FREEZE, on, 0); }
 void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
 void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg) { post(C_CLOCK, msg, 0); }
+void en_tour_bridge(void) { post(C_BRIDGE, 1, 0); }
 void en_bridge(void) { post(C_BRIDGE, 0, 0); }
 void en_regrow(void) { post(C_REGROW, 0, 0); }
 
@@ -1090,7 +1094,7 @@ static void garden_tick(void)
 static void tick(void)
 {
     if (sanmun()) {
-        if (!en_frozen && tour_request != TOUR_FORCE)
+        if (!en_frozen && tour_request != TOUR_FORCE && arrival_frames <= ARRIVAL_FRAMES / 2)
             temple_tick();
         for (int l = 0; l < EN_NLOOP; l++)
             en_loop_pos[l] = (uint8_t)((sixteenth / 4u) % EN_LOOP_LEN[l]);
@@ -1498,6 +1502,7 @@ void en_init(void)
 {
     int i;
     tour_request = tail_frames = en_tour_done = 0;
+    arrival_frames = automatic_bridge = 0;
     fade_out = fade_in = carry_air = 0;
     colour_phase = colour = 0;
     piece_trim = 1;
@@ -1616,6 +1621,8 @@ static void drain(void)
         q_r++;
         switch (c >> 24) {
         case C_BRIDGE:
+            automatic_bridge = a;
+            arrival_frames = 0;
             if (en_playing && sanmun() && !carry_air) {
                 fade_out = BRIDGE_OUT;
                 return;
@@ -1673,6 +1680,7 @@ static void drain(void)
                 bass.note = bass.target;
                 carry_air = 0;
                 fade_in = BRIDGE_IN;
+                if (automatic_bridge) arrival_frames = ARRIVAL_FRAMES;
             }
             break;
         }
@@ -2103,7 +2111,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         render_temple(n);
         render_bass(n);
         /* The field and the wet returns bypass the dry ramp. */
-        float dry = 1 - smooth01((float)tail_frames / TAIL_FRAMES);
+        float dry = (1 - smooth01((float)tail_frames / TAIL_FRAMES))
+                  * smooth01(1 - (float)arrival_frames / ARRIVAL_FRAMES);
         for (j = 0; j < n; j++) {
             float a = dry;
             if (fade_in) a *= 1 - smooth01((float)fade_in-- / BRIDGE_IN);
@@ -2113,6 +2122,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             } else if (carry_air) a = 0;
             mixl[j] *= a;
             mixr[j] *= a;
+            esend[j] *= dry;
+            rsend[j] *= dry;
             courtyard_sample(&temple.yard, j, temple.air_level, temple.air_quiet);
         }
     } else {
@@ -2219,6 +2230,8 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             if (!sanmun()) level *= 1.0f - smooth01((float)tail_frames / TAIL_FRAMES);
         }
         render_chunk(out, k, level);
+        if (arrival_frames && en_playing && !en_frozen)
+            arrival_frames = arrival_frames > k ? arrival_frames - k : 0;
         drums_wait_step((int32_t)k);
         out += 2 * k;
         n -= k;

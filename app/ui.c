@@ -12,7 +12,7 @@ static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", 
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_GLO, B_GLO};
 static const uint8_t PAGE_ORDER[NVIEWS] = {V_GARDEN,V_TIMBRE,V_NATURE,V_PAD,V_BELLS,V_BASS,V_PULSE,V_SPACE,V_SETUP};
 #define TOUR_MIN_MS 300000u
-#define TOUR_FORCE_MS 598000u
+#define TOUR_FORCE_MS 594000u
 #define TOUR_HINT "OCT- PREV OCT+ NEXT"
 enum { TOUR_ORDER, TOUR_SHUFFLE, TOUR_SINGLE };
 static const char *const order_name[] = {"ORDER","SHUFFLE","SINGLE"};
@@ -356,7 +356,8 @@ static void step_piece(int direction, int automatic)
 {
     if (!automatic) ui.visited = 0;
     ui.rings = 0;
-    en_bridge();
+    if (automatic) en_tour_bridge();
+    else en_bridge();
     if (ui.tour) en_tour(TOUR_CANCEL);
     ui.tour_ms = 0;
     ui.tour_tick = plat_ms();

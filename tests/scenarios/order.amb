@@ -25,7 +25,7 @@ press SEL
 tap PLAY
 release SEL
 tour_end
-wait 2300
+wait 6300
 expect piece >0
 expect same_piece 0
 remember_piece
@@ -44,7 +44,7 @@ press SEL
 tap PLAY
 release SEL
 tour_end
-wait 2300
+wait 6300
 expect same_piece 1
 expect tour_ms <500
 press SEL
@@ -78,6 +78,6 @@ release SEL
 expect tour 1
 expect order 2
 tour_end
-wait 2300
+wait 6300
 expect tour_ms <500
 expect tour 1
