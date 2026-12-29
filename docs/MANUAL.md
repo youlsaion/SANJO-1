@@ -1,8 +1,14 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC2는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC2.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC2A는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC2A.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC2 guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+**EN** · Start with the RC2A guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+
+## RC2A · 단축키와 자연음 · Shortcuts and ambience
+
+SEL을 길게 누르면 연주 단축키가 나옵니다. SEL을 누른 채 PLAY로 투어, EDIT로 새 연주, K1~K4로 순서·변주·감광·취침을 조절합니다. HOME에서 GLO를 한 번 누르면 악대, 두 번 누르면 자연입니다. ENV 두 번과 LFO 두 번도 각각 같은 화면으로 이동합니다. 너울·아쟁·생황에서 K4 단독 조작은 꺼져 있습니다. Baram은 자연 화면 K4로 조절하세요. [도움말 화면](RC2A.md)
+
+**EN** · Hold SEL for PLAY (Tour), EDIT (New Take) and K1–K4 (Order, Evolve, Dim, Sleep). From HOME tap GLO once for Akdae or twice for Nature. Double-tap ENV or LFO respectively for the same pages. K4 alone is inactive for Neoul, Ajaeng and Saenghwang. Adjust Baram with NATURE K4.
 
 ## RC2 · 실기 확인 전 · Hardware checks pending
 

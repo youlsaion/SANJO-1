@@ -183,7 +183,7 @@ static int view_knob(int view, int i)
     if (temple_mode()) {
         static const uint8_t home[] = {P_SIGIMSAE, P_YEOBAEK, P_JANGDAN, P_REVERB};
         if (view == V_GARDEN) return home[i];
-        if (view == V_BASS && i == 3) return P_BARAM;
+        if (view == V_BASS && i == 3) return K_NONE;
         if (view == V_PULSE && i == 1) return P_MOTION;
     }
     return view == V_GARDEN && !i && sanjo_mode() ? P_SIGIMSAE : VIEW_KNOB[view][i];
@@ -194,7 +194,6 @@ static const char *view_label(int view, int i)
         static const char *const home[] = {"Sigimsae", "Yeobaek", "Jangdan", "Ullim"};
         return home[i];
     }
-    if (temple_mode() && view == V_BASS && i == 3) return "Baram";
     if (temple_mode() && view == V_PULSE) {
         static const char *const labels[] = {"Level", "Motion", "Swing", "Shine"};
         return labels[i];
@@ -1092,8 +1091,10 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_SEL:
-        L("GLO: AKDAE / 2X NATURE"); L("SEL+PLAY: TOUR 5-10 MIN");
-        L("SEL+K1 ORDER / K3 DIM"); L("SEL+K4 SLEEP / EDIT TAKE"); break;
+        L("PLAY: TOUR 5-10 MIN");
+        L("EDIT: NEW TAKE");
+        L("K1 ORDER / K2 EVOLVE");
+        L("K3 DIM / K4 SLEEP"); break;
     case B_HOME:
         if (temple_mode()) {
             L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -1101,24 +1102,23 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:
         if (temple_mode()) {
-            L(view_name(V_PAD)); L("LEVEL, SWELL, BRIGHT"); L("GLO: AKDAE");
+            L(view_name(V_PAD)); L("LEVEL / SWELL / BRIGHT"); L("2X: AKDAE");
         } else { L("THE PAD"); L("LEVEL, SWELL, BRIGHT"); }
         break;
     case B_ARP: L(temple_mode() ? (proj.par[P_PLUCK] ? "GEOMUNGO" : "GAYAGEUM") : "THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO:
         if (temple_mode()) {
             L(proj.par[P_BOW] == LOW_SAENG ? "SAENGHWANG" : proj.par[P_BOW] ? "AJAENG" : "NEOUL");
-            L("AKDAE K3: MIT-EUM");
-            L("LEVEL, OCTAVE, GLIDE, BARAM"); L("GLO TWICE: NATURE");
+            L("LEVEL / OCTAVE"); L("GLIDE"); L("2X: NATURE");
         } else {
             L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH");
         }
         break;
     case B_SEQ: L(temple_mode() ? "JING / P.JONG / P.GYEONG" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("GLO: AKDAE"); L("K3: NEOUL/AJAENG/SAENG"); L("GLO TWICE: NATURE"); L("K1 PUNGGYEONG / K4 BARAM"); break;
-    case B_EDIT: L(sanjo_mode() ? "THE NEXT PHRASE," : "THE NEXT CHORD,"); L("ON THE NEXT BAR");
-        if (temple_mode()) { L("SEL+EDIT: NEW TAKE"); L("SEL+K2: EVOLVE"); }
+    case B_GLO: L("1X: AKDAE"); L("INSTRUMENTS"); L("2X: NATURE"); L("AMBIENT SOUNDS"); break;
+    case B_EDIT: L(sanjo_mode() ? "NEXT PHRASE" : "NEXT CHORD"); L("ON THE NEXT BAR");
+        if (temple_mode()) L("SEL+EDIT: NEW TAKE");
         break;
     case B_REC: L(temple_mode() ? "FREEZE: THE PHRASE HOLDS" : sanjo_mode() ? "FREEZE: THE PAD HOLDS" : "FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("PREVIOUS PIECE"); L("TAP OR HOLD ONCE"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
@@ -1269,8 +1269,8 @@ static void draw_knobs(void)
     ui.sig[2] = h;
     cv_begin(240, KNB_H, K_BG);
     if (temple_mode()) {
-        static const char *const hint[] = {"HOLD SEL  HELP", "GLO > AKDAE", "ARP",
-            "GLO x2 > NATURE", "SEQ", "FX", "GLO", "GLO x2", "GLO > NATURE"};
+        static const char *const hint[] = {"HOLD SEL  HELP", "ENV > AKDAE", "ARP",
+            "LFO > NATURE", "SEQ", "FX", "GLO", "GLO x2", "GLO > NATURE"};
         const char *tip = hint[ui.view];
         cv_rect(0, 0, 240, 15, K_PANEL);
         if (full_art() && ui.view==V_GARDEN) {
@@ -1336,7 +1336,19 @@ static void draw_knobs(void)
             v = knob_get(k);
             {
                 const char *label=view_label(ui.view,i);
-                text_c(cx,18,text_w(&FONT_XS,label)>58 ? &FONT_T : &FONT_XS,label,hot ? K_ACC : K_DIM);
+                uint16_t ink = hot ? K_ACC : K_DIM;
+                int w = text_w(&FONT_XS, label);
+                if (ui.view == V_NATURE && i == 0 && w > 56) {
+                    /* FONT_T has no lowercase. Tighten XS tracking within the knob cell. */
+                    int x = cx - 28, gap = 0, gaps = 0;
+                    while (label[gaps + 1]) ++gaps;
+                    for (const char *s = label; *s; ++s) {
+                        char ch[2] = {*s, 0};
+                        x = cv_text(x, 18, &FONT_XS, ch, ink);
+                        gap += w - 56;
+                        if (gap >= gaps) { --x; gap -= gaps; }
+                    }
+                } else text_c(cx,18,w>58 ? &FONT_T : &FONT_XS,label,ink);
             }
             knob_text(k, t);
             if (text_w(&FONT_B, t) > 56) text_c(cx, 36, &FONT_XS, t, hot ? K_ACC : K_TEXT);

@@ -4,6 +4,9 @@ spin K2 5
 spin K3 2
 tap LFO
 spin K4 3
+expect par31 12
+tap LFO
+spin K4 3
 storev6
 reboot
 wait 300

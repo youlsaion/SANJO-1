@@ -17,6 +17,7 @@ expect par10 55
 wait 500
 shot yeobaek.png
 tap LFO
+tap LFO
 spin K4 -12
 expect par31 0
 tap SAVE

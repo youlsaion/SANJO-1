@@ -1,0 +1,83 @@
+wait 3300
+listen
+press SEL
+wait 1100
+shot SEL.png
+release SEL
+wait 150
+expect view 0
+press GLO
+wait 1100
+shot GLO.png
+release GLO
+wait 150
+expect view 0
+press EDIT
+wait 1100
+shot EDIT.png
+release EDIT
+wait 150
+expect view 0
+press ENV
+wait 1100
+shot ENV.png
+release ENV
+wait 150
+expect view 0
+press LFO
+wait 1100
+shot LFO.png
+release LFO
+wait 150
+expect view 0
+tap ENV
+tap ENV
+expect view 8
+tap LFO
+wait 350
+expect view 3
+expect par37 0
+spin K4 10
+expect par31 12
+shot Neoul.png
+tap GLO
+spin K3 1
+tap LFO
+wait 350
+expect view 3
+expect par37 1
+spin K4 10
+expect par31 12
+shot Ajaeng.png
+tap GLO
+spin K3 1
+tap LFO
+wait 350
+expect view 3
+expect par37 2
+spin K4 10
+expect par31 12
+shot Saenghwang.png
+press SEL
+spin K4 1
+release SEL
+expect sleep 1
+expect par31 12
+press SEL
+spin K4 -1
+release SEL
+expect sleep 0
+tap LFO
+wait 1600
+expect view 7
+shot Nature.png
+spin K4 4
+expect par31 16
+tap GLO
+expect view 6
+tap HOME
+press SEL
+spin K2 5
+release SEL
+expect par5 40
+expect par29 50

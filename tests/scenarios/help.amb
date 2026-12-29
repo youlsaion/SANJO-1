@@ -48,5 +48,5 @@ listen
 press GLO
 wait 1000
 shot help_glo.png
-said GLO: AKDAE
+said GLO button. 1X: AKDAE. INSTRUMENTS. 2X: NATURE. AMBIENT SOUNDS
 release GLO

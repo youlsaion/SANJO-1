@@ -18,10 +18,11 @@
 | [RC1G](docs/RC1G.md) | 악대와 Jul, 풍경 아이콘, 아홉 작품의 움직임 개선 | AKDAE and Jul, refined wind chime and clearer motion in nine scenes |
 | [RC1H](docs/RC1H.md) | 자연·여백 및 악기 10종의 한영 제목 | Bilingual titles for Nature, Space and ten instruments |
 | [RC2](docs/RC2.md) | 에뮬레이터 검증 및 펌웨어 빌드 완료. 실기 검증 대기 | Emulator checks and package build complete. Device tests pending |
+| [RC2A](docs/RC2A.md) | SEL·GLO 안내 분리, 자연 K4로 바람 조절 통합 | Separate SEL and GLO help, reserve Baram for NATURE K4 |
 
-정식 배포판은 v0.8.23입니다. RC2는 출시 후보이며 정식 배포 태그와 main은 유지합니다.
+정식 배포판은 v0.8.23입니다. RC2A는 출시 후보이며 정식 배포 태그와 main은 유지합니다.
 
-**EN** · The published stable release is v0.8.23. RC2 is a release candidate. The stable tag and main remain unchanged.
+**EN** · The published stable release is v0.8.23. RC2A is a release candidate. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 

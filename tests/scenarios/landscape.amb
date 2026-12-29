@@ -64,7 +64,7 @@ tap HOME
 press SEL
 wait 1100
 shot shortcuts.png
-said SEL button. GLO: AKDAE
+said SEL button. PLAY: TOUR 5-10 MIN. EDIT: NEW TAKE. K1 ORDER / K2 EVOLVE. K3 DIM / K4 SLEEP
 release SEL
 expect view 0
 expect dirty 0

@@ -3,15 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC2 · 출시 후보 · Release candidate
+## v1.0.0-RC2A · 출시 후보 · Release candidate
 
-RC2는 RC1H의 소리와 화면을 유지하고 설정 호환성, 최대 이펙트 전환, 업데이트 실패 후 재시도를 에뮬레이터에서 점검했습니다. 실기 8시간 TOUR와 USB 녹음은 아직 남아 있습니다. [측정 결과와 실기 점검표](docs/RC2.md)를 확인하고 [설치 전 설정을 저장하세요](docs/GUIDE.md).
+SEL을 길게 누르면 연주 단축키, GLO를 길게 누르면 악대와 자연 화면 안내가 열립니다. 저음 화면의 K4는 비워 두었습니다. HOME에서 GLO를 두 번 누르고 NATURE K4로 자연음 전체 음량을 조절하세요. [변경점과 화면](docs/RC2A.md)을 확인하고 [설치 전 설정을 저장하세요](docs/GUIDE.md).
 
-**EN** · RC2 keeps the RC1H sound and menus. Emulator checks cover settings, maximum effects during transitions and update retry. The eight-hour hardware TOUR and USB recordings remain open. Review the results and save your settings before installation.
+**EN** · Hold SEL for performance shortcuts or GLO for Akdae and Nature. K4 alone is inactive on the low voice page. From HOME tap GLO twice and use NATURE K4 for ambience. Review the changes and save edits before installing.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC2.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC2.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC2.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC2A.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC2A.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC2A.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
-![자연 · Nature](docs/img/rc1h/Nature.png) ![가야금 · Gayageum](docs/img/rc1h/Gayageum.png) ![여백 · Space](docs/img/rc1h/Space.png)
+![연주 · SEL](docs/img/rc2a/SEL.png) ![화면 · GLO](docs/img/rc2a/GLO.png) ![자연 · Nature](docs/img/rc2a/Nature.png)
 
 ## v1.0.0-RC1 · 이전 후보판 · Previous candidate
 
@@ -63,9 +63,9 @@ v0.8.23은 해무의 큰 잡음 원인이던 범위 밖 읽기를 수정한 정�
 
 ## v0.4 · 여백과 장단 / Space and rhythm
 
-새 프로젝트의 첫 프리셋에서 징이 울리고 대금과 가야금이 차례로 들어옵니다. HOME에서는 시김새, 여백, 장단, 울림을 조절합니다. LFO 4번으로 바람을 조절하고 HOME을 누른 채 SELECT를 돌려 템포를 바꿉니다. 기존 설정을 불러왔다면 평조·계면조·메나리 중 한 선법을 선택하고 ENV의 네 번째 노브를 Mountain Temple으로 맞추세요. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
+새 프로젝트의 첫 프리셋에서 징이 울리고 대금과 가야금이 차례로 들어옵니다. HOME에서는 시김새, 여백, 장단, 울림을 조절합니다. NATURE K4로 바람을 조절하고 HOME을 누른 채 SELECT를 돌려 템포를 바꿉니다. [악기 설계와 비교 음원 제작 방법](docs/SANJO-1.md#sanmun)
 
-**EN** · Mountain Temple pairs a gong with breath and plucked responses. HOME controls ornament, space, rhythm and reverb. Use LFO K4 for ambience and HOME + SELECT for tempo. For older saves, select Pyeongjo, Gyemyeon or Menari and set ENV K4 to Mountain Temple.
+**EN** · Mountain Temple pairs a gong with breath and plucked responses. HOME controls ornament, space, rhythm and reverb. Use NATURE K4 for ambience and HOME + SELECT for tempo.
 
 ## v0.2 · 시김새 / Ornamentation
 
@@ -92,10 +92,10 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | Control | Function | 기능 |
 |---|---|---|
 | HOME K1–K4 | Ornament depth, space, rhythmic feel, reverb | 시김새, 여백, 장단, 울림 |
-| SELECT | From HOME, turn right once for Timbre, twice for Nature | HOME에서 오른쪽 한 칸은 악기, 두 칸은 자연음 |
+| SELECT | From HOME, turn right once for Akdae, twice for Nature | HOME에서 오른쪽 한 칸은 악기, 두 칸은 자연음 |
 | SETUP → SELECT | Turn right once for the SANJO-1 cover, left once to return | 오른쪽 한 칸으로 SANJO-1 표지 보기, 왼쪽 한 칸으로 설정 복귀 |
-| GLO | From HOME, tap once for Timbre, twice for Nature | HOME에서 한 번은 악기 선택, 두 번은 자연음 믹서 |
-| NATURE | K1 Chime, K2 Stream, K3 Leaves, K4 Baram (overall ambience) | K1 처마 풍경, K2 물소리, K3 잎새 바람, K4 자연음 전체 음량 |
+| GLO | From HOME, tap once for Akdae, twice for Nature | HOME에서 한 번은 악기 선택, 두 번은 자연음 믹서 |
+| NATURE | K1 Punggyeong, K2 Stream, K3 Leaves, K4 Baram (overall ambience) | K1 처마 풍경, K2 물소리, K3 잎새 바람, K4 자연음 전체 음량 |
 | ALGORITHM | Select Pyeongjo, Gyemyeon, Menari or Yukja | 평조, 계면조, 메나리, 육자배기 선택 |
 | Keys | Edit the note pool | 중심음을 유지하며 허용음 편집 |
 | EDIT | Request a new phrase on the next bar | 다음 마디에 새 악구 요청 |
