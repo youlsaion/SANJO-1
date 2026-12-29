@@ -306,6 +306,19 @@ static void neoul_recipe(int piece, int16_t *p)
     p[P_BASS] = current.par[P_BASS];
 }
 
+/* Upgrade only a complete factory recipe. Preserve edited slots, even
+ * if an individual control still happens to match the old default. */
+static void refresh_score(int piece, int16_t *p, uint16_t mask)
+{
+    slot_t now;
+    recipe(piece, &now);
+    int key = piece == EN_RIVER ? P_TEMPO : P_PAD;
+    if (p[key] != (piece == EN_RIVER ? 84 : 0) || mask != now.pool) return;
+    for (int j = 0; j < P_NPARAMS; ++j)
+        if (j != key && !global_par(j) && p[j] != now.par[j]) return;
+    p[key] = now.par[key];
+}
+
 int project_load(void)
 {
     static union {
@@ -356,6 +369,14 @@ int project_load(void)
             }
             neoul_recipe(proj.piece, proj.par);
         }
+        if (!proj.rsv[1]) {
+            const int changed[] = {EN_RIVER, EN_PALACE, EN_MOON};
+            for (int i = 0; i < 3; ++i) {
+                int piece = changed[i];
+                refresh_score(piece, proj.slot[piece].par, proj.slot[piece].pool);
+                if (piece == proj.piece) refresh_score(piece, proj.par, proj.pool);
+            }
+        }
         return 0;
     }
     project_defaults();
@@ -365,6 +386,7 @@ int project_load(void)
 int project_save(void)
 {
     keep();
+    proj.rsv[1] = 1;
     proj.rsv[0] = 1; /* Preserve subsequent explicit Low choices, even at legacy levels. */
     return plat_store_save(OBJ_PROJ, &proj, sizeof proj);
 }

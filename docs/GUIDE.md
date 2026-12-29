@@ -1,4 +1,4 @@
-# SANJO-1 · v1.0.0-RC1
+# SANJO-1 · v1.0.0-RC1A
 
 ## 첫 연주 · First performance
 
@@ -20,14 +20,14 @@ MASTER를 낮추고 전원을 켭니다. 타이틀에서 버튼을 누르거나 
 ## 아홉 작품 · Nine scenes
 
 ### 느리게 듣기 · Listen slowly
-산문은 징과 대금의 문답, 강산은 굿거리의 흐름, 설경은 긴 쉼과 풍경 소리에 귀를 기울여 보세요. 해무에서는 생황이 안개처럼 낮게 깔립니다.
+산문은 징과 대금의 문답, 강산은 66 BPM의 긴 호흡, 설경은 긴 쉼과 풍경 소리에 귀를 기울여 보세요. 해무에서는 생황이 안개처럼 낮게 깔립니다.
 
-**EN** · Listen for gong and flute in Sanmun, a lilting River, sparse chimes in Snow and a low mouth organ in Sea.
+**EN** · Listen for gong and flute in Sanmun, a spacious River at 66 BPM, sparse chimes in Snow and a low mouth organ in Sea.
 
 ### 결이 다른 소리 · Contrasts
-궁에서는 금속과 돌의 울림을, 우중에서는 빗소리와 거문고를 비교하세요. 월하의 줄 떨림과 죽림의 숨소리를 지나 서울의 짧고 바쁜 응답으로 마무리합니다.
+궁과 월하에서는 대금의 응답을, 우중과 죽림에서는 비와 바람이 만드는 쉼을 들어 보세요. 서울은 큰길과 골목을 오갑니다.
 
-**EN** · Compare bronze and stone in Palace, rain and geomungo in Rain, vibrating strings in Moon, breath in Bamboo and quick replies in Seoul.
+**EN** · Hear flute replies in Palace and Moon, weather shaping rests in Rain and Bamboo, and busy streets alternating with quiet alleys in Seoul.
 
 ## 손끝의 소리 · Controls and timbres
 
@@ -69,9 +69,9 @@ HOME에서 GLO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 잎새 바�
 **EN** · Toggle TOUR. Each stop lasts about 5–10 minutes of active playback, excluding pauses and freezes. Hold SEL and turn K1 for ORDER, SHUFFLE or SINGLE.
 
 ### SEL + K2 / K3
-K2로 연주가 달라지는 정도를 조절합니다. K3는 5분 동안 조작이 없을 때 화면을 어둡게 하는 기능입니다. SAVE를 짧게 눌러 순서와 화면 설정을 저장합니다. 다시 켜면 순회는 꺼집니다.
+K2로 변주량을 조절합니다. 0보다 높인 뒤 SEL + EDIT로 새 연주를 시작해 약 5분간의 변화를 들어 보세요. K3는 5분 동안 조작이 없을 때 화면을 어둡게 하는 기능입니다. SAVE를 짧게 눌러 순서와 화면 설정을 저장합니다. 다시 켜면 순회는 꺼집니다.
 
-**EN** · K2 controls Evolve. K3 enables dimming after five idle minutes. Tap SAVE to store order and dimming. TOUR starts off after a reboot.
+**EN** · Set Evolve above zero with K2, then press SEL + EDIT to hear the five-minute form. K3 enables dimming after five idle minutes. Tap SAVE to store order and dimming. TOUR starts off after a reboot.
 
 ## 연결과 보관 · Connections and storage
 
@@ -98,7 +98,7 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
 ## 설치와 복구 · Installation and recovery
 
 ### 01 / 확인 · Check
-RC1은 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
+RC1A는 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
 
 **EN** · Emulator-tested FM-1 candidate. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
 
@@ -106,11 +106,11 @@ RC1은 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 �
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1을 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1A을 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1. USB identity alone cannot identify the suffix.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1A. USB identity alone cannot identify the suffix.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1A.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

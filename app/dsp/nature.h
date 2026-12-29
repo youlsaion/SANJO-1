@@ -84,6 +84,10 @@ static void courtyard_tick(courtyard_t *a, int quiet)
     if (--a->rush <= 0) {
         a->rush = 45 + (int)(field_rand(a) * 310);
         a->swell = fm_clampf(field_rand(a) + .08f * (float)take.weather, 0, 1);
+        if (take.active && score == EN_RAIN) {
+            static const float water[] = {.10f,.36f,.73f,.44f,.07f};
+            a->swell = water[take.section] + .26f * a->swell;
+        }
         if (take.active && score == EN_SEA) a->rush += 320 + 90 * take.weather;
     }
     a->flow += 0.014f * (a->swell - a->flow);

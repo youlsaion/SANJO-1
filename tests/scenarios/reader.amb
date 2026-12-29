@@ -64,7 +64,7 @@ said MODE Gyemyeon
 turn ALGO -1
 said MODE Pyeongjo
 turn PRESET 1
-said PIECE River, D Menari, tempo 84
+said PIECE River, D Menari, tempo 66
 wait 300
 unsaid Level
 turn PRESET -1
@@ -84,7 +84,7 @@ said GROWING
 wait 300
 unsaid RESTING
 tap OCT+
-said PIECE River, D Menari, tempo 84
+said PIECE River, D Menari, tempo 66
 tap OCT-
 said PIECE Sanmun, D Pyeongjo, tempo 74
 tap EDIT

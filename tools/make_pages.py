@@ -12,6 +12,10 @@ SCENES = ["산문 Sanmun", "강산 River", "설경 Snow", "해무 Sea", "궁 Pal
 FIELDS = ["시김새 Sigimsae", "여백 Yeobaek", "바람 Baram", "풍경 Chime", "계곡물 Stream", "잎새 Leaves"]
 
 
+def scene_folder(version):
+    return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else 'rc1a')
+
+
 def logo():
     rows = (ROOT / 'app/cover_logo.inc').read_text().splitlines()
     pixels = []
@@ -40,7 +44,7 @@ def build(version, wasm, dest):
         buttons = []
         for scene in SCENES:
             name = scene.split()[1] + '.png'
-            shutil.copyfile(ROOT / 'docs/img/rc1' / name, out / name)
+            shutil.copyfile(scene_folder(version) / name, out / name)
             buttons.append(f'<button class="piece"><img src="{name}" alt="">{scene}</button>')
         knobs = ''.join(f'<label>{field}<input type="range" min="0" max="100"><output></output></label>'
                         for field in FIELDS)

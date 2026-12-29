@@ -34,6 +34,7 @@ static struct {
     float body[10];
     flute_t flute;
     int stage, wait, rhythm, pos, row, response, answer_wait;
+    int river_row, river_prev, river_answer, solo, turn;
     int form, hinge, degree, clearing;
     int last_pick, last_stick;
     uint32_t pick_frames;
@@ -101,6 +102,7 @@ static void temple_reset(void)
     }
     temple.gong_age = 30.0f;
     temple.stage = SAN_JING;
+    temple.river_row = temple.river_prev = -1;
     take_begin();
     if (take.active) {
         temple.seed = take_roll();
@@ -117,7 +119,6 @@ static void temple_reset(void)
         if (score == EN_SNOW && take.intro == 1) temple.pos = 1;
         if (score == EN_RAIN || score == EN_SEA) temple.pos = take.intro % 3;
         if (score == EN_PALACE) temple.pos = take.intro;
-        if (score == EN_RIVER) temple.pos = take.intro == 2 ? 7 : take.intro;
     }
 }
 
@@ -139,7 +140,8 @@ static void jing_strike(float velocity)
     float shine = 0.5f + 0.01f * (float)par[P_HATS];
     shine *= 1 + .08f * colour;
     temple.chime = par[P_CHIME];
-    if (score == EN_PALACE && temple.chime && (temple.pos & 1)) temple.chime = 3 - temple.chime;
+    if (score == EN_PALACE && temple.chime && (temple.pos & 1) &&
+        (!take.active || (take.section != 0 && take.section != 4))) temple.chime = 3 - temple.chime;
     if (temple.chime) chime_start(temple.chime == 2, velocity, shine);
     else for (int i = 0; i < 14; i++) {
         gong_mode_t *g = &temple.gong[i];
@@ -413,7 +415,7 @@ static void daegeum_note(int note, int length)
     flute_t *f = &temple.flute;
     if (f->note)
         midi(0x80, f->note, 0);
-    f->piri = par[P_WIND] ^ (score == EN_RIVER && temple.pos > 6);
+    f->piri = par[P_WIND] ^ (score == EN_RIVER && temple.river_answer);
     f->role = par[P_MODE] == MODE_YUKJA ? (note + 12 - par[P_ROOT]) % 12 : -1;
     f->target = tuned(note);
     if (f->amp < 0.02f)
@@ -509,6 +511,7 @@ static void temple_next(void)
 {
     temple_release();
     temple.form = WIND_FULL;
+    temple.solo = 0;
     temple.clearing = 0;
     temple.gesture_length = 0;
     temple.pos = 0;
@@ -626,8 +629,16 @@ static void bamboo_tick(int base, int space)
         temple.stage = SAN_BREATH;
         return;
     }
+    if (take.active && !temple.pos) {
+        /* Short calls on the exposed ridge, long lines in the lee. */
+        static const int rows[][2] = {{0,3},{1,2},{3,0},{2,1},{3,2}};
+        int side = choose(2);
+        if (temple.phrase && rows[take.section][side] == temple.turn) side ^= 1;
+        temple.turn = temple.row = rows[take.section][side];
+    }
     int row = temple.row, i = temple.pos;
-    if (i >= count[row]) {
+    if (i >= count[row] || (take.active && i >= 2 && temple.yard.gust > .71f &&
+                            par[P_BARAM] && par[P_LEAVES])) {
         temple_release();
         temple.clearing = 1;
         temple.pos = 0;
@@ -638,6 +649,11 @@ static void bamboo_tick(int base, int space)
         if (par[P_BELLS] && row == 2) gayageum_pick(temple_note(2, base), .53f);
         if (par[P_PULSE] && row == 3) jing_strike(.48f);
         temple.wait = 4 + space / 5 + irand(6) + (row == 3 ? space / 4 : 0);
+        if (take.active) {
+            static const int hush[] = {5,0,16,2,23};
+            temple.wait += hush[take.section];
+            if (par[P_BARAM] && par[P_LEAVES] && temple.yard.gust > .56f) temple.wait += 14;
+        }
         return;
     }
     temple.clearing = 0;
@@ -649,6 +665,7 @@ static void bamboo_tick(int base, int space)
     if (temple.motif && row == 1 && i >= 1 && i <= 3)
         degree = i == 2 ? 5 : 4;
     int length = span[row][i];
+    if (take.active && take.section == 4 && length >= 6) length += 6;
     if (length > 4) {
         int pulse = par[P_JANGDAN];
         length += pulse ? 3 - 2 * pulse : irand(5) - 2;
@@ -700,6 +717,13 @@ static void temple_event(void)
         bamboo_tick(base, space);
         return;
     }
+    int part = take.section;
+    int city = score == EN_SEOUL;
+    int alley = city && (part == 1 || part == 3);
+    if (take.active && temple.phrase) {
+        static const int pauses[2][5] = {{7,10,3,-9,32},{-5,30,-9,24,9}};
+        space = (int)fm_clampf((float)(space + pauses[city][part]), 0, 100);
+    }
     switch (temple.stage) {
     case SAN_JING:
         temple.clearing = 0;
@@ -710,10 +734,32 @@ static void temple_event(void)
         else if (temple.phrase & 1u) temple.form = SILK_FIRST;
         else temple.form = irand(2) ? WIND_FULL : WIND_SPLIT;
         temple.hinge = temple.phrase && irand(2) ? 2 : 3;
+        temple.solo = 0;
         /* Short overlapping answers in Seoul, a full breath in Sanmun. */
         if (score == EN_SEOUL) {
             temple.hinge = 2;
             if (!(temple.phrase & 1u)) temple.form = WIND_SPLIT;
+        }
+        if (take.active && temple.phrase) {
+            /* 1 = wind alone, 2 = strings alone. Keep the opening and
+             * the middle ensemble intact, and leave space after solos. */
+            if (city) {
+                if (alley) temple.solo = part == 1 ? 2 : 1;
+                else if (part == 4 && choose(2)) temple.solo = 2;
+            } else {
+                if (part == 1) temple.solo = 1;
+                if (part == 2) temple.solo = 2;
+                if (part == 4) temple.solo = choose(2)+1;
+            }
+            if ((temple.solo == 1 && !par[P_PAD]) || (temple.solo == 2 && !par[P_BELLS]))
+                temple.solo = 0;
+            if (temple.solo) {
+                temple.pos = 0;
+                temple.form = WIND_FULL;
+                temple.stage = temple.solo == 1 ? SAN_BREATH : SAN_REPLY;
+                temple.wait = 2 + space / 6;
+                break;
+            }
         }
         if (!temple.phrase && take.intro == 1 && par[P_BELLS]) temple.form = SILK_FIRST;
         if (!temple.phrase && take.intro == 2 && par[P_PAD]) {
@@ -736,7 +782,8 @@ static void temple_event(void)
         int pause = temple.form == WIND_SPLIT && i == temple.hinge;
         if (pause || i == 6 || (!style && !temple.row && i == 5 && par[P_MODE] < MODE_MENARI)) {
             temple_release();
-            if (pause || temple.form == WIND_FULL) {
+            if (temple.solo == 1) temple.stage = SAN_TAIL;
+            else if (pause || temple.form == WIND_FULL) {
                 temple.stage = SAN_REPLY;
                 temple.wait = 1 + space / 12 + irand(3);
             } else temple.stage = SAN_TAIL;
@@ -758,6 +805,7 @@ static void temple_event(void)
         temple.degree = d;
         int length = spans[style][i] + (style ? 0 : irand(3) - 1);
         if (par[P_MODE] == MODE_MENARI && i == 4) length = 2;
+        if (temple.solo == 1 && (i == 0 || i == 5)) length += city ? 4 : 7;
         length = breath_length(length, i);
         remember_call(d, length);
         daegeum_note(temple_note(d, base), length);
@@ -769,12 +817,12 @@ static void temple_event(void)
     case SAN_REPLY:
         /* Always play the first exchange. Later rests omit a whole reply,
          * never interrupt a roll or a cadence. */
-        if (temple.form == WIND_FULL && !temple.response &&
+        if (!temple.solo && temple.form == WIND_FULL && !temple.response &&
             ((space > 55 && irand(100) < space - 55) ||
              (temple.phrase && take.reply == 3 && space > 35))) {
             temple.stage = SAN_TAIL;
         } else {
-            silk_answer(base);
+            silk_answer(base + (temple.solo == 2 && (temple.phrase & 1u) ? 12 : 0));
             if (temple.response) temple.wait = temple.answer_wait;
             else if (temple.form != WIND_FULL) {
                 /* Resume on the next pulse of the contour, after the
@@ -793,6 +841,8 @@ static void temple_event(void)
         temple.stage = space >= 30 && ((temple.phrase & 1u) || space >= 75)
                      ? SAN_CLEARING : SAN_JING;
         temple.wait = 6 + space / 4 + irand(5);
+        if (take.active && (alley || (!city && part == 4))) temple.wait += 12 + choose(15);
+        if (take.active && city && part == 2) temple.wait /= 2;
         ajaeng_cue(1);
         break;
     case SAN_CLEARING:

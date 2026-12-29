@@ -1,8 +1,12 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1은 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC1A는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1A.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1 guide or PDF above. The timed listening table documents an earlier recording. Sea now defaults to saenghwang.
+**EN** · Start with the RC1A guide or PDF above. The timed listening table documents an earlier recording. Sea now defaults to saenghwang.
+
+[RC1A 실기 점검표](RC1A.md)에서 이전 설정이 유지되는 조건을 확인하세요. 강산의 새 기본 템포는 66 BPM이며 궁과 월하의 기본 관악기 음량은 각각 26과 24입니다.
+
+**EN** · See the [RC1A hardware checklist](RC1A.md) for settings migration. River defaults to 66 BPM. Palace and Moon start with wind levels of 26 and 24.
 
 **한국어** · SANJO-1을 처음 쓰신다면 아래 산문 조작표부터 확인하세요. 그 뒤의 1~12장은 원작 AMB-1의 설명서입니다. 원작 설치 링크와 파일은 AMB-1용입니다. SANJO-1 설치는 저장소의 [빌드 안내](https://github.com/youlsaion/SANJO-1/blob/develop/BUILDING.md)를 참고하세요.
 

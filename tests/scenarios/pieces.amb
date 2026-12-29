@@ -7,7 +7,7 @@ spin K1 -10
 expect par0 50
 turn PRESET 1
 expect piece 8
-expect par18 84
+expect par18 66
 expect pool 0x4A9
 turn PRESET 1
 expect piece 9

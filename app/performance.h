@@ -31,11 +31,17 @@ static void nameplate(void)
         if (seal[y]&(1<<x)) cv_rect(width+17+x,22+y,1,1,paper);
     char title[16];
     caps(title,piece_name(proj.piece),sizeof title);
-    for (int i=1;i>=0;i--) {
-        uint16_t c=i?ink:paper;
-        int y=!proj.piece || proj.piece==EN_PALACE || proj.piece==EN_SEOUL ? 8 : 16;
-        cv_text(10+w+i,y+i,&FONT_S,title,c);
+    int x=10+w;
+    int y=!proj.piece || proj.piece==EN_PALACE || proj.piece==EN_SEOUL ? 8 : 16;
+    if (proj.piece==EN_RIVER) {
+        cv_text(x-1,y,&FONT_S,title,ink);
+        cv_text(x+1,y,&FONT_S,title,ink);
+        cv_text(x,y-1,&FONT_S,title,ink);
+        cv_text(x,y+1,&FONT_S,title,ink);
+    } else if (proj.piece) {
+        cv_text(x+1,y+1,&FONT_S,title,ink);
     }
+    cv_text(x,y,&FONT_S,title,proj.piece ? paper : ink);
 }
 
 /* Small silhouettes in a 50 x 28 cell. */
@@ -97,7 +103,6 @@ static void performance(uint32_t h)
     uint32_t now=plat_ms();
     unsigned beat=en_playing && !en_frozen && (proj.piece==EN_RAIN || proj.piece==EN_SNOW ||
                   proj.piece==EN_SEA || proj.piece==EN_SEOUL) ? en_bars : 0;
-    if (!proj.piece && en_playing && !en_frozen) beat=now/360u;
     int msg=now<ui.msg_until;
     /* Moon is a solo string piece. The pluck replaces Sanmun's gong clock. */
     unsigned age=(now-ui.hit_ms)/100u;

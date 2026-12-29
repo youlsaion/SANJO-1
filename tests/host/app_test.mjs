@@ -14,7 +14,7 @@ const check = (ok, what) => { if (!ok) { console.log("FAIL", what); fails++; } }
 check(ex.app_npieces() === 9, "nine pieces");
 ["Sanmun","River","Snow","Sea","Palace","Rain","Moon","Bamboo","Seoul"].forEach((name,i) =>
   check(cstr(ex.app_piece_name(i)) === name, name));
-check(ex.app_piece_par(1, 18) === 84, "River tempo 84");
+check(ex.app_piece_par(1, 18) === 66, "River tempo 66");
 check(cstr(ex.app_param_text(6, 100)) === "5:00", "Drift's text");
 check(cstr(ex.app_chord_name(2, 2, 5, 9, 0)) === "Dm7", "a chord's name: " + cstr(ex.app_chord_name(2, 2, 5, 9, 0)));
 ex.app_init();

@@ -10,15 +10,12 @@
 |---|---|---|
 | [v0.8.23](docs/RELEASE-0.8.23.md) | 정식 배포 완료. FM-1 설치와 재부팅 확인 | Published and booted on hardware |
 | [v0.9.0~v0.9.6](docs/TAKES.md) | 즉흥 변주, NEW TAKE, Evolve 구현. PC에서 1시간 TOUR와 1,152개 작품·시드 조합 검사 완료 | Variation features implemented. One simulated hour and 1,152 piece/seed combinations tested |
-| v0.9.6 실기 검증 | 대기 중. FM-1은 v0.8.23 유지 | Hardware testing pending. The device remains on v0.8.23 |
+| v0.9.9 | main에 반영한 기준 커밋 c2f99d1 | Baseline on main at c2f99d1 |
+| [v1.0.0-RC1A](docs/RC1A.md) | develop에서 실기 검증 준비 | Hardware test build on develop |
 
-## 먼저 할 일 · Branches and release preparation
+정식 배포판은 v0.8.23입니다. RC1A는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
 
-1. **안정판 정리** — `v0.8.23` 태그가 가리키는 커밋까지만 `main`에 반영합니다. 별도 문서 커밋으로 README와 설치 안내의 v0.8.9 다운로드 링크를 교체하고, [정식 릴리스](https://github.com/youlsaion/SANJO-1/releases/tag/v0.8.23)의 펌웨어와 체크섬을 대조합니다. 기존 태그는 유지합니다.
-2. **개발판 공유** — 안정판 문서 수정과 로컬 변경을 대조한 뒤 v0.9.6을 `develop`에 푸시합니다. 새 기능과 테스트는 `develop`에서 관리하고 큰 실험은 필요할 때만 `feature/*`로 분리합니다.
-3. **실기 기준 녹음** — v0.8.23의 설정과 복구용 패키지를 확보합니다. 실기 교체를 승인받은 뒤 v0.9.6을 설치해 같은 MASTER와 녹음 조건으로 아홉 작품의 USB 출력과 CPU 부하를 기록합니다.
-
-**EN** · First bring `main` up to the existing v0.8.23 tag, correct stale download links separately and verify the release checksum. Keep the tag intact. Reconcile the documentation and push v0.9.6 to `develop`. Preserve settings and a recovery package, then obtain approval before replacing the stable firmware for matched USB and CPU measurements across all nine pieces.
+**EN** · The published stable release is v0.8.23. RC1A is an interim test build ahead of RC2. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
@@ -76,7 +73,13 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 **EN** · Browser controls and host tests passed. The bilingual site, manual and packaging checks are staged on develop. Public deployment, the tagged CI run and hardware validation remain separate. No web installer is exposed.
 
 
-## v1.0.0-rc2 · 출시 전 검사 · Release checks
+## v1.0.0-RC1A · 아홉 풍경과 연주 · Nine scenes and arrangements
+
+[아홉 작품과 테스트 순서](docs/RC1A.md)를 기준으로 실제 FM-1에서 저장 설정과 새 기본값을 비교합니다. 특히 강산의 템포, 궁·월하의 관악기, 해무의 출력, 서울의 구간별 음량을 먼저 확인합니다. 결과를 기록하기 전에는 아래 실기 항목을 완료로 표시하지 않습니다.
+
+**EN** · Compare saved and factory settings on FM-1. Prioritize River tempo, Palace and Moon wind levels, Sea output integrity and Seoul dynamics. Keep RC2 hardware checks open until measured.
+
+## v1.0.0-RC2 · 출시 전 검사 · Release checks
 
 아래 항목은 출시 후보에서 다시 확인합니다. PC 결과와 실기 결과를 구분하고 빌드 식별자, 설정, 측정 조건, 재현 방법을 함께 기록합니다.
 

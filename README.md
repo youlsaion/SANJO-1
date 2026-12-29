@@ -3,9 +3,19 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1 · 출시 후보판 · Release candidate
+## v1.0.0-RC1A · 실기 테스트판 · Hardware test build
 
-아홉 작품을 브라우저에서 직접 연주할 수 있는 [웹 데모 빌드 안내](BUILDING.md)와 [한영 빠른 안내](docs/GUIDE.md)를 준비했습니다. 에뮬레이터에서 검증한 후보판입니다. 설치 전 필요한 설정을 저장하세요.
+아홉 풍경을 새로 그렸습니다. 강산은 66 BPM으로 느려지고, 악기들이 약 5분 동안 독주와 합주를 오갑니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1A.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. 실기 검증은 남아 있습니다.
+
+**EN** · Nine new landscapes, a slower River at 66 BPM and evolving five-minute arrangements. Hardware testing is pending. Review the checklist and recovery guide and save wanted settings before installing.
+
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1A.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1A.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1A.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+
+![아홉 작품 · Nine scenes](docs/img/rc1a/Web.png)
+
+## v1.0.0-RC1 · 이전 후보판 · Previous candidate
+
+아홉 작품을 브라우저에서 직접 연주할 수 있는 [웹 데모 빌드 안내](BUILDING.md)와 [한영 빠른 안내](docs/SANJO-1-1.0.0-RC1.pdf)를 준비했습니다. 에뮬레이터에서 검증한 후보판입니다. 설치 전 필요한 설정을 저장하세요.
 
 **EN** · Build the browser demo to play all nine scenes. This candidate was tested in emulation only. Save wanted settings before installing.
 

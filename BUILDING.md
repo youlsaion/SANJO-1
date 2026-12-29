@@ -55,15 +55,15 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
-## 개발 빌드 · SANJO-1 v1.0.0-RC1 release candidate
+## 개발 빌드 · SANJO-1 v1.0.0-RC1A release candidate
 
-**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v1.0.0-RC1 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
+**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v1.0.0-RC1A 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
 
 **EN** · With a recursive checkout, the compiler and SDK above, run on Linux with LF endings. These tests simulate OTA and the loader without writing to a device.
 
 ```
-sh build.sh --release 1.0.0-RC1
-SANJO_PACKAGE=app/build/sanjo-1.0.0-RC1.fwsc sh tests/run_tests.sh
+sh build.sh --release 1.0.0-RC1A
+SANJO_PACKAGE=app/build/sanjo-1.0.0-RC1A.fwsc sh tests/run_tests.sh
 ```
 
 정식판 v0.8.23 태그에서 아홉 작품의 WAV를 다시 만들려면 Linux에서 NumPy를 설치한 뒤 아래 명령을 실행하세요. 각 90초의 스테레오 파일, 20초씩 연결한 3분 미리 듣기와 ZIP이 `build/v089/`에 생깁니다. 작품 간 상대 음량을 유지합니다.
@@ -110,9 +110,9 @@ help cards, the screen reader, an AMB-1 0.9 project carried over), with audio an
 
 **EN** · Record important settings and tap SAVE before updating. Holding SAVE for 1.5 seconds resets the current piece. v0.8.9 migrates Seoul and, where present, Bamboo from formats 9 and 10. It saves all 16 pieces in format 11, which older firmware cannot read.
 
-실기에는 정상 부팅을 확인한 정식판 v0.8.23을 권장합니다. 개발판 v1.0.0-RC1은 PC에서만 검증했습니다.
+실기에는 정상 부팅을 확인한 정식판 v0.8.23을 권장합니다. 개발판 v1.0.0-RC1A은 PC에서만 검증했습니다.
 
-**EN** · Stable v0.8.23 was installed and booted on the FM-1. Development v1.0.0-RC1 has only been tested on PC.
+**EN** · Stable v0.8.23 was installed and booted on the FM-1. Development v1.0.0-RC1A has only been tested on PC.
 
 **한국어** · 아래 명령은 기기에 실제로 씁니다. `pip3 install mido python-rtmidi`로 의존성을 설치하고 빌드한 파일 이름을 확인하세요. 버전 빌드는 `app/build/sanjo-0.8.23.fwsc`처럼 버전이 붙은 파일 경로를 사용합니다. 업데이트 모드 진입은 OCT−와 OCT+를 5초간 함께 누릅니다.
 
@@ -129,14 +129,14 @@ python3 base/tools/fm1_install.py --info
 longer starts but reaches the chip's update mode (4C4A:8057 on USB), `base/bsp/tools/fm1_rescue.sh` puts stock
 firmware back from a Mac.
 
-## v1.0.0-RC1 · 사이트와 패키지 · Site and package
+## v1.0.0-RC1A · 사이트와 패키지 · Site and package
 
 저장소 루트에서 서브모듈을 준비하고 아래 검사를 실행합니다. FM-1 식별자는 FM-1_531010000이며 지원 플래시는 856014와 B36014입니다. USB 식별자에는 RC 접미사가 없으므로 설정 화면의 버전과 배포 파일의 SHA-256을 확인합니다.
 
 **EN** · Initialize submodules and run the check from the project root. The USB identity above omits the RC suffix. Verify the SETUP version and the package digest as well as the two supported flash IDs.
 
 ```sh
-python3 tools/verify_release.py firmware/sanjo-1.0.0-RC1.fwsc 1.0.0-RC1
+python3 tools/verify_release.py firmware/sanjo-1.0.0-RC1A.fwsc 1.0.0-RC1A
 ```
 
 [안내서 원본](docs/GUIDE.md)을 바꾸면 ReportLab과 한글 글꼴 두 개로 PDF를 다시 생성합니다. 사이트는 Emscripten, Node.js와 기본 웹 빌드 환경이 필요합니다. 아래 예시에서 글꼴 경로를 환경에 맞추고 로컬 주소를 엽니다. HTTPS 또는 localhost에서만 웹 오디오를 사용합니다.
@@ -145,13 +145,17 @@ python3 tools/verify_release.py firmware/sanjo-1.0.0-RC1.fwsc 1.0.0-RC1
 
 ```sh
 python3 tools/manual_pdf.py /path/to/regular.ttf /path/to/bold.ttf
-sh tools/publish_pages.sh 1.0.0-RC1
+sh tools/publish_pages.sh 1.0.0-RC1A
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages
 ```
 
 기본 실행은 로컬에서 끝납니다. 두 번째 인자에 `--publish`를 붙이면 gh-pages의 파일을 교체하고 푸시합니다. 웹 설치기는 포함하지 않습니다. 릴리스 워크플로는 vX.Y.Z 또는 vX.Y.Z-RC1 형식의 태그에서 패키지를 검사하고 출처 검증 후 공개합니다. develop 푸시는 릴리스를 만들지 않습니다.
 
 **EN** · The script stages locally by default. Only an explicit second argument of `--publish` replaces the gh-pages content and pushes it. No browser installer is included. Version tags trigger package and provenance checks before publication. Pushing develop creates no release.
+
+[RC1A 실기 점검표](docs/RC1A.md)에 빌드 번호와 검증 범위를 기록했습니다. 아래 RC1 결과는 이전 빌드의 기록입니다.
+
+**EN** · The [RC1A test sheet](docs/RC1A.md) identifies the current package and checks. The RC1 results below are historical.
 
 <a id="rc1-checks"></a>
 

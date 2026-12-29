@@ -11,7 +11,7 @@ static struct {
     int variant, stretch;
     int memory[3], heard, reply, long_call;
     uint32_t frames;
-    int curve, arc;
+    int curve, arc, section;
     int weather, chime_reply;
     float base_hand;
     unsigned phrase;
@@ -46,7 +46,7 @@ static void take_begin(void)
     take.strength = take.active ? par[P_EVOLVE] : 0;
     take.intro = take.space = 0;
     take.hand = 1;
-    take.frames = take.arc = 0;
+    take.frames = take.arc = take.section = 0;
     take.weather = take.chime_reply = 0;
     take.variant = take.stretch = 0;
     take.phrase = ~0u;
@@ -95,6 +95,18 @@ static void take_phrase(unsigned phrase)
     /* Presets may reset the synth several times before the first audible tick. */
     if (take.phrase == ~0u) previous_intro[en_index(score)] = (uint8_t)(take.intro + 1);
     take.phrase = phrase;
+    /* Latch changes only between phrases. Offset the four boundaries
+     * without consuming the melodic random stream. River keeps the
+     * auditioned minute marks. Never cut a roll or a wind note short. */
+    int sec = (int)(take.frames / (uint32_t)EN_SR);
+    int part = 0;
+    for (int j=1;j<=4;++j) {
+        int offset = score == EN_RIVER ? 0 : ((take.character*7 + take.curve*11 + j*13) % 21)-10;
+        if (sec >= 60*j + offset) part = j;
+    }
+    if (score != EN_RIVER && (take.curve & 1) && (part == 1 || part == 2)
+        && score != EN_RAIN && score != EN_SEOUL) part = 3-part;
+    take.section = part;
     int old = take.variant;
     take.variant = choose(100) < take.strength + take.arc ? 1 + choose(3) : 0;
     if (old && take.variant == old) take.variant = 1 + old % 3;

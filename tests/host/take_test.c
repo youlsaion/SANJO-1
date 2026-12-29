@@ -33,11 +33,21 @@ int main(void)
             last = take.intro;
             intros |= 1 << last;
             curves |= 1 << take.curve;
-            for (int i=0; i<1024; ++i) {
+            unsigned sections=0;
+            for (int i=0; i<2048; ++i) {
+                /* Advance the musical clock through five sections without
+                 * rendering 96 hours. Include edits and the cycle boundary. */
+                if (i < 1800 && !(i % 360))
+                    take.frames = (uint32_t)(30 + 60*(i/360))*44100u;
                 if (i == 280) pool_set(0x801u | 4u);
                 if (i == 440) temple_next();
-                if (i == 850) take.frames = 300u * 44100u;
+                if (i == 1800) take.frames = 300u * 44100u;
                 temple_tick();
+                assert(take.section >= 0 && take.section < 5);
+                sections |= 1u << take.section;
+                if (id == EN_RIVER && temple.pos)
+                    assert(temple.river_row >= 0 && temple.river_row < 12 &&
+                           temple.river_row != temple.river_prev && temple.pos < 8);
                 assert(temple.wait >= 0 && temple.wait < 160);
                 assert(temple.pos >= 0 && temple.pos <= 13);
                 assert(temple.row >= 0 && temple.row < 4);
@@ -49,6 +59,7 @@ int main(void)
                 }
             }
             assert(temple.phrase && take.frames < 300u * 44100u);
+            assert(sections == 31);
         }
         assert(intros == 15 && curves == 15);
         en_set(P_EVOLVE,0);
@@ -56,6 +67,6 @@ int main(void)
         drain();
         assert(!take.active && !take.intro && !take.space && take.hand==1);
     }
-    puts("9 pieces x 128 seeds x 1024 ticks: modes, pools, phrase edits, intro history and form wrap OK");
+    puts("9 pieces x 128 seeds x 2048 ticks: modes, pools, phrase edits, intro history and form wrap OK");
     return 0;
 }

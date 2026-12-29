@@ -29,65 +29,7 @@ static void sanjo_seal(void)
             if (rows[y] & (64 >> x)) cv_rect(12+2*x,11+2*y,2,2,K_TEXT);
 }
 
-static void moon_hills(void)
-{
-    /* Broken ridgelines, with each successive wash closer to the viewer. */
-    static const uint8_t ridge[3][25] = {
-        {67,60,65,56,55,60,53,56,49,41,36,45,49,57,52,55,61,53,47,56,50,43,39,33,40},
-        {53,56,61,57,64,69,65,68,61,64,58,54,56,62,64,70,68,65,62,65,59,53,58,53,45},
-        {59,65,68,71,74,76,77,79,82,83,85,86,87,88,85,83,81,79,76,76,72,69,63,60,56}
-    };
-    static const uint16_t wash[] = {RGB(90,126,136),RGB(44,83,97),RGB(12,40,55)};
-    for (int y=0; y<84; ++y)
-        cv_rect(0,y,240,1,mix(RGB(13,32,49),RGB(165,185,172),y*y/405));
-    disc(191,32,17,RGB(255,197,113));
-    cv_rect(164,36,38,1,RGB(244,199,134));
-    cv_rect(185,40,41,1,RGB(219,185,143));
-    for (int x=0; x<240; ++x) {
-        int k=x/10, q=x%10;
-        for (int r=0; r<3; ++r) {
-            int y=(ridge[r][k]*(10-q)+ridge[r][k+1]*q)/10;
-            y += ((x*17+x*x*3+r*7)%13)/5-1;
-            if (y<84) cv_rect(x,y,1,84-y,wash[r]);
-            if (r<2) {
-                int fog = (r ? 74 : 62) + (x%47)/22;
-                if (y<fog) cv_rect(x,fog,1,84-fog,mix(wash[r],RGB(166,192,184),3));
-            }
-        }
-    }
-    /* Curved eaves above a lantern-lit pavilion. */
-    uint16_t ink=RGB(6,25,36);
-    for (int x=-21; x<=21; ++x) {
-        int u=x<0?-x:x;
-        int y=46+(u<6?0:u<15?u-5:10-(u-15)*(u-15)/8);
-        cv_rect(44+x,y,1,u<15?60-y:4,ink);
-    }
-    cv_rect(36,45,17,2,ink);
-    cv_rect(33,59,24,2,ink);
-    cv_rect(34,61,21,12,RGB(102,64,43));
-    for (int i=0; i<4; ++i) {
-        cv_rect(35+5*i,62,3,6,RGB(250,184,92));
-        cv_rect(33+5*i,60,2,14,ink);
-    }
-    cv_rect(54,60,2,14,ink);
-    cv_rect(29,70,31,4,ink);
-    /* Pines on the near bank. */
-    for (int t=0; t<8; ++t) {
-        int x=190+t*7, h=9+(t*7)%13, y=76-t*2-h;
-        cv_rect(x,y,1,h+2,ink);
-        for (int i=0; i<3; ++i) {
-            int w=2+i+(t&1);
-            cv_round(x-w,y+3*i,2*w+1,4,2,ink);
-        }
-    }
-    for (int y=84; y<140; ++y) {
-        int d=y-84;
-        cv_rect(0,y,240,1,mix(RGB(64,110,124),K_BG,d/4));
-        if (d%3!=1) cv_rect(174+(d*7)%17,y,23-d/3,1,mix(K_ACC,K_BG,6+d/6));
-        if (d%4==0) cv_rect(36+d%7,y,14,1,mix(K_ACC,K_BG,9+d/8));
-    }
-}
-
+#include "artwork.h"
 #include "views.h"
 
 #include "performance.h"
