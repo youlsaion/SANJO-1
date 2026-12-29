@@ -13,7 +13,8 @@ FIELDS = ["시김새 Sigimsae", "여백 Yeobaek", "바람 Baram", "풍경 Chime"
 
 
 def scene_folder(version):
-    return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else 'rc1a')
+    return ROOT / 'docs/img' / ('rc1' if version == '1.0.0-RC1' else
+                                'rc1d' if version == '1.0.0-RC1D' else 'rc1a')
 
 
 def logo():

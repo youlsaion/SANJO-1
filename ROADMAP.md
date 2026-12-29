@@ -12,10 +12,11 @@
 | [v0.9.0~v0.9.6](docs/TAKES.md) | 즉흥 변주, NEW TAKE, Evolve 구현. PC에서 1시간 TOUR와 1,152개 작품·시드 조합 검사 완료 | Variation features implemented. One simulated hour and 1,152 piece/seed combinations tested |
 | v0.9.9 | main에 반영한 기준 커밋 c2f99d1 | Baseline on main at c2f99d1 |
 | [v1.0.0-RC1A](docs/RC1A.md) | develop에서 실기 검증 준비 | Hardware test build on develop |
+| [RC1B–RC1D](docs/RC1D.md) | 음량·순회·장시간 편성·풍경·취침 구현과 PC 검사 완료. 실기 검증 대기 | PC tests complete. FM-1 checks pending |
 
-정식 배포판은 v0.8.23입니다. RC1A는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
+정식 배포판은 v0.8.23입니다. RC1D는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
 
-**EN** · The published stable release is v0.8.23. RC1A is an interim test build ahead of RC2. The stable tag and main remain unchanged.
+**EN** · The published stable release is v0.8.23. RC1D is an interim test build ahead of RC2. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
@@ -87,15 +88,15 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 
 ## v1.0.0-RC1C · 장시간 연주와 순회 · Long listening
 
-약 5분 단위의 편성과 최근 악구를 기억해 긴 연주의 반복을 줄입니다. 자동 순회는 잔향과 자연음으로 두 곡을 연결하고 수동 이동은 빠르게 유지합니다. 합성 엔진은 하나만 실행합니다.
+약 5분 단위의 편성과 최근 악구를 기억해 긴 연주의 반복을 줄입니다. 자동 순회는 6초 감쇠와 4초 상승 동안 잔향과 자연음으로 두 곡을 연결하고 수동 이동은 빠르게 유지합니다. 합성 엔진은 하나만 실행합니다.
 
-**EN** · Retain recent arrangements and phrases across five-minute cycles. Join automatic transitions with ambience and tails from one engine. Keep manual transitions short.
+**EN** · Retain recent arrangements and phrases across five-minute cycles. Use a six-second fade out and four-second fade in for automatic transitions with ambience and tails from one engine. Keep manual transitions short.
 
 ## v1.0.0-RC1D · 풍경과 취침 · Motion and sleep
 
-아홉 풍경에 작은 움직임을 더하고 취침 시간을 15·30·60·90·120분 중 선택합니다. 마지막 30초에 출력을 줄이고 연주를 멈춘 뒤 화면을 어둡게 합니다. PLAY로 복귀합니다.
+아홉 풍경에 작은 움직임을 더하고 SEL + K4로 취침 시간을 15·30·60·90·120분 중 선택합니다. 마지막 30초에 출력을 줄이고 연주를 멈춘 뒤 화면을 어둡게 합니다. PLAY로 복귀합니다.
 
-**EN** · Add subtle motion to all nine scenes and a 15/30/60/90/120-minute sleep timer. Fade the final 30 seconds, stop and dim. Press PLAY to resume.
+**EN** · Add subtle motion to all nine scenes and a 15/30/60/90/120-minute sleep timer on SEL + K4. Fade the final 30 seconds, stop and dim. Press PLAY to resume.
 
 ## v1.0.0-RC2 · 출시 전 검사 · Release checks
 

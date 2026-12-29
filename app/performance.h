@@ -101,8 +101,9 @@ static void instrument(int kind, int voice, int light)
 static void performance(uint32_t h)
 {
     uint32_t now=plat_ms();
-    unsigned beat=en_playing && !en_frozen && (proj.piece==EN_RAIN || proj.piece==EN_SNOW ||
-                  proj.piece==EN_SEA || proj.piece==EN_SEOUL) ? en_bars : 0;
+    static unsigned phase;
+    if (en_playing && !en_frozen && !ui.dimmed) phase = now / 400u;
+    unsigned beat = phase;
     int msg=now<ui.msg_until;
     /* Moon is a solo string piece. The pluck replaces Sanmun's gong clock. */
     unsigned age=(now-ui.hit_ms)/100u;

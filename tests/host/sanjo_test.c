@@ -696,6 +696,20 @@ int main(void)
     assert(!stereo[0] && !stereo[1]);
     for (int i=0;i<882;i++) stereo_out(stereo,.1f,.2f);
     assert(stereo[0]>0 && stereo[1]>stereo[0] && !fault_hold);
+    en_init();
+    en_play(1);
+    en_sleep(120);
+    drain();
+    assert(sleep_frames == 317520000u);
+    sleep_frames = SLEEP_FADE/2 + 2;
+    en_render(stereo,1,4096);
+    assert(sleep_amp > .49f && sleep_amp < .51f);
+    sleep_frames = 1;
+    en_render(stereo,1,4096);
+    assert(en_asleep && !en_playing && !stereo[0] && !stereo[1]);
+    en_play(1);
+    en_render(stereo,1,4096);
+    assert(!en_asleep && en_playing && sleep_amp > 0 && sleep_amp < .01f);
     puts("sanjo: 36 ensembles, 4 modes x 12 roots, edited pools, cadences, low voices, tuning and sigimsae ok");
     return 0;
 }

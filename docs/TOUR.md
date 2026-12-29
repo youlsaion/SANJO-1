@@ -1,4 +1,10 @@
-# v0.9.8–0.9.9 · 전환과 투어 · Transitions and tours
+# 자동 순회 · TOUR
+
+RC1C부터 자동 전환에 6초 감쇠와 4초 상승을 적용합니다. 자연음과 잔향은 이어집니다. 아래는 이전 버전의 기록입니다. [최신 사용법](GUIDE.md)과 [검사 기록](RC1D.md)을 참고하세요.
+
+**EN** · Since RC1C, automatic changes fade out over six seconds and in over four while ambience and effects continue. The notes below are historical. See the current guide and test report above.
+
+## v0.9.8–0.9.9 · 전환과 투어 · Transitions and tours
 
 [v0.9.9 개발판](../firmware/sanjo-0.9.9.fwsc)과 [SHA-256](../firmware/sanjo-0.9.9.fwsc.sha256)은 FM-1용입니다. 빌드 번호는 `CC237C18`, 설치 ID는 `FM-1_531000909`입니다. 설치 전 [사용 설명서](MANUAL.md)를 읽고 필요한 설정을 저장하세요.
 

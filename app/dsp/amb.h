@@ -80,7 +80,8 @@ enum { TOUR_CANCEL, TOUR_ARM, TOUR_FORCE };
 void en_tour_bridge(void);
 void en_bridge(void);                         /* before a live preset or take change */
 void en_tour(int request);
-extern volatile uint8_t en_tour_done;
+extern volatile uint8_t en_tour_done, en_asleep;
+void en_sleep(int minutes);
 void en_freeze(int on);
 void en_seed(uint32_t s);                      /* stir some entropy into the generators */
 void en_panic(void);                           /* everything quiet, now */

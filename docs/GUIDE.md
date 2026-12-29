@@ -1,4 +1,4 @@
-# SANJO-1 · v1.0.0-RC1A
+# SANJO-1 · v1.0.0-RC1D
 
 ## 첫 연주 · First performance
 
@@ -64,14 +64,19 @@ HOME에서 GLO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 잎새 바�
 **EN** · Start a new interpretation with the current settings. EDIT requests a phrase at the next bar. REC freezes or releases the flow. Take numbers do not identify recordings.
 
 ### SEL + PLAY / TOUR
-순회를 켜거나 끕니다. 곡마다 약 5~10분을 듣습니다. 정지하거나 흐름을 고정한 동안은 제외합니다. SEL을 누르고 K1으로 순서대로, 무작위, 한 곡 반복을 고릅니다.
+자동 전환은 앞곡 6초, 다음 곡 4초입니다. 곡마다 약 5~10분을 듣습니다. 정지하거나 흐름을 고정한 동안은 제외합니다. SEL을 누르고 K1으로 순서대로, 무작위, 한 곡 반복을 고릅니다.
 
-**EN** · Toggle TOUR. Each stop lasts about 5–10 minutes of active playback, excluding pauses and freezes. Hold SEL and turn K1 for ORDER, SHUFFLE or SINGLE.
+**EN** · Toggle TOUR with a 6-second fade out and a 4-second fade in. Each stop lasts about 5–10 minutes of active playback, excluding pauses and freezes. Hold SEL and turn K1 for ORDER, SHUFFLE or SINGLE.
 
 ### SEL + K2 / K3
 K2로 변주량을 조절합니다. 0보다 높인 뒤 SEL + EDIT로 새 연주를 시작해 약 5분간의 변화를 들어 보세요. K3는 5분 동안 조작이 없을 때 화면을 어둡게 하는 기능입니다. SAVE를 짧게 눌러 순서와 화면 설정을 저장합니다. 다시 켜면 순회는 꺼집니다.
 
 **EN** · Set Evolve above zero with K2, then press SEL + EDIT to hear the five-minute form. K3 enables dimming after five idle minutes. Tap SAVE to store order and dimming. TOUR starts off after a reboot.
+
+### SEL + K4 / SLEEP
+SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지·고정 중에도 시간이 흐릅니다. 마지막 30초 동안 소리가 줄고 연주와 순회가 멈추며 화면이 어두워집니다. PLAY로 다시 시작합니다. 타이머는 저장되지 않습니다.
+
+**EN** · Hold SEL and turn K4 for 15, 30, 60, 90 or 120 minutes, or OFF. The timer runs through pause and freeze, fades the final 30 seconds, stops playback and TOUR, and dims the screen. Press PLAY to resume. The timer is not saved.
 
 ## 연결과 보관 · Connections and storage
 
@@ -98,7 +103,7 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
 ## 설치와 복구 · Installation and recovery
 
 ### 01 / 확인 · Check
-RC1A는 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
+RC1D는 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
 
 **EN** · Emulator-tested FM-1 candidate. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
 
@@ -106,11 +111,11 @@ RC1A는 에뮬레이터로 검증한 FM-1 전용 후보판입니다. 필요한 �
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1A을 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1D를 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1A. USB identity alone cannot identify the suffix.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1D. USB identity alone cannot identify the suffix.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1A.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1D.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

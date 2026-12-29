@@ -28,6 +28,8 @@ int app_expect(const char *what, int *got)
         g = remembered_piece == proj.piece;
     else if (!strcmp(what, "order"))
         g = proj.order;
+    else if (!strcmp(what, "sleep"))
+        g = ui.sleep;
     else if (!strcmp(what, "dimmed"))
         g = ui.dimmed;
     else if (!strcmp(what, "tour_ms"))

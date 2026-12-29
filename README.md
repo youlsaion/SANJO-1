@@ -3,15 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1A · 실기 테스트판 · Hardware test build
+## v1.0.0-RC1D · 실기 테스트판 · Hardware test build
 
-아홉 풍경을 새로 그렸습니다. 강산은 66 BPM으로 느려지고, 악기들이 약 5분 동안 독주와 합주를 오갑니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1A.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. 실기 검증은 남아 있습니다.
+곡별 음량을 조정하고, 긴 연주의 편성과 자동 순회 전환을 다듬었습니다. 아홉 풍경이 움직이며 SEL + K4로 취침 시간을 설정합니다. 기기에 쓰기 전에 [실기 점검표](docs/RC1D.md)와 [설치·복구 절차](docs/GUIDE.md)를 읽고 필요한 설정을 저장하세요. 실기 검증은 남아 있습니다.
 
-**EN** · Nine new landscapes, a slower River at 66 BPM and evolving five-minute arrangements. Hardware testing is pending. Review the checklist and recovery guide and save wanted settings before installing.
+**EN** · Adjusted levels, evolving arrangements, smoother tours and subtle motion in all nine scenes. Hold SEL and turn K4 for sleep. Hardware testing is pending. Review the checklist and recovery guide and save wanted settings before installing.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1A.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1A.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1A.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1D.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1D.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1D.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
-![아홉 작품 · Nine scenes](docs/img/rc1a/Web.png)
+![아홉 작품 · Nine scenes](docs/img/rc1d/Web.png)
 
 ## v1.0.0-RC1 · 이전 후보판 · Previous candidate
 
@@ -102,6 +102,7 @@ The comparison joins seconds 15–45 of each render at matched RMS levels. All f
 | SEL + PLAY | Toggle the 5–10 minute per-piece tour. A two-second tip shows how to skip pieces on entry. | 곡당 5~10분 자동 투어 켜기·끄기. 시작할 때 곡 이동 안내가 2초간 표시됩니다. |
 | SEL + EDIT · v0.9.6 | Start a new take | 현재 곡 새 연주 |
 | SEL + K1 · v0.9.9 | Select ORDER, SHUFFLE or SINGLE | 투어 순서 선택 |
+| SEL + K4 · RC1D | Sleep timer, OFF or 15/30/60/90/120 min | 취침 시간 선택, 마지막 30초 감쇠 |
 | SEL + K3 · v0.9.9 | Toggle dimming after five idle minutes | 5분 후 화면 어둡게 하기 |
 | SEL + K2 · v0.9.6 | Adjust Evolve from 0 to 100 | 변주 강도 조절 |
 | OCT− / OCT+ | Previous / next piece. Tap or hold for 0.9 s to move once. | 이전 곡 / 다음 곡. 짧게 누르거나 0.9초간 누르면 한 곡만 이동합니다. |

@@ -83,7 +83,7 @@ static struct {
     uint8_t tour;
     uint16_t visited;
     uint32_t shuffle_rng, idle_since;
-    uint8_t dimmed, low_warned;
+    uint8_t dimmed, low_warned, sleep;
     uint16_t take_number;
     uint32_t attack, hit_ms, voice;
     uint8_t full;
@@ -634,6 +634,18 @@ static void input(void)
                 continue;                     /* wake without blind edits */
             }
             title_skip();
+            if (i == 3 && (btn & (1u << B_SEL))) {
+                static const uint8_t minutes[] = {0,15,30,60,90,120};
+                static const char *const labels[] = {"OFF","15 MIN","30 MIN","60 MIN","90 MIN","120 MIN"};
+                int v = ui.sleep + e;
+                ui.sleep = (uint8_t)(v < 0 ? 0 : v > 5 ? 5 : v);
+                ui.btn_used |= 1u << B_SEL;
+                ui.help = 0;
+                en_sleep(minutes[ui.sleep]);
+                say("SLEEP", labels[ui.sleep]);
+                ui.act_t = ui.turn_t = plat_ms();
+                continue;
+            }
             if (i == 1 && (btn & (1u << B_SEL)) && temple_mode()) {
                 char value[8];
                 ui.btn_used |= 1u << B_SEL;
@@ -1069,7 +1081,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     switch (b) {
     case B_SEL:
         L("GLO: TIMBRE / 2X NATURE"); L("SEL+PLAY: TOUR 5-10 MIN");
-        L("SEL+K1: ORDER / K3: DIM"); L("SEL+EDIT: NEW TAKE"); break;
+        L("SEL+K1 ORDER / K3 DIM"); L("SEL+K4 SLEEP / EDIT TAKE"); break;
     case B_HOME:
         if (temple_mode()) {
             L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
@@ -1843,6 +1855,10 @@ void ui_init(void)
 void ui_frame(void)
 {
     input();
+    if (en_asleep) {
+        ui.sleep = ui.tour = ui.visited = 0;
+        ui.tour_ms = 0;
+    }
     tour_update();
     autosave();
     uint32_t now = plat_ms();
@@ -1856,7 +1872,7 @@ void ui_frame(void)
         ui.idle_since = now;
         warn("BATTERY LOW", "CONNECT USB");
     }
-    int dim = proj.dim && now - ui.idle_since >= 300000u;
+    int dim = en_asleep || (proj.dim && now - ui.idle_since >= 300000u);
     if (dim != ui.dimmed) {
         ui.dimmed = (uint8_t)dim;
         memset(ui.sig, 0, sizeof ui.sig);

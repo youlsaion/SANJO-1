@@ -306,11 +306,14 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SCORE, C_TOUR };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SCORE, C_TOUR, C_SLEEP };
 static int score;
 static int tour_request;
 static uint32_t tail_frames;
-volatile uint8_t en_tour_done;
+volatile uint8_t en_tour_done, en_asleep;
+static uint32_t sleep_frames;
+static float sleep_amp;
+#define SLEEP_FADE (30u * 44100u)
 #define TAIL_FRAMES (6u * EN_SR)
 #define ARRIVAL_FRAMES (4u * EN_SR)
 static uint32_t arrival_frames;
@@ -341,6 +344,7 @@ static void post(uint32_t c, int a, int b)
 void en_set(int p, int v) { post(C_SET, p, v); }
 void en_score(int piece) { post(C_SCORE, piece, 0); }
 void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
+void en_sleep(int minutes) { post(C_SLEEP, minutes, 0); }
 void en_play(int on) { post(C_PLAY, on, 0); }
 void en_next(void) { post(C_NEXT, 0, 0); }
 void en_tour(int request) { post(C_TOUR, request, 0); }
@@ -1505,6 +1509,8 @@ void en_init(void)
     arrival_frames = automatic_bridge = 0;
     fade_out = fade_in = carry_air = 0;
     colour_phase = colour = 0;
+    sleep_frames = en_asleep = 0;
+    sleep_amp = 1;
     piece_trim = 1;
     fault_hold = output_faults = 0;
     score = 0;
@@ -1579,6 +1585,7 @@ static void play_start(int from_top)
             loop_pos[i] = 0;
     }
     pulse_left = 0.0f;
+    en_asleep = 0;
     en_playing = 1;
     pad_gate = 1.0f;
     if (sanmun() && from_top)
@@ -1634,6 +1641,10 @@ static void drain(void)
             break;
         case C_SCORE: score = a; break;
         case C_POOL: pool_set((uint32_t)b & 0xFFFu); break;
+        case C_SLEEP:
+            sleep_frames = a <= 120 ? (unsigned)a * 60u * 44100u : 0;
+            en_asleep = 0;
+            break;
         case C_PLAY:
             if (a && !en_playing)
                 play_start(1);
@@ -2229,7 +2240,22 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             }
             if (!sanmun()) level *= 1.0f - smooth01((float)tail_frames / TAIL_FRAMES);
         }
-        render_chunk(out, k, level);
+        /* Count audio time even during pause/freeze. Fade the field and FX too. */
+        if (sleep_frames) {
+            sleep_frames = sleep_frames > k ? sleep_frames - k : 0;
+            if (!sleep_frames) {
+                play_stop();
+                en_frozen = 0;
+                tour_request = tail_frames = arrival_frames = en_tour_done = 0;
+                en_asleep = 1;
+            }
+        }
+        float target = en_asleep ? 0 : sleep_frames && sleep_frames < SLEEP_FADE
+                     ? smooth01((float)sleep_frames / SLEEP_FADE) : 1;
+        /* Cancelling a fade or waking must not jump to full gain. */
+        sleep_amp += (float)k / 4410.0f;
+        if (sleep_amp > target) sleep_amp = target;
+        render_chunk(out, k, level * sleep_amp);
         if (arrival_frames && en_playing && !en_frozen)
             arrival_frames = arrival_frames > k ? arrival_frames - k : 0;
         drums_wait_step((int32_t)k);

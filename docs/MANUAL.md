@@ -1,8 +1,15 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1A는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1A.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC1D는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1D.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1A guide or PDF above. The timed listening table documents an earlier recording. Sea now defaults to saenghwang.
+**EN** · Start with the RC1D guide or PDF above. The timed listening table documents an earlier recording. Sea now defaults to saenghwang.
+
+## SEL + K4 / SLEEP
+SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지·고정 중에도 시간이 흐릅니다. 마지막 30초 동안 소리가 줄고 연주와 순회가 멈추며 화면이 어두워집니다. PLAY로 다시 시작합니다. 타이머는 저장되지 않습니다.
+
+**EN** · Hold SEL and turn K4 for 15, 30, 60, 90 or 120 minutes, or OFF. The timer runs through pause and freeze, fades the final 30 seconds, stops playback and TOUR, and dims the screen. Press PLAY to resume. The timer is not saved.
+
+## 이전 설정 · Existing settings
 
 [RC1A 실기 점검표](RC1A.md)에서 이전 설정이 유지되는 조건을 확인하세요. 강산의 새 기본 템포는 66 BPM이며 궁과 월하의 기본 관악기 음량은 각각 26과 24입니다.
 
@@ -121,9 +128,9 @@ SETUP에서 SELECT를 오른쪽으로 한 칸 더 돌리면 SANJO-1 표지가 �
 
 **EN** · Turn SELECT one step right from SETUP to keep the SANJO-1 cover on screen. Only this page shows the champagne-gold I-ON SIDE-B logo at the lower right. Playback and tours continue. K1–K4 cannot change settings while the cover is visible. Turn SELECT one step left for SETUP or press HOME for the performance screen.
 
-SEL을 누른 채 PLAY를 짧게 누르면 현재 곡부터 투어가 시작됩니다. 정지 상태라면 연주도 시작합니다. HOME에는 현재 곡의 투어 경과 시간이 표시됩니다. 5분이 지나면 다음 악구 끝에서 2초간 소리를 줄인 뒤 OCT+ 방향으로 넘어갑니다. 악구가 끝나지 않아도 9분 58초에 감쇠를 시작합니다. 서울 다음에는 산문으로 돌아옵니다. PRESETS나 OCT−, OCT+로 직접 이동하면 시간을 처음부터 셉니다.
+SEL을 누른 채 PLAY를 짧게 누르면 현재 곡부터 투어가 시작됩니다. 정지 상태라면 연주도 시작합니다. HOME에는 현재 곡의 투어 경과 시간이 표시됩니다. 5분이 지나면 다음 악구 끝에서 6초간 소리를 줄인 뒤 다음 곡을 4초간 키우며 OCT+ 방향으로 넘어갑니다. 악구가 끝나지 않아도 9분 54초에 감쇠를 시작합니다. 서울 다음에는 산문으로 돌아옵니다. PRESETS나 OCT−, OCT+로 직접 이동하면 시간을 처음부터 셉니다.
 
-**EN** · Hold SEL and tap PLAY to start touring from the current piece, starting playback if stopped. HOME shows elapsed tour time for this piece. After five minutes, the next phrase ending triggers a two-second fade, starting no later than 9:58. The tour advances in the OCT+ direction, wrapping from Seoul to Sanmun. PRESETS or either OCT button resets the timer.
+**EN** · Hold SEL and tap PLAY to start touring from the current piece, starting playback if stopped. HOME shows elapsed tour time for this piece. After five minutes, the next phrase ending triggers a six-second fade out starting by 9:54, followed by a four-second fade in. The tour advances in the OCT+ direction, wrapping from Seoul to Sanmun. PRESETS or either OCT button resets the timer.
 
 PLAY로 정지하거나 REC로 고정하면 투어 시간도 멈춥니다. SEL을 누른 채 PLAY를 다시 누르면 현재 연주 상태를 유지하며 투어만 종료합니다. 자동 전환은 저장을 요청하지 않으며 전원을 다시 켜면 투어는 꺼집니다.
 
