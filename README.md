@@ -3,13 +3,13 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC1H · 실기 테스트판 · Hardware test build
+## v1.0.0-RC2 · 출시 후보 · Release candidate
 
-HOME에서 GLO를 두 번 누르면 자연 NATURE, FX를 누르면 여백 SPACE가 열립니다. 악기 10종도 한글과 영문으로 표시합니다. 설치 전 필요한 설정을 저장하고 [메뉴 화면과 점검표](docs/RC1H.md), [설치·복구 절차](docs/GUIDE.md)를 확인하세요.
+RC2는 RC1H의 소리와 화면을 유지하고 설정 호환성, 최대 이펙트 전환, 업데이트 실패 후 재시도를 에뮬레이터에서 점검했습니다. 실기 8시간 TOUR와 USB 녹음은 아직 남아 있습니다. [측정 결과와 실기 점검표](docs/RC2.md)를 확인하고 [설치 전 설정을 저장하세요](docs/GUIDE.md).
 
-**EN** · From HOME tap GLO twice for Nature or FX for Space. All ten instrument menus also show Korean and English titles. Save edits before installing and review the linked menu gallery and recovery guide.
+**EN** · RC2 keeps the RC1H sound and menus. Emulator checks cover settings, maximum effects during transitions and update retry. The eight-hour hardware TOUR and USB recordings remain open. Review the results and save your settings before installation.
 
-[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC1H.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC1H.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC1H.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0-RC2.fwsc) · [SHA-256](firmware/sanjo-1.0.0-RC2.fwsc.sha256) · [한영 설명서 · PDF](docs/SANJO-1-1.0.0-RC2.pdf) · [웹 데모 빌드 · Web build](BUILDING.md)
 
 ![자연 · Nature](docs/img/rc1h/Nature.png) ![가야금 · Gayageum](docs/img/rc1h/Gayageum.png) ![여백 · Space](docs/img/rc1h/Space.png)
 

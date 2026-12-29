@@ -17,10 +17,11 @@
 | [RC1F](docs/RC1F.md) | 풍경 표시와 곡 전환 개선. 실기 설치·부팅 확인 | Chime indicator and smoother transitions. Installed and booted on FM-1 |
 | [RC1G](docs/RC1G.md) | 악대와 Jul, 풍경 아이콘, 아홉 작품의 움직임 개선 | AKDAE and Jul, refined wind chime and clearer motion in nine scenes |
 | [RC1H](docs/RC1H.md) | 자연·여백 및 악기 10종의 한영 제목 | Bilingual titles for Nature, Space and ten instruments |
+| [RC2](docs/RC2.md) | 에뮬레이터 검증 및 펌웨어 빌드 완료. 실기 검증 대기 | Emulator checks and package build complete. Device tests pending |
 
-정식 배포판은 v0.8.23입니다. RC1H는 RC2 전의 테스트판이며 정식 배포 태그와 main은 유지합니다.
+정식 배포판은 v0.8.23입니다. RC2는 출시 후보이며 정식 배포 태그와 main은 유지합니다.
 
-**EN** · The published stable release is v0.8.23. RC1H is an interim test build ahead of RC2. The stable tag and main remain unchanged.
+**EN** · The published stable release is v0.8.23. RC2 is a release candidate. The stable tag and main remain unchanged.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
@@ -116,9 +117,9 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 
 ## v1.0.0-RC2 · 출시 전 검사 · Release checks
 
-아래 항목은 출시 후보에서 다시 확인합니다. PC 결과와 실기 결과를 구분하고 빌드 식별자, 설정, 측정 조건, 재현 방법을 함께 기록합니다.
+[RC2 검증 기록](docs/RC2.md)에 빌드 식별자와 측정 조건, 결과, 실기 점검표를 정리했습니다. 실기 8시간 TOUR, USB 녹음, CPU 여유, 빠른 전환과 복구 확인은 열려 있습니다.
 
-**EN** · Repeat these checks on the release candidate. Separate host and hardware results and record build identity, settings, measurement conditions and reproduction steps.
+**EN** · See the RC2 report for build details, emulator results and open hardware checks, including the eight-hour TOUR, USB recordings, CPU headroom, switching and recovery.
 
 | 검사 | 통과 기준 | English |
 |---|---|---|

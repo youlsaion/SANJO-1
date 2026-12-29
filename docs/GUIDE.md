@@ -1,4 +1,4 @@
-# SANJO-1 · v1.0.0-RC1H
+# SANJO-1 · v1.0.0-RC2
 
 ## 첫 연주 · First performance
 
@@ -36,7 +36,7 @@ K1 시김새는 음의 굽힘과 떨림, K2 여백은 쉼, K3 장단은 리듬, 
 
 **EN** · K1 controls ornament, K2 space, K3 rhythm and K4 reverb. Turn SELECT to browse pages. Hold HOME and turn SELECT for tempo.
 
-### GLO × 1 / 악대 AKDAE (RC1H)
+### GLO × 1 / 악대 AKDAE (RC2)
 
 악기명은 한영 병기합니다. FX는 여백 SPACE, SEL+K4는 취침 타이머입니다.
 
@@ -113,19 +113,19 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
 ## 설치와 복구 · Installation and recovery
 
 ### 01 / 확인 · Check
-RC1H는 FM-1 전용 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
+RC2는 에뮬레이터로 검증한 FM-1 후보판입니다. 필요한 설정을 저장하고 펌웨어의 SHA-256을 동봉 파일과 대조합니다. 서브모듈을 포함한 저장소 루트에서 아래 명령으로 준비하고 연결 대상을 확인합니다.
 
-**EN** · This candidate is for FM-1. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
+**EN** · RC2 was tested in emulation only. Save edits and compare the SHA-256 sidecar. From a checkout with submodules, install dependencies and check the target first.
 
     python -m pip install mido python-rtmidi
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC1H를 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0-RC2를 확인합니다. USB ID만으로는 후보판을 구분할 수 없습니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC1H. USB identity alone cannot identify the suffix.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0-RC2. USB identity alone cannot identify the suffix.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC1H.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.0-RC2.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

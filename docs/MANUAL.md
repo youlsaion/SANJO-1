@@ -1,8 +1,14 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC1H는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC1H.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.0-RC2는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC2.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC1H guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+**EN** · Start with the RC2 guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+
+## RC2 · 실기 확인 전 · Hardware checks pending
+
+RC2의 음색과 메뉴는 RC1H와 같습니다. 실기에서 8시간 TOUR를 시작하기 전 SEL+K4로 취침 타이머를 OFF로 설정하고 [측정 조건과 점검표](RC2.md)를 확인하세요.
+
+**EN** · RC2 retains the RC1H sounds and menus. Set SEL+K4 sleep to OFF before the eight-hour hardware TOUR and review the linked checklist.
 
 ## RC1H · 한글 메뉴 · Bilingual titles
 
