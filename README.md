@@ -1,11 +1,20 @@
 # SANJO-1 · 산조-1
 
-**스스로 연주하는 국악 앰비언트 신디사이저**<br>
-**Generative Korean ambient music for the M-VAVE FM-1**
+**아홉 가지 풍경, 끝없이 이어지는 선율.**
+
+**EN** · **Nine Landscapes, Endless Music.**
+
+SANJO-1은 M-VAVE FM-1에서 스스로 연주하는 국악 앰비언트 신디사이저입니다.
+
+**EN** · SANJO-1 is a generative Korean ambient synthesizer for the M-VAVE FM-1.
 
 ## [v1.0.0 · 아홉 풍경 · Nine Landscapes](https://github.com/youlsaion/SANJO-1/releases/tag/v1.0.0)
 
-[60초 소개 영상](docs/SANJO-1-60s.mp4)에서 산문, 죽림, 월하를 들어보세요. [릴리스 노트](docs/RELEASE-1.0.0.md), [출시 점검표](docs/PREFLIGHT-1.0.0.md)와 [한영 안내서](docs/SANJO-1-1.0.0.pdf)를 준비했습니다. 설치 전 SAVE로 필요한 설정을 저장하고 재시작까지 전원과 USB를 유지하세요.
+[![SANJO-1 · 60초 소개 영상 · Watch on YouTube](docs/youtube.jpg)](https://youtu.be/uSakGO_RWPw)
+
+[YouTube에서 보기 · Watch](https://youtu.be/uSakGO_RWPw) · [웹에서 연주하기 · Play online](https://youlsaion.github.io/SANJO-1/) · [영상 다운로드 · MP4](docs/SANJO-1-60s.mp4)
+
+60초 소개 영상에서 산문, 죽림, 월하를 들어보세요. [릴리스 노트](docs/RELEASE-1.0.0.md), [출시 점검표](docs/PREFLIGHT-1.0.0.md)와 [한영 안내서](docs/SANJO-1-1.0.0.pdf)를 준비했습니다. 설치 전 SAVE로 필요한 설정을 저장하고 재시작까지 전원과 USB를 유지하세요.
 
 **EN** · Watch Mountain Temple, Bamboo Grove and Moonlight in the one-minute film. Save edits with SAVE before installing and keep USB and power connected through restart.
 

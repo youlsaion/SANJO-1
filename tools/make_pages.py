@@ -60,6 +60,7 @@ def build(version, wasm, dest):
         (out / 'emu').mkdir()
         shutil.copyfile(wasm, out / 'emu/app.wasm')
         shutil.copyfile(ROOT / 'docs/img/sanjo-1.png', out / 'cover.png')
+        shutil.copyfile(ROOT / 'docs/youtube.jpg', out / 'youtube.jpg')
         (out / 'mark.svg').write_text(logo(), encoding='utf8')
         buttons = []
         for name, scene in scenes(version):

@@ -5,7 +5,8 @@ header{padding:24px 0;font-size:14px}
 header img{margin-right:auto}
 section,footer{border-top:1px solid #354047;padding:56px 0}
 .hero{justify-content:space-between}
-.hero img{width:47%;border-radius:4px}
+.film{flex:0 0 47%;text-align:center}
+.hero img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:.6em}
 h1,h2{font-family:Georgia,"Batang",serif;font-weight:400;margin:16px 0;line-height:1.2}
 h1{font-size:clamp(44px,7vw,88px);letter-spacing:-.04em}
 h2{font-size:clamp(22px,3vw,32px)}

@@ -8,7 +8,7 @@
 
 **EN** · Sea Mist opens with saenghwang, the other eight with Neoul. Tap GLO once for the ensemble or twice to mix chimes, stream, leaves and overall ambience. Each take varies its phrases and rests.
 
-[60초 영상 · Film](SANJO-1-60s.mp4) · [한영 안내서 · Field guide](SANJO-1-1.0.0.pdf) · [설치와 복구 · Installation and recovery](GUIDE.md) · [출처 · Credits](../LICENSING.md)
+[60초 소개 영상 · YouTube](https://youtu.be/uSakGO_RWPw) · [웹에서 연주하기 · Play online](https://youlsaion.github.io/SANJO-1/) · [영상 다운로드 · MP4](SANJO-1-60s.mp4) · [한영 안내서 · Field guide](SANJO-1-1.0.0.pdf) · [설치와 복구 · Installation and recovery](GUIDE.md) · [출처 · Credits](../LICENSING.md)
 
 ## 검증 범위 · Verification
 
