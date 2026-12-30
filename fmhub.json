@@ -1,12 +1,12 @@
 {
   "displayname": "SANJO-1",
-  "author": "youlsaion",
+  "author": "youlsa",
   "what": "Nine Landscapes, Endless Music. Hear daegeum and gayageum answer each other over a stream or soft rain. Shape each phrase with ornament and silence, start a new take, or let Tour carry you through all nine Korean landscapes.",
   "kinds": ["synth"],
   "image": "docs/fmhub-moon.jpg",
   "color": "#EFC58B",
   "sounds": "own",
-  "video": "https://youtu.be/uSakGO_RWPw",
+  "video": "https://www.youtube.com/watch?v=uSakGO_RWPw",
   "play": "https://youlsaion.github.io/SANJO-1/",
-  "cheat": "https://raw.githubusercontent.com/youlsaion/SANJO-1/main/docs/SANJO-1-1.0.0.pdf"
+  "cheat": "https://youlsaion.github.io/SANJO-1/SANJO-1-1.0.0.pdf"
 }

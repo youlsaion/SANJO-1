@@ -4,9 +4,9 @@
 
 **EN** · Local build D5F133DB includes the update loader. The 622,073-byte package, metadata, flash IDs and digest were checked. All 35 host checks passed, as did separate web app, emulator and nine-scene tests.
 
-RC2A를 약 12시간 청취한 뒤 죽림 ORDER를 확인했습니다. 마지막 30초의 CPU는 평균 47.5%, 범위 46~50%였습니다. USB 입력은 사실상 무음이었고 전체 재생 시간이나 재부팅 이력은 확인되지 않았습니다. [RC2 실기 점검과 fastmath.h 경고](RC2.md)는 별도로 검토합니다. 1.0.0의 실기 설치와 복구는 미검증입니다.
+RC2A를 약 12시간 청취한 뒤 죽림 ORDER를 확인했습니다. 마지막 30초의 CPU는 평균 47.5%, 범위 46~50%였습니다. USB 입력은 사실상 무음이었고 전체 재생 시간이나 재부팅 이력은 확인되지 않았습니다. [RC2 실기 점검과 fastmath.h 경고](RC2.md)는 별도로 검토합니다. RC2A에서 V15로 전환할 때 쓰기 전 USB 인식 오류가 발생해 전원을 다시 켜고 연결했습니다. 이후 [정식판 설치와 복귀](RELEASE-1.0.0.md)를 완료했고 두 번 모두 SETUP에서 1.0.0을 확인했습니다.
 
-**EN** · After roughly 12 hours of reported listening on RC2A, Bamboo Grove was in ORDER. The 30-second CPU sample averaged 47.5% (46–50%). USB audio was effectively silent. Continuous uptime and resets were not verified. Review the RC2 hardware checklist and upstream shift warning. The final build still needs installation and recovery tests.
+**EN** · After roughly 12 hours of reported listening on RC2A, Bamboo Grove was in ORDER. The 30-second CPU sample averaged 47.5% (46–50%). USB audio was effectively silent. Continuous uptime and resets were not verified. Review the RC2 hardware checklist and upstream shift warning. A USB enumeration error before writing V15 from RC2A required a power cycle and reconnect. The [subsequent installations and switch back](RELEASE-1.0.0.md) succeeded. SETUP showed 1.0.0 after both installs.
 
 ## GitHub와 허브 · GitHub and Hub
 
