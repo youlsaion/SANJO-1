@@ -55,15 +55,15 @@ web/app/build.sh              # the web app (the engine alone, for phone and des
 `PYTHON` the Python that runs the build. The build also checks the image, RAM and pool sizes, that register access
 stays in felucca-bsp, and that no double-precision code is linked.
 
-## 개발 빌드 · SANJO-1 v1.0.0-RC2A release candidate
+## 정식판 빌드 · SANJO-1 v1.0.0 release build
 
-**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v1.0.0-RC2A 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
+**한국어** · 하위 모듈이 있는 Linux 체크아웃에서 줄 끝을 LF로 맞추고 아래 두 명령으로 v1.0.0 패키지를 빌드하고 검사합니다. OTA와 로더 테스트는 시뮬레이션으로 진행하며 실제 FM-1에 쓰지 않습니다.
 
 **EN** · With a recursive checkout, the compiler and SDK above, run on Linux with LF endings. These tests simulate OTA and the loader without writing to a device.
 
 ```
-sh build.sh --release 1.0.0-RC2A
-SANJO_PACKAGE=app/build/sanjo-1.0.0-RC2A.fwsc sh tests/run_tests.sh
+sh build.sh --release 1.0.0
+SANJO_PACKAGE=app/build/sanjo-1.0.0.fwsc sh tests/run_tests.sh
 ```
 
 정식판 v0.8.23 태그에서 아홉 작품의 WAV를 다시 만들려면 Linux에서 NumPy를 설치한 뒤 아래 명령을 실행하세요. 각 90초의 스테레오 파일, 20초씩 연결한 3분 미리 듣기와 ZIP이 `build/v089/`에 생깁니다. 작품 간 상대 음량을 유지합니다.
@@ -129,14 +129,14 @@ python3 base/tools/fm1_install.py --info
 longer starts but reaches the chip's update mode (4C4A:8057 on USB), `base/bsp/tools/fm1_rescue.sh` puts stock
 firmware back from a Mac.
 
-## v1.0.0-RC2A · 사이트와 패키지 · Site and package
+## v1.0.0 · 사이트와 패키지 · Site and package
 
 저장소 루트에서 서브모듈을 준비하고 아래 검사를 실행합니다. FM-1 식별자는 FM-1_531010000이며 지원 플래시는 856014와 B36014입니다. USB 식별자에는 RC 접미사가 없으므로 설정 화면의 버전과 배포 파일의 SHA-256을 확인합니다.
 
 **EN** · Initialize submodules and run the check from the project root. The USB identity above omits the RC suffix. Verify the SETUP version and the package digest as well as the two supported flash IDs.
 
 ```sh
-python3 tools/verify_release.py firmware/sanjo-1.0.0-RC2A.fwsc 1.0.0-RC2A
+python3 tools/verify_release.py firmware/sanjo-1.0.0.fwsc 1.0.0
 ```
 
 [안내서 원본](docs/GUIDE.md)을 바꾸면 ReportLab과 한글 글꼴 두 개로 PDF를 다시 생성합니다. 사이트는 Emscripten, Node.js와 기본 웹 빌드 환경이 필요합니다. 아래 예시에서 글꼴 경로를 환경에 맞추고 로컬 주소를 엽니다. HTTPS 또는 localhost에서만 웹 오디오를 사용합니다.
@@ -145,17 +145,17 @@ python3 tools/verify_release.py firmware/sanjo-1.0.0-RC2A.fwsc 1.0.0-RC2A
 
 ```sh
 python3 tools/manual_pdf.py /path/to/regular.ttf /path/to/bold.ttf
-sh tools/publish_pages.sh 1.0.0-RC2A
+sh tools/publish_pages.sh 1.0.0
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages
 ```
 
-기본 실행은 로컬에서 끝납니다. 두 번째 인자에 `--publish`를 붙이면 gh-pages의 파일을 교체하고 푸시합니다. 웹 설치기는 포함하지 않습니다. 릴리스 워크플로는 vX.Y.Z 또는 vX.Y.Z-RC1 형식의 태그에서 패키지를 검사하고 출처 검증 후 공개합니다. develop 푸시는 릴리스를 만들지 않습니다.
+기본 실행은 로컬에서 끝납니다. 두 번째 인자에 `--publish`를 붙이면 gh-pages의 파일을 교체하고 푸시합니다. 웹 설치기는 포함하지 않습니다. 릴리스 워크플로는 vX.Y.Z 또는 vX.Y.Z-RC1 형식의 태그에서 패키지를 검사하고 출처 검증 후 공개합니다. v1.0.0만 실기 확인을 위해 초안에서 멈춥니다. develop 푸시는 릴리스를 만들지 않습니다.
 
-**EN** · The script stages locally by default. Only an explicit second argument of `--publish` replaces the gh-pages content and pushes it. No browser installer is included. Version tags trigger package and provenance checks before publication. Pushing develop creates no release.
+**EN** · The script stages locally by default. Only an explicit second argument of `--publish` replaces the gh-pages content and pushes it. No browser installer is included. Version tags trigger package and provenance checks before publication. Only v1.0.0 stays in draft for device verification. Pushing develop creates no release.
 
 [RC2A 실기 점검표](docs/RC2A.md)에 빌드 번호와 검증 범위를 기록했습니다. 아래 RC1 결과는 이전 빌드의 기록입니다.
 
-**EN** · The [RC2A test sheet](docs/RC2A.md) identifies the current package and checks. The RC1 results below are historical.
+**EN** · The [RC2A test sheet](docs/RC2A.md) identifies the earlier candidate and checks. The RC1 results below are historical.
 
 <a id="rc1-checks"></a>
 

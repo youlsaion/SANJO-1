@@ -1,0 +1,11 @@
+{
+  "displayname": "SANJO-1",
+  "author": "youlsaion",
+  "what": "Let nine Korean landscapes play themselves. Hear daegeum and gayageum answer each other over a stream or soft rain. Shape each phrase with ornament and silence, start a new take, or let Tour carry you through all nine scenes.",
+  "kinds": ["synth"],
+  "image": "docs/card.png",
+  "color": "#EFC58B",
+  "sounds": "own",
+  "video": "https://raw.githubusercontent.com/youlsaion/SANJO-1/main/docs/SANJO-1-60s.mp4",
+  "cheat": "https://raw.githubusercontent.com/youlsaion/SANJO-1/main/docs/SANJO-1-1.0.0.pdf"
+}

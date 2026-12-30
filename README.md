@@ -3,7 +3,15 @@
 **스스로 연주하는 국악 앰비언트 신디사이저**<br>
 **Generative Korean ambient music for the M-VAVE FM-1**
 
-## v1.0.0-RC2A · 출시 후보 · Release candidate
+## [v1.0.0 · 아홉 풍경 · Nine Landscapes](https://github.com/youlsaion/SANJO-1/releases/tag/v1.0.0)
+
+[60초 소개 영상](docs/SANJO-1-60s.mp4)에서 산문, 죽림, 월하를 들어보세요. [릴리스 노트](docs/RELEASE-1.0.0.md), [출시 점검표](docs/PREFLIGHT-1.0.0.md)와 [한영 안내서](docs/SANJO-1-1.0.0.pdf)를 준비했습니다. 설치 전 SAVE로 필요한 설정을 저장하고 재시작까지 전원과 USB를 유지하세요.
+
+**EN** · Watch Mountain Temple, Bamboo Grove and Moonlight in the one-minute film. Save edits with SAVE before installing and keep USB and power connected through restart.
+
+[FM-1 펌웨어 · Firmware](firmware/sanjo-1.0.0.fwsc) · [SHA-256](firmware/sanjo-1.0.0.fwsc.sha256)
+
+## v1.0.0-RC2A · 이전 후보판 · Previous candidate
 
 SEL을 길게 누르면 연주 단축키, GLO를 길게 누르면 악대와 자연 화면 안내가 열립니다. 저음 화면의 K4는 비워 두었습니다. HOME에서 GLO를 두 번 누르고 NATURE K4로 자연음 전체 음량을 조절하세요. [변경점과 화면](docs/RC2A.md)을 확인하고 [설치 전 설정을 저장하세요](docs/GUIDE.md).
 

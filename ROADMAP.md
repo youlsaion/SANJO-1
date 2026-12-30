@@ -20,9 +20,9 @@
 | [RC2](docs/RC2.md) | 에뮬레이터 검증 및 펌웨어 빌드 완료. 실기 검증 대기 | Emulator checks and package build complete. Device tests pending |
 | [RC2A](docs/RC2A.md) | SEL·GLO 안내 분리, 자연 K4로 바람 조절 통합 | Separate SEL and GLO help, reserve Baram for NATURE K4 |
 
-정식 배포판은 v0.8.23입니다. RC2A는 출시 후보이며 정식 배포 태그와 main은 유지합니다.
+정식판은 [v1.0.0](https://github.com/youlsaion/SANJO-1/releases/tag/v1.0.0)입니다. [검증 기록](docs/PREFLIGHT-1.0.0.md)에서 RC2A 장시간 청취 결과와 실기·등록 점검 항목을 확인하세요.
 
-**EN** · The published stable release is v0.8.23. RC2A is a release candidate. The stable tag and main remain unchanged.
+**EN** · The stable release is v1.0.0. See the [1.0.0 release checklist](docs/PREFLIGHT-1.0.0.md) for RC2A listening observations and outstanding device and Hub checks.
 
 ## v0.9.7 · 음량과 음색 · Mastering and timbre
 
