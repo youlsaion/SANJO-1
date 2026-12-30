@@ -141,9 +141,9 @@ SEL + PLAY는 투어 켜기·끄기로 유지합니다. 재생 순서는 별도 
 
 ## Android와 iOS · Mobile
 
-[모바일 실행 계획](docs/MOBILE.md)에 따라 v0.9.6의 C 엔진으로 독립 앱을 시험합니다. FM-1 정식 출시와 별도로 진행하고 스토어 배포 전 두 플랫폼에서 재생과 복구를 검증합니다.
+모바일 실행 계획에 따라 v0.9.6의 C 엔진으로 독립 앱을 시험합니다. FM-1 정식 출시와 별도로 진행하고 스토어 배포 전 두 플랫폼에서 재생과 복구를 검증합니다.
 
-**EN** · The [mobile plan](docs/MOBILE.md) starts with the v0.9.6 C engine. Mobile delivery runs independently of the FM-1 release, with playback and recovery tests on both platforms.
+**EN** · The mobile plan starts with the v0.9.6 C engine. Mobile delivery runs independently of the FM-1 release, with playback and recovery tests on both platforms.
 
 ## v1.1 이후 · Later releases
 

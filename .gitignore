@@ -4,3 +4,5 @@ __pycache__/
 *.o
 .serena/
 docs/superpowers/
+/docs/MOBILE.md
+/docs/SANJO-MOBILE.md
