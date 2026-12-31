@@ -1,0 +1,51 @@
+wait 3200
+turn PRESET 1
+expect piece 8
+expect par1 38
+turn PRESET 3
+expect piece 11
+expect par0 36
+turn PRESET 2
+expect piece 13
+expect par0 36
+turn PRESET 2
+expect piece 15
+expect par0 60
+store_old_river slot
+reboot
+wait 3200
+turn PRESET 1
+expect par1 38
+turn PRESET -2
+expect piece 15
+expect par0 60
+turn PRESET -2
+expect par0 36
+turn PRESET -2
+expect par0 36
+store_old_river early
+reboot
+wait 3200
+expect par18 66
+expect par1 38
+turn PRESET 5
+expect par0 36
+store_old_river edited
+reboot
+wait 3200
+expect par29 44
+expect par1 19
+turn PRESET -2
+expect par0 51
+expect par29 44
+store_old_river live
+reboot
+wait 3200
+expect par1 38
+tap ARP
+spin K1 -19
+expect par1 19
+tap SAVE
+reboot
+wait 3200
+expect par1 19

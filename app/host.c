@@ -81,6 +81,24 @@ int app_expect(const char *what, int *got)
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)b, (void)c, (void)d;
+    if (!strcmp(cmd, "store_old_river")) {
+        project_defaults();
+        proj.rsv[0] = proj.rsv[1] = 1;
+        proj.slot[EN_PALACE].par[P_PAD] = 26;
+        proj.slot[EN_MOON].par[P_PAD] = 24;
+        proj.slot[EN_SEOUL].par[P_PAD] = 51;
+        if (!strcmp(a, "edited")) proj.slot[EN_SEOUL].par[P_YEOBAEK] = 44;
+        if (!strcmp(a, "early")) proj.slot[EN_MOON].par[P_PAD] = 0;
+        slot_t *river = &proj.slot[EN_RIVER];
+        river->par[P_BELLS] = 19;
+        if (!strcmp(a, "edited")) river->par[P_YEOBAEK] = 44;
+        if (!strcmp(a, "early")) {
+            proj.rsv[1] = 0;
+            river->par[P_TEMPO] = 84;
+        }
+        if (strcmp(a, "slot")) project_piece(1);
+        return plat_store_save(OBJ_PROJ, &proj, sizeof proj) == 0;
+    }
     if (!strcmp(cmd, "store_legacy_modes")) {
         /* Simulate the pre-1.0.1 encoder range, including a hand-edited slot. */
         proj.par[P_MODE] = MODE_DORIAN;

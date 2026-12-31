@@ -312,11 +312,21 @@ static void refresh_score(int piece, int16_t *p, uint16_t mask)
 {
     slot_t now;
     recipe(piece, &now);
-    int key = piece == EN_RIVER ? P_TEMPO : P_PAD;
-    if (p[key] != (piece == EN_RIVER ? 84 : 0) || mask != now.pool) return;
-    for (int j = 0; j < P_NPARAMS; ++j)
-        if (j != key && !global_par(j) && p[j] != now.par[j]) return;
-    p[key] = now.par[key];
+    if (mask != now.pool) return;
+    int river = piece == EN_RIVER;
+    int tempo = river && !proj.rsv[1] && p[P_TEMPO] == 84;
+    int level = river && !proj.rsv[2] && p[P_BELLS] == 19;
+    int old_pad = piece == EN_PALACE ? 26 : piece == EN_MOON ? 24 : 51;
+    int wind = !river && ((!proj.rsv[1] && piece != EN_SEOUL && p[P_PAD] == 0)
+                          || (!proj.rsv[3] && p[P_PAD] == old_pad));
+    if (!tempo && !level && !wind) return;
+    for (int j = 0; j < P_NPARAMS; ++j) {
+        if ((tempo && j == P_TEMPO) || (level && j == P_BELLS) || (wind && j == P_PAD)) continue;
+        if (!global_par(j) && p[j] != now.par[j]) return;
+    }
+    if (tempo) p[P_TEMPO] = now.par[P_TEMPO];
+    if (level) p[P_BELLS] = now.par[P_BELLS];
+    if (wind) p[P_PAD] = now.par[P_PAD];
 }
 
 /* Older ALGORITHM settings could also switch the renderer back to AMB-1.
@@ -387,9 +397,9 @@ int project_load(void)
             }
             neoul_recipe(proj.piece, proj.par);
         }
-        if (!proj.rsv[1]) {
-            const int changed[] = {EN_RIVER, EN_PALACE, EN_MOON};
-            for (int i = 0; i < 3; ++i) {
+        if (!proj.rsv[1] || !proj.rsv[2] || !proj.rsv[3]) {
+            const int changed[] = {EN_RIVER, EN_PALACE, EN_MOON, EN_SEOUL};
+            for (unsigned i = 0; i < sizeof changed / sizeof changed[0]; ++i) {
                 int piece = changed[i];
                 refresh_score(piece, proj.slot[piece].par, proj.slot[piece].pool);
                 if (piece == proj.piece) refresh_score(piece, proj.par, proj.pool);
@@ -404,6 +414,8 @@ int project_load(void)
 int project_save(void)
 {
     keep();
+    proj.rsv[3] = 1; /* Preserve subsequent wind mix edits. */
+    proj.rsv[2] = 1; /* An explicit River level of 19 now belongs to the player. */
     proj.rsv[1] = 1;
     proj.rsv[0] = 1; /* Preserve subsequent explicit Low choices, even at legacy levels. */
     return plat_store_save(OBJ_PROJ, &proj, sizeof proj);
