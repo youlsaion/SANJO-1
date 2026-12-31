@@ -28,7 +28,7 @@ def scenes(version):
 
 
 def scene_folder(version):
-    if version in ("1.0.0-RC1H", "1.0.0-RC2", "1.0.0-RC2A", "1.0.0", "1.0.1"):  # Same nine landscapes.
+    if "-" not in version or version in ("1.0.0-RC1H", "1.0.0-RC2", "1.0.0-RC2A", "1.0.0", "1.0.1"):  # Same nine landscapes.
         return ROOT / "docs/img/rc1g"
     if version in ('1.0.0-RC1E', '1.0.0-RC1F', '1.0.0-RC1G'):
         return ROOT / 'docs/img' / version.split('-')[-1].lower()
@@ -57,6 +57,7 @@ def build(version, wasm, dest):
         shutil.copytree(ROOT / 'web/site', out, dirs_exist_ok=True)
         for asset in (package, Path(str(package)+'.sha256'), ROOT / f'docs/SANJO-1-{version}.pdf'):
             shutil.copyfile(asset, out / asset.name)
+        shutil.copyfile(out / f'SANJO-1-{version}.pdf', out / 'SANJO-1.pdf')
         (out / 'emu').mkdir()
         shutil.copyfile(wasm, out / 'emu/app.wasm')
         shutil.copyfile(ROOT / 'docs/img/sanjo-1.png', out / 'cover.png')

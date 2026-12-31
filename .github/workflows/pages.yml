@@ -1,0 +1,91 @@
+name: Publish and verify Pages
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ["Build and attest firmware"]
+    types: [completed]
+
+permissions:
+  contents: read
+concurrency:
+  group: sanjo-stable-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'youlsaion/SANJO-1' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && !github.event.release.prerelease) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' && !contains(github.event.workflow_run.head_branch, '-')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Resolve the latest public stable release
+        id: stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > release.json
+          tag=$(jq -er 'select(.draft == false and .prerelease == false) | .tag_name' release.json)
+          [[ "$tag" =~ ^v[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.stable.outputs.tag }}
+          path: source
+          submodules: recursive
+          persist-credentials: false
+      - name: Build the emulator from the release tag
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/web-venv"
+          source "$RUNNER_TEMP/web-venv/bin/activate"
+          python3 -m pip install Pillow
+          git clone -q https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git -C "$RUNNER_TEMP/emsdk" checkout -q a2b92777574c2feda07994cd4f1079a3dfc151f8
+          "$RUNNER_TEMP/emsdk/emsdk" install 6.0.10
+          "$RUNNER_TEMP/emsdk/emsdk" activate 6.0.10
+          set +u; source "$RUNNER_TEMP/emsdk/emsdk_env.sh"; set -u
+          sh build.sh --web --release "$VERSION"
+          node tests/host/emu_test.mjs app/build/emu/app.wasm
+          node tests/host/pages_test.mjs app/build/emu/app.wasm
+      - name: Stage the published firmware and guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p source/firmware
+          fw="sanjo-$VERSION.fwsc"
+          gh release download "v$VERSION" -p "$fw" -D source/firmware --clobber
+          gh release download "v$VERSION" -p "SANJO-1-$VERSION.pdf" -D source/docs --clobber
+          (cd source/firmware && sha256sum "$fw" > "$fw.sha256")
+          cp tools/make_pages.py source/tools/
+          cp web/site/index.html source/web/site/
+          "$RUNNER_TEMP/web-venv/bin/python" source/tools/make_pages.py "$VERSION"
+          python3 tools/verify_pages.py source/build/pages release.json
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "v$VERSION"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/build/pages
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Verify public site, emulator, PDF, firmware and checksums
+        run: python3 tools/verify_pages.py source/build/pages release.json --live
