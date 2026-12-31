@@ -149,9 +149,13 @@ sh tools/publish_pages.sh 1.0.0
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages
 ```
 
-기본 실행은 로컬에서 끝납니다. 두 번째 인자에 `--publish`를 붙이면 gh-pages의 파일을 교체하고 푸시합니다. 웹 설치기는 포함하지 않습니다. 릴리스 워크플로는 vX.Y.Z 또는 vX.Y.Z-RC1 형식의 태그에서 패키지를 검사하고 출처 검증 후 공개합니다. v1.0.0만 실기 확인을 위해 초안에서 멈춥니다. develop 푸시는 릴리스를 만들지 않습니다.
+정식 태그를 만들기 전에 같은 버전의 안내서 PDF를 생성하고 커밋합니다. 릴리스 작업은 출처 검증 후 정식 초안에 PDF를 첨부하고 공개합니다. Pages 작업은 최신 정식 태그의 웹 에뮬레이터를 빌드하고 GitHub Release의 펌웨어와 안내서를 배포합니다. 개발 브랜치와 시험판은 공개 사이트를 바꾸지 않습니다.
 
-**EN** · The script stages locally by default. Only an explicit second argument of `--publish` replaces the gh-pages content and pushes it. No browser installer is included. Version tags trigger package and provenance checks before publication. Only v1.0.0 stays in draft for device verification. Pushing develop creates no release.
+**EN** · Generate and commit the matching PDF before tagging. After provenance checks, the release job uploads the PDF to the stable draft and publishes it. Pages builds the latest stable tag’s emulator and uses the firmware and guide from that release. Development pushes and prereleases do not update the site.
+
+기본 실행은 로컬 미리보기입니다. 배포는 GitHub Pages의 소스를 GitHub Actions로 설정합니다. 다시 배포하려면 main에서 Publish and verify Pages를 실행하거나 최신 정식 버전으로 위 명령에 `--publish`를 붙입니다. 배포 전 WASM 버전과 릴리스 파일의 SHA-256을 검사하고 배포 뒤 실제 사이트 파일을 대조합니다. 실패하면 Actions 로그에서 불일치한 경로를 확인하고 같은 작업을 다시 실행합니다. Hub의 고정 안내서 주소는 `SANJO-1.pdf`입니다.
+
+**EN** · Preview locally by default. Set the Pages source to GitHub Actions. To redeploy, run Publish and verify Pages on main or append `--publish` to the command above for the latest stable version. Staging checks the WASM version and release SHA-256 digests. After deployment all public files are compared. Inspect mismatched paths in Actions before retrying. Hub uses the stable `SANJO-1.pdf` alias.
 
 [RC2A 실기 점검표](docs/RC2A.md)에 빌드 번호와 검증 범위를 기록했습니다. 아래 RC1 결과는 이전 빌드의 기록입니다.
 
