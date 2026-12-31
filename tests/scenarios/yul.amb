@@ -1,0 +1,58 @@
+wait 3200
+shot home.png
+press HOME
+wait 1200
+shot help.png
+release HOME
+turn ALGO 1
+wait 300
+shot mode.png
+turn ALGO 1
+tap GLO
+tap GLO
+tap GLO
+spin K1 2
+wait 100
+expect par19 4
+shot root.png
+wait 2000
+shot setup.png
+tap HOME
+wait 1500
+shot menari.png
+tapkey 1
+wait 300
+shot edit.png
+tap SAVE
+reboot
+wait 3200
+expect par20 10
+expect par19 4
+expect pool 0x4AD
+turn ALGO 1
+expect par20 11
+press SEL
+tap PLAY
+release SEL
+wait 2500
+shot tour.png
+store_legacy_modes
+reboot
+wait 3200
+expect par20 8
+expect par19 4
+expect pool 0x2A5
+turn PRESET 1
+expect par20 10
+expect pool 0x6BD
+turn PRESET 2
+expect par20 9
+expect pool 0x4A9
+expect par37 2
+turn ALGO -1
+expect par20 8
+turn ALGO -1
+expect par20 11
+turn ALGO 1
+expect par20 8
+expect par37 2

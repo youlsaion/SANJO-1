@@ -331,6 +331,7 @@ static float colour_phase, colour;
 static float piece_trim;
 static unsigned fault_hold;
 static volatile unsigned output_faults;
+uint32_t en_output_faults(void) { return output_faults; }
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
 static void post(uint32_t c, int a, int b)

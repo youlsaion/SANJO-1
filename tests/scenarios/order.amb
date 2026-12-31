@@ -26,6 +26,11 @@ tap PLAY
 release SEL
 tour_end
 wait 6300
+expect auto_turns 1
+expect tour_total >6000
+usb plug
+sysex F0 7D 53 4A 01 01 F7
+sysex_out
 expect piece >0
 expect same_piece 0
 remember_piece
@@ -37,6 +42,8 @@ expect order 2
 tap SAVE
 reboot
 wait 3300
+expect auto_turns 0
+expect tour_total 0
 expect order 2
 expect tour 0
 expect same_piece 1

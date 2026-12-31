@@ -319,6 +319,19 @@ static void refresh_score(int piece, int16_t *p, uint16_t mask)
     p[key] = now.par[key];
 }
 
+/* Older ALGORITHM settings could also switch the renderer back to AMB-1.
+ * Keep the user's root and edits. Replace only an unedited legacy scale. */
+static void restore_landscape(int piece, int16_t *p, uint16_t *pool)
+{
+    p[P_PADTONE] = 2;
+    if (p[P_MODE] < MODE_PYEONGJO) {
+        slot_t factory;
+        recipe(piece, &factory);
+        if (*pool == EN_MODE_POOL[p[P_MODE]]) *pool = factory.pool;
+        p[P_MODE] = factory.par[P_MODE];
+    }
+}
+
 int project_load(void)
 {
     static union {
@@ -355,10 +368,6 @@ int project_load(void)
     else
         proj = buf.now;
     if (n >= 8 && project_valid()) {
-        /* Keep the slot layout, but retire the AMB-1 pad selector. */
-        proj.par[P_PADTONE] = 2;
-        for (int i=0; i<EN_NPIECES; ++i)
-            proj.slot[en_slot(i)].par[P_PADTONE] = 2;
         if (proj.order > 2) proj.order = 0;
         if (proj.dim > 1) proj.dim = 0;
         /* A removed preset cannot become the live score on reboot. */
@@ -366,6 +375,11 @@ int project_load(void)
             proj.piece = 0;
             take(&proj.slot[0]);
         }
+        for (int i=0; i<EN_NPIECES; ++i) {
+            int id=en_slot(i);
+            restore_landscape(id, proj.slot[id].par, &proj.slot[id].pool);
+        }
+        restore_landscape(proj.piece, proj.par, &proj.pool);
         if (!proj.rsv[0]) {
             for (int i = 0; i < EN_NPIECES; ++i) {
                 int piece = en_slot(i);

@@ -1,4 +1,4 @@
-# SANJO-1 · v1.0.0
+# SANJO-1 · v1.0.1
 
 ## 첫 연주 · First performance
 
@@ -61,6 +61,32 @@ HOME에서 GLO 또는 LFO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 �
 
 **EN** · Compare open Pyeongjo, plaintive Gyemyeon, descending Menari and bent notes in Yukjabaegi. These are creative adaptations.
 
+## 율명과 선법 · Pitch names and modes
+
+### HOME / 중심음 읽기 · Reading the root
+응종(D) · 평조에서 응종은 중심음, 평조는 선법입니다. HOME에서 GLO를 세 번 누르면 SETUP이 열립니다. K1으로 중심음을 바꿔 보세요. 음을 직접 더하거나 뺄 때는 협(F#)처럼 율명의 첫 글자를 씁니다.
+
+**EN** · In 응종(D) · 평조, D is the root and Pyeongjo is the mode. From HOME tap GLO three times, then turn SETUP K1 to change the root. Note edits show the first syllable and letter name.
+
+### 12율 / 이름표 · Twelve pitch labels
+향악의 황종을 Eb에 대응시켜 표시합니다. 이 표기는 기존 조율과 MIDI 음높이를 그대로 둡니다.
+
+**EN** · The labels use the hyangak convention with Hwangjong at Eb. Tuning and MIDI pitches stay the same.
+
+남려(C)   무역(C#)   응종(D)   황종(Eb)   대려(E)   태주(F)
+
+협종(F#)   고선(G)   중려(Ab)   유빈(A)   임종(Bb)   이칙(B)
+
+### ALGORITHM / 네 선법 순환 · Four modes
+오른쪽으로 돌리면 평조 → 계면조 → 메나리 → 육자배기 → 평조 순으로 돌아옵니다. 왼쪽은 역순입니다. HOME을 길게 누르면 HELP에 네 영문 이름이 나옵니다.
+
+**EN** · Turn clockwise through Pyeongjo, Gyemyeon, Menari and Yukjabaegi, then back to Pyeongjo. Turn left to reverse. Hold HOME for the four names in English.
+
+### 사용자 / 저장한 음계 · Custom scales
+건반으로 음 구성을 바꾸면 ‘사용자’로 표시됩니다. ALGORITHM을 돌리면 선택한 선법의 기본 음계로 바뀝니다. 이전 서양 선법은 불러올 때 작품의 기본 선법으로 돌아갑니다. 직접 편집해 기존 선법과 달라진 음 구성은 유지합니다. 변경을 기록하려면 SAVE를 누르세요.
+
+**EN** · Edited scales show 사용자 (Custom). Turning ALGORITHM loads the selected mode’s scale. Legacy Western modes reopen in the piece’s default mode, retaining note sets that differ from the old preset. Press SAVE to store changes.
+
 ## 이어 듣기 · Variations and tours
 
 ### OCT− / OCT+
@@ -121,11 +147,11 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.0를 확인합니다. USB ID만으로는 출시 후보와 정식판을 구분할 수 없습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.1을 확인합니다. 진단판과 USB ID가 같습니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.0. USB identity alone cannot distinguish release candidates from 1.0.0.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.1. The diagnostic build shares this USB ID.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.0.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.1.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

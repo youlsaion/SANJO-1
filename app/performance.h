@@ -154,7 +154,11 @@ static void performance(uint32_t h)
         } else if (msg) {
             cv_round(5,112,230,23,4,K_BG);
             int x=cv_text(11,115,&FONT_B,ui.msg[0],K_TEXT);
-            cv_text(x+8,115,&FONT_B,ui.msg[1],K_ACC);
+            if (ui.note_hint) draw_pitch(x+8,117,ui.note_hint-1,1,K_ACC);
+            else if (ui.mode_hint) {
+                x=draw_label(x+8,117,mode_labels[ui.mode_hint-1],K_ACC);
+                cv_text(x+6,116,&FONT_S,ui.mode_hint==4 ? "Yukjabaegi" : ui.msg[1],K_TEXT);
+            } else cv_text(x+8,115,&FONT_B,ui.msg[1],K_ACC);
         }
         screen_blit(0,0);
     }

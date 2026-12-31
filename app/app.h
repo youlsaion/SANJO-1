@@ -8,6 +8,8 @@
 #include "amb.h"
 
 #define APP_SPLASH 1
+#define APP_SYSEX 1
+int app_sysex(const uint8_t *p, uint32_t n);
 #define APP_NAME "SANJO-1"
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 #ifdef APP_VERSION                       /* a release build passes its own (tools/build.py --release) */

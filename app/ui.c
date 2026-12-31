@@ -76,6 +76,7 @@ static struct {
     uint8_t title_active, title_level, cover;
     uint32_t msg_until;
     uint8_t tour_hint;
+    uint8_t note_hint, mode_hint;       /* one-based indices for localized messages */
     int8_t touched;                    /* the knob turned last (0..3), shown bright for a moment */
     uint32_t touch_until;
     uint32_t frame;
@@ -125,6 +126,7 @@ static void say_as(const char *a, const char *b, uint32_t flags)
         ui.msg[1][i] = b[i];
     ui.msg[1][i] = 0;
     ui.tour_hint = 0;
+    ui.note_hint = ui.mode_hint = 0;
     ui.msg_until = plat_ms() + 1300u;
     if (flags && ann_on()) {
         msg_text(a, b, t);
@@ -319,17 +321,21 @@ static void toggle_note(int pc)                 /* a key: its note in or out of 
     proj.pool = (uint16_t)p;
     en_pool(p);
     say(p >> rel & 1u ? "ADDED" : "REMOVED", EN_NOTE_NAME[pc]);
+    ui.note_hint = (uint8_t)(pc+1);
     mark_dirty();
 }
 
-static void set_mode(int m)
+static void step_mode(int step)
 {
-    m = (m % EN_NMODES + EN_NMODES) % EN_NMODES;
+    int m = proj.par[P_MODE] + step;
+    if (m > MODE_YUKJA) m = MODE_PYEONGJO;
+    if (m < MODE_PYEONGJO) m = MODE_YUKJA;
     proj.par[P_MODE] = (int16_t)m;
     proj.pool = EN_MODE_POOL[m];
     en_set(P_MODE, m);
     en_pool(proj.pool);
     say("MODE", EN_MODE_NAME[m]);
+    ui.mode_hint = (uint8_t)(m-MODE_PYEONGJO+1);
     mark_dirty();
 }
 
@@ -355,6 +361,7 @@ static int tour_direction(void)
 
 static void step_piece(int direction, int automatic)
 {
+    if (automatic) ++diag_turns;
     if (!automatic) ui.visited = 0;
     ui.rings = 0;
     if (automatic) en_tour_bridge();
@@ -389,6 +396,7 @@ static void tour_update(void)
     uint32_t now = plat_ms(), dt = now - ui.tour_tick;
     ui.tour_tick = now;
     if (!ui.tour || !en_playing || en_frozen) return;
+    diag_tour_ms += dt;
     uint32_t before = ui.tour_ms;
     ui.tour_ms += dt;
     if (before < TOUR_MIN_MS && ui.tour_ms >= TOUR_MIN_MS) en_tour(TOUR_ARM);
@@ -618,7 +626,7 @@ static void input(void)
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {
         title_skip();
-        set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
+        step_mode(e > 0 ? 1 : -1);
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
@@ -1082,7 +1090,7 @@ static void draw_pulse(void)                     /* right: the three Euclidean r
 
 /* a button's card (help_tick): its name, then what it does, in the garden's place. A line starting with a
  * space goes on from the one before (a screen reader joins them: sp_line) */
-#define HELP_LINES 4
+#define HELP_LINES 6
 static const char *const BTN_LABEL[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ",
                                           "PLAY", "REC", "OCT-", "OCT+"};
 static int help_lines(int b, const char *l[HELP_LINES])
@@ -1097,7 +1105,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("K3 DIM / K4 SLEEP"); break;
     case B_HOME:
         if (temple_mode()) {
-            L(piece_name(proj.piece)); L("SIGIMSAE, YEOBAEK,"); L("JANGDAN, ULLIM"); L("+ SELECT: TEMPO"); break;
+            L("SIGIMSAE / YEOBAEK"); L("JANGDAN / ULLIM"); L("+ SELECT: TEMPO");
+            L("ALGORITHM: 4 MODES"); L("Pyeongjo / Gyemyeon"); L("Menari / Yukjabaegi"); break;
         }
         L("THE GARDEN"); L(sanjo_mode() ? "SIGIMSAE, EVOLVE, MOTION, DRIFT" : "TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV:
@@ -1139,12 +1148,33 @@ static void draw_help(void)
     cv_rect(16, 34, 208, 6, K_TEXT);
     text_c(120, 18, &FONT_B, BTN_LABEL[ui.help - 1], K_BG);
     for (k = 0; k < n; k++)
-        text_c(120, 54 + k * 19, text_w(&FONT_S, l[k]) > 200 ? &FONT_XS : &FONT_S,
-               l[k] + (l[k][0] == ' '), K_TEXT);
+        text_c(120, n>4 ? 42+k*14 : 54+k*19, n>4 || text_w(&FONT_S, l[k]) > 200 ? &FONT_XS : &FONT_S,
+               l[k] + (l[k][0] == ' '), n>4 && k==3 ? K_ACC : K_TEXT);
+}
+
+#include "ensemble.inc"
+
+static int draw_label(int left, int top, const uint8_t *mask, uint16_t color)
+{
+    int w=mask[0], h=mask[1];
+    for (int r=0;r<h;++r)
+        for (int x=0;x<w;++x) {
+            unsigned a=(mask[2+(r*w+x)/4] >> (2*(x%4))) & 3;
+            if (a) px_blend(left+x,top+r,color,(a*16+1)/3);
+        }
+    return left+w;
+}
+
+/* Hyangak display convention: Hwangjong = Eb. Do not transpose the DSP. */
+static int draw_pitch(int x, int y, int pc, int brief, uint16_t color)
+{
+    x=draw_label(x,y,brief ? note_labels[pc] : root_labels[pc],color);
+    x=cv_text(x+1,y,&FONT_XS,"(",color);
+    x=cv_text(x,y,&FONT_XS,EN_NOTE_NAME[pc],color);
+    return cv_text(x,y,&FONT_XS,")",color);
 }
 
 #include "landscape.h"
-#include "ensemble.inc"
 
 static int menu_title_x(int view)
 {
@@ -1165,14 +1195,7 @@ static int menu_title_x(int view)
         }
     }
     if (i>=sizeof ensemble_labels/sizeof ensemble_labels[0]) return 7;
-    const uint8_t *mask=ensemble_labels[i];
-    int w=mask[0], h=mask[1];
-    for (int r=0;r<h;++r)
-        for (int x=0;x<w;++x) {
-            unsigned a=(mask[2+(r*w+x)/4] >> (2*(x%4))) & 3;
-            if (a) px_blend(7+x,1+r,K_ACC,(a*16+1)/3);
-        }
-    return 12+w;
+    return draw_label(7,1,ensemble_labels[i],K_ACC)+5;
 }
 
 static void draw_main(void)
@@ -1274,9 +1297,10 @@ static void draw_knobs(void)
         const char *tip = hint[ui.view];
         cv_rect(0, 0, 240, 15, K_PANEL);
         if (full_art() && ui.view==V_GARDEN) {
-            int x=cv_text(7,1,&FONT_XS,EN_NOTE_NAME[proj.par[P_ROOT]],K_ACC);
-            x=cv_text(x,1,&FONT_XS,".",K_ACC);
-            cv_text(x+3,1,&FONT_XS,mode_name(),K_ACC);
+            int m=proj.par[P_MODE];
+            int x=draw_pitch(7,1,proj.par[P_ROOT],0,K_ACC);
+            cv_rect(x+4,6,2,2,K_ACC);
+            draw_label(x+10,1,mode_labels[proj.pool==EN_MODE_POOL[m] ? m-MODE_PYEONGJO : 4],K_ACC);
         } else {
             char name[16];
             caps(name,view_name(ui.view),sizeof name);
@@ -1289,7 +1313,7 @@ static void draw_knobs(void)
             clock[5]+=(char)(seconds/60%10);
             clock[7]+=(char)(seconds/10%6);
             clock[8]+=(char)(seconds%10);
-            cv_text(89,1,&FONT_XS,clock,K_PAD);
+            cv_text(111,1,&FONT_T,clock,K_PAD);
         }
         if (now_touch && ui.touched >= 0) {
             char num[] = "K1";
@@ -1299,7 +1323,10 @@ static void draw_knobs(void)
             knob_text(k, value);
             const char *full = k == P_CHIME ? view_name(V_PULSE) : value;
             int x = 233 - text_w(&FONT_XS, full);
-            cv_text(x, 1, &FONT_XS, full, K_TEXT);
+            if (k==P_ROOT) {
+                x=180;
+                draw_pitch(x,1,proj.par[P_ROOT],0,K_TEXT);
+            } else cv_text(x, 1, &FONT_XS, full, K_TEXT);
             cv_text(x - 19, 1, &FONT_XS, num, K_ACC);
         } else if (full_art() && ui.view==V_SETUP) {
             char cpu[16]="CPU ";
@@ -1351,7 +1378,10 @@ static void draw_knobs(void)
                 } else text_c(cx,18,w>58 ? &FONT_T : &FONT_XS,label,ink);
             }
             knob_text(k, t);
-            if (text_w(&FONT_B, t) > 56) text_c(cx, 36, &FONT_XS, t, hot ? K_ACC : K_TEXT);
+            if (k==P_ROOT) {
+                int width=root_labels[v][0]+1+text_w(&FONT_XS,"(")+text_w(&FONT_XS,t)+text_w(&FONT_XS,")");
+                draw_pitch(cx-width/2,37,v,0,hot ? K_ACC : K_TEXT);
+            } else if (text_w(&FONT_B, t) > 56) text_c(cx, 36, &FONT_XS, t, hot ? K_ACC : K_TEXT);
             else text_c(cx, 34, &FONT_B, t, hot ? K_ACC : K_TEXT);
             if (hi > lo) {
                 if (hi-lo < 6) {

@@ -24,6 +24,10 @@ int app_expect(const char *what, int *got)
         g = (int)plat_usb_session();
     else if (!strcmp(what, "tour"))
         g = ui.tour;
+    else if (!strcmp(what, "auto_turns"))
+        g = (int)diag_turns;
+    else if (!strcmp(what, "tour_total"))
+        g = (int)diag_tour_ms;
     else if (!strcmp(what, "tour_hint"))
         g = ui.tour_hint && plat_ms() < ui.msg_until;
     else if (!strcmp(what, "same_piece"))
@@ -77,6 +81,16 @@ int app_expect(const char *what, int *got)
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)b, (void)c, (void)d;
+    if (!strcmp(cmd, "store_legacy_modes")) {
+        /* Simulate the pre-1.0.1 encoder range, including a hand-edited slot. */
+        proj.par[P_MODE] = MODE_DORIAN;
+        proj.pool = EN_MODE_POOL[MODE_DORIAN];
+        proj.slot[EN_RIVER].par[P_MODE] = MODE_DORIAN;
+        proj.slot[EN_RIVER].pool = EN_MODE_POOL[MODE_DORIAN] | 0x10;
+        proj.slot[EN_SEA].par[P_MODE] = MODE_PENT_MIN;
+        proj.slot[EN_SEA].pool = EN_MODE_POOL[MODE_PENT_MIN];
+        return project_save() == 0;
+    }
     if (!strcmp(cmd, "remember_piece")) {
         remembered_piece = proj.piece;
         return 1;

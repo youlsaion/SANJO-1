@@ -28,7 +28,7 @@ def scenes(version):
 
 
 def scene_folder(version):
-    if version in ("1.0.0-RC1H", "1.0.0-RC2", "1.0.0-RC2A", "1.0.0"):  # Same nine landscapes.
+    if version in ("1.0.0-RC1H", "1.0.0-RC2", "1.0.0-RC2A", "1.0.0", "1.0.1"):  # Same nine landscapes.
         return ROOT / "docs/img/rc1g"
     if version in ('1.0.0-RC1E', '1.0.0-RC1F', '1.0.0-RC1G'):
         return ROOT / 'docs/img' / version.split('-')[-1].lower()

@@ -71,6 +71,7 @@ void en_param_text(int i, int v, char *buf);   /* the value as the screen shows 
 
 /* commands (main loop -> render) */
 void en_init(void);
+uint32_t en_output_faults(void);
 void en_score(int piece);
 void en_set(int param, int value);
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */

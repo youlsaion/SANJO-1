@@ -1,8 +1,12 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
-v1.0.0-RC2A는 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.0-RC2A.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
+v1.0.1은 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.1.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
-**EN** · Start with the RC2A guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+**EN** · Start with the v1.0.1 guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.
+
+HOME의 응종(D) · 평조는 중심음과 선법입니다. [국립국악원 율명 자료](https://www.gugak.go.kr/ency/topic/view/1317)를 참고해 향악 기준으로 표기합니다. HOME을 길게 누르면 네 선법을 확인할 수 있습니다. ALGORITHM은 평조 → 계면조 → 메나리 → 육자배기 순으로 순환하며 왼쪽은 역순입니다. 뒤의 AMB-1 원문에 나오는 서양 선법 여덟 가지는 선택할 수 없습니다.
+
+**EN** · HOME shows the root using a Korean pitch name and letter, followed by the mode. Hold HOME for help. ALGORITHM cycles through Pyeongjo, Gyemyeon, Menari and Yukjabaegi in either direction. The eight Western modes in the historical AMB-1 reference are unavailable.
 
 ## RC2A · 단축키와 자연음 · Shortcuts and ambience
 
