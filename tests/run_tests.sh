@@ -63,6 +63,8 @@ for s in tests/scenarios/*.amb; do
         run "scenario-$n" $B/host/sanjo_host "$s" "$B/scenarios/$n"
     fi
 done
+run boot-logo sh -c 'cd "$1" && test -s logo.png && ! cmp -s logo.png title.png &&
+    cmp title.png ../cover/Boot.png' sh "$B/scenarios/boot"
 run cover-logo sh -c 'cd "$1" && test -s Boot.png && test -s Cover.png &&
     ! cmp -s Boot.png Cover.png && cmp Cover.png Held.png' sh "$B/scenarios/cover"
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"

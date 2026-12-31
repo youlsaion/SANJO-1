@@ -1,11 +1,20 @@
 wait 250
 expect title 1
 expect playing 1
+expect brightness 32
+shot logo.png
+wait 425
+expect brightness <32
+expect brightness >0
+shot logo-out.png
+wait 275
+expect brightness <32
+expect brightness >0
 shot fade.png
-wait 600
+wait 350
 expect brightness 32
 shot title.png
-wait 1900
+wait 1450
 expect title 1
 shot out.png
 wait 350

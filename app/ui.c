@@ -73,7 +73,7 @@ static struct {
     uint32_t act_t, saved_t;
     char msg[2][24];
     uint32_t title_start;
-    uint8_t title_active, title_level, cover;
+    uint8_t title_active, title_level, title_logo, cover;
     uint32_t msg_until;
     uint8_t tour_hint;
     uint8_t note_hint, mode_hint;       /* one-based indices for localized messages */

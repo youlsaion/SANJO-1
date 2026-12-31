@@ -1,6 +1,6 @@
-wait 850
+wait 1300
 shot Boot.png
-wait 2400
+wait 1950
 turn SELECT 8 100
 expect view 6
 expect cover 0
