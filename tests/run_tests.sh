@@ -59,8 +59,11 @@ for s in tests/scenarios/*.amb; do
     # These two timelines inspect specific instruments at fixed times.
     if [ "$n" = landscape ] || [ "$n" = first ]; then
         run "scenario-$n" env SANJO_REFERENCE=1 $B/host/sanjo_host "$s" "$B/scenarios/$n"
-    else
+    elif [ "$n" = autotour ]; then
         run "scenario-$n" $B/host/sanjo_host "$s" "$B/scenarios/$n"
+    else
+        # Fixtures address slots relative to the saved starting piece.
+        run "scenario-$n" env SANJO_KEEP_START=1 $B/host/sanjo_host "$s" "$B/scenarios/$n"
     fi
 done
 run boot-logo sh -c 'cd "$1" && test -s logo.png && ! cmp -s logo.png title.png &&

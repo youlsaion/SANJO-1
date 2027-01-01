@@ -1,4 +1,14 @@
 wait 3200
+expect tour 1
+expect order 1
+press SEL
+spin K1 -1
+release SEL
+tap SAVE
+press SEL
+tap PLAY
+release SEL
+expect tour 0
 turn SELECT 1
 expect view 8
 shot Timbre.png
@@ -53,7 +63,7 @@ wait 50000
 expect piece 8
 expect tour 1
 expect dirty 0
-expect store_writes 0
+expect store_writes 1
 shot TourRiver.png
 press OCT+
 wait 1200
@@ -102,4 +112,4 @@ expect playing 1
 expect tour 1
 reboot
 wait 300
-expect tour 0
+expect tour 1

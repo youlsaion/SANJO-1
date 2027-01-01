@@ -282,6 +282,11 @@ static inline void courtyard_sample(courtyard_t *a, unsigned j, float level, int
     r += a->stream * right;
     float pos = 0.14f + 0.16f * a->sway;
     mixl[j] += a->gain * (l + (1 - pos) * bell);
+    /* The wind chime shares the strike row. Water and leaves stay off the grid. */
+    if (!(j&7)) {
+        float chime = fm_fabsf(a->gain * bell);
+        if (chime > ink_peak[3]) ink_peak[3] = chime;
+    }
     mixr[j] += a->gain * (r + (1 + pos) * bell);
     rsend[j] += a->gain * (0.86f * bell + 0.09f * (l + r));
 }

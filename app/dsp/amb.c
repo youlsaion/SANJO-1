@@ -351,7 +351,7 @@ void en_play(int on) { post(C_PLAY, on, 0); }
 void en_next(void) { post(C_NEXT, 0, 0); }
 void en_tour(int request) { post(C_TOUR, request, 0); }
 void en_freeze(int on) { post(C_FREEZE, on, 0); }
-void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
+void en_seed(uint32_t s) { post(C_SEED, (int)((s >> 16) & 255u), (int)(s & 0xFFFFu)); }
 void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg) { post(C_CLOCK, msg, 0); }
 void en_tour_bridge(void) { post(C_BRIDGE, 1, 0); }
@@ -364,6 +364,17 @@ volatile uint8_t en_chord[EN_NPAD], en_chord_root, en_chord_n;
 volatile float en_drift, en_pad_level, en_bass_level;
 volatile uint32_t en_scene;
 volatile uint8_t en_loop_pos[EN_NLOOP];
+volatile uint32_t en_ink[EN_INK_RING], en_ink_head;
+static unsigned ink_frames;
+static float ink_peak[EN_INK_ROWS];
+
+static void ink_clear(void)
+{
+    ink_frames = 0;
+    for (int i=0; i<EN_INK_ROWS; ++i) ink_peak[i] = 0;
+    for (int i=0; i<EN_INK_RING; ++i) en_ink[i] = 0;
+    en_ink_head = 0;
+}
 volatile int8_t en_loop_note[EN_NLOOP][EN_LOOP_MAX];
 volatile float en_loop_glow[EN_NLOOP];
 volatile uint8_t en_drum_pos[EN_NDRUM];
@@ -1507,6 +1518,7 @@ static void quiet(void)
 
 void en_init(void)
 {
+    ink_clear();
     int i;
     tour_request = tail_frames = en_tour_done = 0;
     arrival_frames = automatic_bridge = 0;
@@ -1518,7 +1530,8 @@ void en_init(void)
     fault_hold = output_faults = 0;
     score = 0;
     take_seed = 0;
-    for (i = 0; i < EN_NPIECES; ++i) previous_intro[i] = 0;
+    for (i = 0; i < EN_NPIECES; ++i)
+        previous_intro[i] = previous_form[i] = previous_curve[i] = 0;
     temple_reset();
     for (i = 0; i <= SN; i++)
         sint[i] = fm_sinf((float)i * (FM_TWO_PI / (float)SN));
@@ -1608,6 +1621,7 @@ static void play_start(int from_top)
 
 static void play_stop(void)
 {
+    ink_clear();
     int d;
     if (sanmun())
         temple_release();
@@ -1659,7 +1673,10 @@ static void drain(void)
             if (a < P_NPARAMS)
                 apply(a, b);
             break;
-        case C_SCORE: score = a; break;
+        case C_SCORE:
+            if (score != a) ink_clear();
+            score = a;
+            break;
         case C_POOL: pool_set((uint32_t)b & 0xFFFu); break;
         case C_SLEEP:
             sleep_frames = a <= 120 ? (unsigned)a * 60u * 44100u : 0;
@@ -1679,8 +1696,8 @@ static void drain(void)
             break;
         case C_FREEZE: en_frozen = (uint8_t)(a != 0); break;
         case C_SEED:
-            take_seed = (uint32_t)(b & 0xFFFF) + 1u;
-            rng ^= (uint32_t)(b & 0xFFFF) * 2654435761u;
+            take_seed = (c & 0xffffffu) + 1u;
+            rng ^= (take_seed - 1u) * 2654435761u;
             if (!rng)
                 rng = 1u;
             break;
@@ -1736,6 +1753,37 @@ static void drain(void)
 
 /* --------------------------------------------------------------- render --- */
 #define BLK 256
+/* Sample one frame in eight, after the part gains. Keep this side chain
+ * separate from both the audio mix and the composition's random streams. */
+static float ink_part[BLK/8][EN_INK_ROWS];
+
+static void ink_sample(unsigned j, float dry)
+{
+    const float *v = ink_part[j/8];
+    for (int i=0; i<EN_INK_ROWS; ++i) {
+        float a = fm_fabsf(v[i]) * dry;
+        if (a > ink_peak[i]) ink_peak[i] = a;
+    }
+}
+
+static void ink_advance(unsigned n)
+{
+    ink_frames += n;
+    if (ink_frames < (unsigned)EN_SR/20) return;
+    ink_frames -= (unsigned)EN_SR/20;
+    uint32_t word = 0;
+    for (int i=0; i<EN_INK_ROWS; ++i) {
+        /* Half steps (~3 dB), with a floor to keep quiet cells dark. */
+        float a = ink_peak[i];
+        unsigned level = 0;
+        for (float threshold=.0015f; level<16 && a>=threshold; threshold*=1.414214f)
+            ++level;
+        word |= level << (8*i);
+        ink_peak[i] = 0;
+    }
+    en_ink[en_ink_head % EN_INK_RING] = word;
+    ++en_ink_head;
+}
 static float mixl[BLK], mixr[BLK], rsend[BLK], esend[BLK];
 #include "sanmun.h"
 
@@ -1916,6 +1964,7 @@ static void render_bass(uint32_t n)
             if (ph >= 2) ph -= 2;
             if (q >= 1) q -= 1;
             x = bass_transition(x * amp * g * (.91f + .04f * air), changed && !j);
+            if (!(j&7)) ink_part[j/8][2] = x;
             mixl[j] += x;
             mixr[j] += x;
             rsend[j] += .23f * x;
@@ -1945,6 +1994,7 @@ static void render_bass(uint32_t n)
             amp += (tgt - amp) * (tgt > 0 ? .000054f : .000061f);
             x *= amp * g;
             x = bass_transition(x, changed && j == 0);
+            if (!(j&7)) ink_part[j/8][2] = x;
             mixl[j] += x;
             mixr[j] += x;
             rsend[j] += .19f * x;
@@ -1962,6 +2012,7 @@ static void render_bass(uint32_t n)
         amp += (tgt - amp) * rate;
         x *= amp * g;
         if (sanmun()) x = bass_transition(x, changed && j == 0);
+        if (!(j&7)) ink_part[j/8][2] = x;
         mixl[j] += x;
         mixr[j] += x;
         rsend[j] += x * 0.08f;
@@ -2161,7 +2212,10 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             esend[j] *= a;
             rsend[j] *= a;
             courtyard_sample(&temple.yard, j, air, temple.air_quiet);
+            if (!(j&7)) ink_sample(j, a);
         }
+        if (en_playing) ink_advance(n);
+        else for (int i=0; i<EN_INK_ROWS; ++i) ink_peak[i] = 0;
     } else {
         render_pad(n);
         render_bass(n);

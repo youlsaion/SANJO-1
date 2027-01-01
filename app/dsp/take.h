@@ -5,6 +5,7 @@
 
 static uint32_t take_seed;
 static uint8_t previous_intro[EN_NPIECES];
+static uint8_t previous_form[EN_NPIECES], previous_curve[EN_NPIECES];
 static struct {
     uint32_t random;
     int active, character, intro, space, strength;
@@ -66,6 +67,11 @@ static void take_begin(void)
     if (take.strength < 30 && choose(30) >= take.strength) take.intro = 0;
     take.base_hand = take.hand;
     take.curve = choose(4);
+    if (previous_curve[slot] == take.curve + 1)
+        take.curve = (take.curve + 1 + choose(3)) % 4;
+    take.arrangement = choose(6);
+    if (previous_form[slot] == take.arrangement + 1)
+        take.arrangement = (take.arrangement + 1 + choose(5)) % 6;
     take.weather = choose(5) - 2;
 }
 
@@ -103,7 +109,12 @@ static void take_phrase(unsigned phrase)
 {
     if (!take.active || take.phrase == phrase) return;
     /* Presets may reset the synth several times before the first audible tick. */
-    if (take.phrase == ~0u) previous_intro[en_index(score)] = (uint8_t)(take.intro + 1);
+    if (take.phrase == ~0u) {
+        int slot = en_index(score);
+        previous_intro[slot] = (uint8_t)(take.intro + 1);
+        previous_form[slot] = (uint8_t)(take.arrangement + 1);
+        previous_curve[slot] = (uint8_t)(take.curve + 1);
+    }
     take.phrase = phrase;
     /* Latch changes only between phrases. Offset the four boundaries
      * without consuming the melodic random stream. River keeps the

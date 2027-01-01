@@ -3,7 +3,16 @@ class Sanjo extends AudioWorkletProcessor {
   constructor({processorOptions:{module}}) {
     super();
     const stub = new Proxy({}, {get:()=>()=>0});
-    const e = this.e = new WebAssembly.Instance(module, {env:stub,wasi_snapshot_preview1:stub}).exports;
+    // Give plat_ticks24 a different time origin on each visit.
+    const origin = Math.random() * 120;
+    const wasi = new Proxy({clock_time_get: (_id, _precision, ptr) => {
+      const ns = Math.floor((origin + currentTime) * 1e9);
+      const view = new DataView(this.e.memory.buffer);
+      view.setUint32(ptr, ns, true);
+      view.setUint32(ptr + 4, Math.floor(ns / 4294967296), true);
+      return 0;
+    }}, {get:(obj,key)=>obj[key] ?? (()=>0)});
+    const e = this.e = new WebAssembly.Instance(module, {env:stub,wasi_snapshot_preview1:wasi}).exports;
     e._initialize();
     e.web_master(1800);
     e.web_boot();

@@ -84,6 +84,7 @@ static struct {
     uint8_t tour;
     uint16_t visited;
     uint32_t shuffle_rng, idle_since;
+    uint32_t take_rng;
     uint8_t dimmed, low_warned, sleep;
     uint16_t take_number;
     uint32_t attack, hit_ms, voice, chime_serial, chime_ms;
@@ -359,6 +360,18 @@ static int tour_direction(void)
     return 1;
 }
 
+/* Independent streams: new takes never change the remaining shuffle order.
+ * Mix the timer's upper bits too, even on a regularly clocked MIDI start. */
+static uint32_t performance_seed(void)
+{
+    uint32_t x = (ui.take_rng += 0x9e3779b9u) ^ plat_ticks24() ^ plat_ms();
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    return x ^ (x >> 16);
+}
+
 static void step_piece(int direction, int automatic)
 {
     if (automatic) ++diag_turns;
@@ -380,7 +393,7 @@ static void step_piece(int direction, int automatic)
     project_piece(en_index(proj.piece) + direction);
     if (ui.from_piece == proj.piece) ui.transition = 0;
     project_apply();
-    en_seed(plat_ticks24() ^ plat_ms());
+    en_seed(performance_seed());
     en_regrow();
     if (temple_mode() && (!proj.piece || proj.piece>=EN_RIVER))
         ui.msg_until=0;  /* The artwork already identifies the piece in both languages. */
@@ -444,7 +457,7 @@ static void button(int b)
             en_play(0);
             say("RESTING", 0);
         } else {
-            en_seed(plat_ticks24() ^ plat_ms());
+            en_seed(performance_seed());
             en_play(1);
             say("GROWING", 0);
         }
@@ -547,7 +560,8 @@ static void input(void)
                 ui.tour_tick = plat_ms();
                 if (en_frozen) en_freeze(0);
                 en_bridge();
-                en_seed(plat_ticks24() ^ plat_ms() ^ ++ui.take_number);
+                ++ui.take_number;
+                en_seed(performance_seed());
                 en_regrow();
                 if (!en_playing) {
                     sp_tp.playing = 1;
@@ -562,14 +576,14 @@ static void input(void)
                 ui.help = 0;
                 ui.tour ^= 1;
                 ui.visited = 0;
-                ui.shuffle_rng = plat_ticks24() ^ plat_ms();
+                ui.shuffle_rng = performance_seed();
                 en_tour(TOUR_CANCEL);
                 ui.tour_ms = 0;
                 ui.tour_tick = plat_ms();
                 if (ui.tour && !en_playing) {
                     sp_tp.playing = 1;
                     sp_tp.play_t = plat_ms();
-                    en_seed(plat_ticks24() ^ plat_ms());
+                    en_seed(performance_seed());
                     en_play(1);
                 }
                 if (ui.tour) {
@@ -1932,11 +1946,27 @@ void ui_init(void)
     ui.title_start = plat_ms();
     ui.idle_since = ui.title_start;
     lcd_fill(0, 0, 240, 240, ui.title_active ? 0 : K_BG);
+    ui.tour = 1;
+    ui.tour_tick = plat_ms();
+    ui.take_rng = plat_master() ^ plat_ticks24();
+    ui.shuffle_rng = performance_seed();
+    if (!en_playing && proj.order == TOUR_SHUFFLE) {
+        int first = (int)((ui.shuffle_rng >> 8) % EN_NPIECES);
+#ifdef PLAT_HOST
+        /* Scripted encoder and migration fixtures start at a known slot. */
+        if (getenv("SANJO_KEEP_START") || getenv("SANJO_REFERENCE"))
+            first = en_index(proj.piece);
+#endif
+        if (first != en_index(proj.piece)) {
+            project_piece(first);
+            project_apply();
+        }
+    }
 #ifdef PLAT_HOST
     /* Fixed-timing screenshots use the original opening. */
     if (!getenv("SANJO_REFERENCE"))
 #endif
-        en_seed(plat_ticks24() ^ plat_ms() ^ plat_master());
+        en_seed(performance_seed());
     if (!en_playing)
         en_play(1);                              /* it grows from the start */
     sp_tp.playing = 1;

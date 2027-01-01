@@ -12,9 +12,6 @@ spin K4 1
 release SEL
 expect sleep 1
 expect dirty 0
-press SEL
-tap PLAY
-release SEL
 expect tour 1
 wait 871000
 expect playing 1

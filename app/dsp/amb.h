@@ -113,6 +113,9 @@ extern volatile uint8_t en_chord_n;            /* its distinct tones: 3 or 4 */
 extern volatile float en_drift;                /* 0..1: how far to the next chord */
 extern volatile float en_pad_level, en_bass_level;
 extern volatile uint8_t en_loop_pos[EN_NLOOP];
+/* Jeonggan display: one packed set of four direct-sound peaks every 50 ms. */
+enum { EN_INK_RING = 64, EN_INK_ROWS = 4 };
+extern volatile uint32_t en_ink[EN_INK_RING], en_ink_head;
 extern volatile int8_t en_loop_note[EN_NLOOP][EN_LOOP_MAX];   /* -1 rest, else the slot's offset */
 extern volatile float en_loop_glow[EN_NLOOP];  /* 0..1: a bell just rang from this loop */
 extern volatile uint8_t en_drum_pos[EN_NDRUM];

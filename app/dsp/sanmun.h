@@ -986,6 +986,13 @@ static void render_temple(uint32_t n)
                    + 0.11f * wood(force, temple.body + 6, 0.183f);
         temple.body[9] += 0.41f * (force - temple.body[9]);
         float pluck = 1.65f * bell_vol * (0.62f * temple.body[9] + body);
+        if (!(j&7)) {
+            float *v = ink_part[j/8];
+            v[0] = .74f * reed;
+            v[1] = .82f * pluck;
+            v[2] = 0;
+            v[3] = .84f * gong;
+        }
         sanmun_space(j, gong, reed, pluck, wet);
     }
     temple.air_level = air;

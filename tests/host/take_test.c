@@ -18,6 +18,7 @@ int main(void)
     for (int index=0; index<EN_NPIECES; ++index) {
         int id = en_slot(index), last=-1, intros=0, curves=0;
         en_piece(id,p,&mask);
+        int last_form=-1, last_curve=-1, forms=0;
         for (unsigned s=1; s<=128; ++s) {
             en_score(id);
             en_seed(s * 217u);
@@ -30,6 +31,10 @@ int main(void)
             en_play(1);
             drain();
             assert(take.active && take.intro != last);
+            assert(take.arrangement != last_form && take.curve != last_curve);
+            last_form = take.arrangement;
+            last_curve = take.curve;
+            forms |= 1 << last_form;
             last = take.intro;
             intros |= 1 << last;
             curves |= 1 << take.curve;
@@ -74,7 +79,7 @@ int main(void)
                 assert(seen == 31);
             }
         }
-        assert(intros == 15 && curves == 15);
+        assert(intros == 15 && curves == 15 && forms == 63);
         en_set(P_EVOLVE,0);
         en_regrow();
         drain();

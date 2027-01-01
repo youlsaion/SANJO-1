@@ -31,9 +31,7 @@ expect par19 4
 expect pool 0x4AD
 turn ALGO 1
 expect par20 11
-press SEL
-tap PLAY
-release SEL
+expect tour 1
 wait 2500
 shot tour.png
 store_legacy_modes

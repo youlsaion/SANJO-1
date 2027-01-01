@@ -11,6 +11,7 @@ e.web_boot();
 const run = n => { while(n--) e.web_render(128); };
 const read = e.sanjo_read;
 run(80);
+assert.equal(read(7),1,'Tour starts on boot');
 // Exclude the nameplate, controls and instrument flashes from landscape checks.
 const art = () => new Uint16Array(e.memory.buffer,e.web_fb(),240*140).slice(240*40);
 for(let i=0;i<9;i++){
@@ -54,7 +55,7 @@ const before=read(8);
 chord(4);
 assert.notEqual(read(8),before);
 chord(10);
-assert.equal(read(7),1);
-chord(10);
 assert.equal(read(7),0);
+chord(10);
+assert.equal(read(7),1);
 console.log("Pages controls OK");

@@ -3,7 +3,7 @@ store0823
 reboot
 wait 3300
 expect piece 8
-expect order 0
+expect order 1
 expect par16 -7
 expect par17 0
 expect par29 40

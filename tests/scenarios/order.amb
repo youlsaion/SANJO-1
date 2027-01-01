@@ -1,5 +1,10 @@
 wait 3300
 listen
+expect order 1
+expect tour 1
+press SEL
+spin K1 -1
+release SEL
 expect order 0
 remember_piece
 press SEL
@@ -20,10 +25,7 @@ tap SAVE
 reboot
 wait 3300
 expect order 1
-expect tour 0
-press SEL
-tap PLAY
-release SEL
+expect tour 1
 tour_end
 wait 6300
 expect auto_turns 1
@@ -43,13 +45,10 @@ tap SAVE
 reboot
 wait 3300
 expect auto_turns 0
-expect tour_total 0
+expect tour_total >3000
 expect order 2
-expect tour 0
+expect tour 1
 expect same_piece 1
-press SEL
-tap PLAY
-release SEL
 tour_end
 wait 6300
 expect same_piece 1
@@ -80,7 +79,6 @@ expect order 0
 tap OCT+
 press SEL
 spin K1 2
-tap PLAY
 release SEL
 expect tour 1
 expect order 2

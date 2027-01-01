@@ -17,6 +17,8 @@ void app_init(void)
     diag_init();
     en_init();
     project_load();                      /* defaults when nothing (or another format) is saved */
+    /* Upgrade the old ORDER default once. Keep an explicit SINGLE selection. */
+    if (!proj.rsv[4] && proj.order == TOUR_ORDER) proj.order = TOUR_SHUFFLE;
     project_apply();
 }
 void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12)

@@ -8,6 +8,14 @@ SANJO-1은 M-VAVE FM-1에서 스스로 연주하는 국악 앰비언트 신디�
 
 **EN** · SANJO-1 is a generative Korean ambient synthesizer for the M-VAVE FM-1.
 
+## [v1.0.4 · 창호와 자동 투어 · Lattice Windows and Shuffle Tour](https://github.com/youlsaion/SANJO-1/releases/tag/v1.0.4)
+
+전원을 켜면 아홉 풍경 중 한 곳에서 연주가 시작됩니다. 기본 SHUFFLE 투어는 각 작품을 한 번씩 들려준 뒤 순서를 다시 섞습니다. HOME의 창호 세 폭에는 악기 소리에 따라 불이 들어옵니다.
+
+**EN** · Power on to start a tour. SHUFFLE picks a random opening scene and plays all nine once before reshuffling. Three lattice windows on HOME light up with the instruments.
+
+[펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v1.0.4/sanjo-1.0.4.fwsc) · [SHA-256](firmware/sanjo-1.0.4.fwsc.sha256) · [변경 사항 · Release notes](docs/RELEASE-1.0.4.md) · [안내서 · Guide](docs/GUIDE.md) · [PDF](docs/SANJO-1-1.0.4.pdf) · [웹 연주 · Play](https://youlsaion.github.io/SANJO-1/)
+
 ## [v1.0.1 · 율명과 네 선법 · Korean Pitch Names and Four Modes](https://github.com/youlsaion/SANJO-1/releases/tag/v1.0.1)
 
 HOME에 응종(D) · 평조처럼 중심음과 선법을 표시합니다. ALGORITHM은 평조, 계면조, 메나리, 육자배기만 양방향으로 순환합니다. HOME을 길게 눌러 네 선법을 확인하세요. 설치 전 필요한 설정은 SAVE로 저장하세요.

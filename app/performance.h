@@ -119,6 +119,44 @@ static void instrument(int kind, int voice, int light)
     }
 }
 
+/* Read the last 2.4 seconds in twelve cells, oldest on the left.
+ * Each group of four gets a wider gutter, as on the original display. */
+static void jeonggan(uint32_t head)
+{
+    unsigned q[EN_INK_ROWS][12]={{0}};
+    for (int n=0;n<48;n++){
+        uint32_t w=en_ink[(head-1-n)%EN_INK_RING];
+        for(int r=0;r<EN_INK_ROWS;r++){
+            unsigned a=(w>>(8*r))&255;
+            if(a>q[r][11-n/4])q[r][11-n/4]=a;
+        }
+    }
+
+    const uint16_t wood=RGB(107,68,43), line=RGB(164,113,70);
+    for(int j=0;j<3;j++){
+        int left=3+32*j;
+        cv_rect(left,1,30,30,wood);
+        cv_rect(left,2,30,1,line);
+        cv_rect(left+1,3,28,26,RGB(49,31,26));
+        for(int r=0;r<4;r++)for(int i=0;i<4;i++){
+            int x=left+3+6*i,y=4+6*r,k=j*4+i;
+            int a=q[r][k];
+            uint16_t c=mix(RGB(47,55,53),RGB(255,170,62),a?(6+10*a/16)*(k+8)/19:0);
+            cv_rect(x,y,5,5,c);
+            if(a)cv_rect(x+1,y+1,3,3,mix(c,RGB(255,242,181),a*(k+5)/16));
+            if((i==0||i==3)&&(r==0||r==3)){
+                cv_rect(x+(i?1:3),y+(r?1:0),1,4,wood);
+                cv_rect(x+(i?1:0),y+(r?1:3),4,1,wood);
+            }
+        }
+        cv_rect(left+1,28,28,1,line);
+        cv_rect(left+27,4,1,23,line);
+        cv_rect(left+1,4,1,23,line);
+        cv_rect(left+14,14,3,3,wood);
+        cv_rect(left+15,15,1,1,RGB(238,183,99));
+    }
+}
+
 static void performance(uint32_t h)
 {
     uint32_t now=plat_ms();
@@ -169,15 +207,12 @@ static void performance(uint32_t h)
     int fade=elapsed>=1600 ? 0 : 1600-(int)elapsed;
     int light=live ? 5+(11*fade*fade+1280000)/2560000 : 5;
     h=hash(active,light | (live<<8) | (en_playing<<9));
-    for (int i=0;i<4;i++) h=hash(h,en_loop_pos[i]);
+    uint32_t head=en_ink_head;
+    h=hash(h,head);
     if (ui.sig[1]==h) return;
     ui.sig[1]=h;
     cv_begin(240,STRIP_H,K_BG);
-    for (int i=0;i<4;i++) {
-        int p=12*en_loop_pos[i]/EN_LOOP_LEN[i];
-        for (int j=0;j<12;j++)
-            cv_rect(7+j*7+(j/4)*3,3+i*7,6,5,j==p?(en_playing?K_ACC:K_DIM):K_LINE);
-    }
+    jeonggan(head);
     if (kind) instrument(kind,voice,light);
     const char *name=scene_name(kind|((uint32_t)voice<<24));
     text_c(196,8,text_w(&FONT_S,name)>82?&FONT_XS:&FONT_S,name,

@@ -665,6 +665,40 @@ static void check_sea_phase(void)
     }
 }
 
+static void check_jeonggan(void)
+{
+    int32_t out[512];
+    int16_t p[P_NPARAMS];
+    uint16_t mask;
+    en_init();
+    en_piece(0,p,&mask);
+    p[P_PAD]=p[P_BELLS]=p[P_BASS]=p[P_EAVES]=0;
+    for (int i=0; i<P_NPARAMS; ++i) en_set(i,p[i]);
+    en_pool(mask);
+    en_regrow();
+    en_play(1);
+    for (int i=0; i<200; ++i) en_render(out,256,4096);
+    assert(en_ink_head==23);
+    unsigned hits=0;
+    for (unsigned i=0; i<en_ink_head; ++i) {
+        assert(!(en_ink[i]&0xffffffu));
+        if (en_ink[i]>>24) ++hits;
+    }
+    assert(hits);
+    en_play(0);
+    en_render(out,256,4096);
+    assert(!en_ink_head);
+    for (int i=0;i<EN_INK_RING;i++) assert(!en_ink[i]);
+    for (int row=0;row<EN_INK_ROWS;row++) {
+        ink_peak[row]=.01f;
+        ink_advance(2205);
+        ink_peak[row]=.15f;
+        ink_advance(2205);
+        assert(en_ink[2*row] && en_ink[2*row]<en_ink[2*row+1]);
+        assert(!(en_ink[2*row+1]&~(255u<<(8*row))));
+    }
+}
+
 int main(void)
 {
     int32_t out[512];
@@ -742,6 +776,7 @@ int main(void)
     en_play(1);
     en_render(stereo,1,4096);
     assert(!en_asleep && en_playing && sleep_amp > 0 && sleep_amp < .01f);
-    puts("sanjo: 36 ensembles, 4 modes x 12 roots, edited pools, cadences, low voices, tuning and sigimsae ok");
+    check_jeonggan();
+    puts("sanjo: 36 ensembles, 4 modes x 12 roots, edited pools, cadences, low voices, tuning, sigimsae and jeonggan ok");
     return 0;
 }

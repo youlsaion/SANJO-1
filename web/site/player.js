@@ -52,7 +52,7 @@ $("#play").onclick=async()=>{
     await context.suspend();
     $("fieldset").disabled=true;
     $("#play").textContent="▶  계속 · Resume";
-  }else play(node ? null : 0);
+  }else play(null);
 };
 choices.forEach((b,i)=>b.onclick=()=>play(i));
 sliders.forEach((s,i)=>{

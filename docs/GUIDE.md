@@ -1,11 +1,11 @@
-# SANJO-1 · v1.0.1
+# SANJO-1 · v1.0.4
 
 ## 첫 연주 · First performance
 
 ### FM-1에서 시작하기 · On the instrument
-MASTER를 낮추고 전원을 켭니다. 타이틀에서 버튼을 누르거나 노브를 돌려 건너뜁니다. HOME에서 소리를 조금씩 올리고, 정지 상태라면 PLAY를 누릅니다.
+MASTER를 낮추고 전원을 켜면 자동으로 투어가 시작됩니다. 기본값인 SHUFFLE에서는 첫 곡부터 무작위로 선택하고 아홉 작품을 한 번씩 연주합니다. 타이틀에서 버튼을 누르거나 노브를 돌려 건너뜁니다. HOME에서 소리를 조금씩 올리고, 정지 상태라면 PLAY를 누릅니다.
 
-**EN** · Start with MASTER low. Press a button or turn a knob to skip the cover. Raise the level gradually on HOME. If stopped, press PLAY.
+**EN** · Start with MASTER low. TOUR starts automatically. The default SHUFFLE picks a random opener and plays each of the nine pieces once per cycle. Press a button or turn a knob to skip the cover. Raise the level gradually on HOME. If stopped, press PLAY.
 
 ### 한 음 뒤에 귀 기울이기 · Listen for the reply
 산문에서 징의 잔향을 따라가 보세요. 대금이 답하면 HOME K1으로 시김새를 깊게 하고, K2를 내려 다음 응답을 앞당겨 보세요.
@@ -35,6 +35,18 @@ MASTER를 낮추고 전원을 켭니다. 타이틀에서 버튼을 누르거나 
 K1 시김새는 음의 굽힘과 떨림, K2 여백은 쉼, K3 장단은 리듬, K4 울림은 잔향입니다. SELECT는 페이지 이동, HOME을 누르고 SELECT를 돌리면 템포입니다.
 
 **EN** · K1 controls ornament, K2 space, K3 rhythm and K4 reverb. Turn SELECT to browse pages. Hold HOME and turn SELECT for tempo.
+
+### 창호 문살 · Sound history
+
+세 폭의 창호에 소리가 불빛으로 나타납니다. 맨 오른쪽 칸이 가장 최근 소리입니다. 한 칸은 0.2초이며, 지난 2.4초의 연주가 왼쪽으로 흐르며 옅어집니다. 위에서부터 숨(대금·피리), 줄(가야금·거문고), 밑음(너울·아쟁·생황), 두드림(징·편종·편경·풍경)입니다.
+
+**EN** · Three lattice windows light up with the newest sound on the right. Twelve 0.2-second cells show 2.4 seconds of playing, fading toward the left. From top to bottom, the rows show winds, plucked strings, the low part and percussion including the wind chime.
+
+같은 줄에서 밝을수록 그 순간의 악기 소리가 강합니다. 공간 효과를 더하기 전의 악기 신호를 사용하므로 잔향이나 물소리, 잎새만 들릴 때는 새 칸이 비어 있어도 정상입니다. 정지하거나 작품을 바꾸면 기록이 지워집니다.
+
+**EN** · Brighter cells indicate stronger direct sound within each part. Reverb, water and leaves do not light the grid. Stopping or switching pieces clears the history.
+
+## 악대와 자연 · Ensemble and nature
 
 ### GLO × 1 / 악대 AKDAE
 
@@ -100,14 +112,14 @@ HOME에서 GLO 또는 LFO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 �
 **EN** · Start a new interpretation with the current settings. EDIT requests a phrase at the next bar. REC freezes or releases the flow. Take numbers do not identify recordings.
 
 ### SEL + PLAY / TOUR
-자동 전환은 앞곡 6초, 다음 곡 4초입니다. 곡마다 약 5~10분을 듣습니다. 정지하거나 흐름을 고정한 동안은 제외합니다. SEL을 누르고 K1으로 순서대로, 무작위, 한 곡 반복을 고릅니다.
+SEL + PLAY로 투어만 끄거나 다시 켭니다. 자동 전환은 앞곡 6초, 다음 곡 4초입니다. 곡마다 약 5~10분을 듣습니다. 정지하거나 흐름을 고정한 동안은 제외합니다. SEL을 누르고 K1으로 순서대로, 무작위, 한 곡 반복을 고릅니다.
 
 **EN** · Toggle TOUR with a 6-second fade out and a 4-second fade in. Each stop lasts about 5–10 minutes of active playback, excluding pauses and freezes. Hold SEL and turn K1 for ORDER, SHUFFLE or SINGLE.
 
 ### SEL + K2 / K3
-K2로 변주량을 조절합니다. 0보다 높인 뒤 SEL + EDIT로 새 연주를 시작해 약 5분간의 변화를 들어 보세요. K3는 5분 동안 조작이 없을 때 화면을 어둡게 하는 기능입니다. SAVE를 짧게 눌러 순서와 화면 설정을 저장합니다. 다시 켜면 순회는 꺼집니다.
+K2로 변주량을 조절합니다. 0보다 높인 뒤 SEL + EDIT로 새 연주를 시작해 약 5분간의 변화를 들어 보세요. K3는 5분 동안 조작이 없을 때 화면을 어둡게 하는 기능입니다. SAVE를 짧게 눌러 순서와 화면 설정을 저장합니다. 재부팅하면 저장한 순서로 투어를 시작합니다. 이전 버전의 ORDER는 처음에 SHUFFLE로 바뀝니다. ORDER로 돌아가려면 SEL + K1으로 고른 뒤 SAVE를 누르세요. 기존 SINGLE은 유지합니다.
 
-**EN** · Set Evolve above zero with K2, then press SEL + EDIT to hear the five-minute form. K3 enables dimming after five idle minutes. Tap SAVE to store order and dimming. TOUR starts off after a reboot.
+**EN** · Set Evolve above zero with K2, then press SEL + EDIT to hear the five-minute form. K3 enables dimming after five idle minutes. Tap SAVE to store order and dimming. TOUR starts in the saved mode on reboot. Legacy ORDER becomes SHUFFLE unless you select ORDER with SEL + K1 and save again. Legacy SINGLE is preserved.
 
 ### SEL + K4 / SLEEP
 SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지·고정 중에도 시간이 흐릅니다. 마지막 30초 동안 소리가 줄고 연주와 순회가 멈추며 화면이 어두워집니다. PLAY로 다시 시작합니다. 타이머는 저장되지 않습니다.
@@ -147,11 +159,11 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.1을 확인합니다. 진단판과 USB ID가 같습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.4을 확인합니다. 개발판과 USB ID가 같습니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.1. The diagnostic build shares this USB ID.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.4. The development build shares this USB ID.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.1.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.4.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

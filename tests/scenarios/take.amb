@@ -30,9 +30,6 @@ release SEL
 wait 400
 expect playing 1
 expect dirty 0
-press SEL
-tap PLAY
-release SEL
 wait 2900
 expect tour 1
 press SEL

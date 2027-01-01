@@ -414,6 +414,7 @@ int project_load(void)
 int project_save(void)
 {
     keep();
+    proj.rsv[4] = 1; /* An explicit ORDER now overrides the shuffle default. */
     proj.rsv[3] = 1; /* Preserve subsequent wind mix edits. */
     proj.rsv[2] = 1; /* An explicit River level of 19 now belongs to the player. */
     proj.rsv[1] = 1;

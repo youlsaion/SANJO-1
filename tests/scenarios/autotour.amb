@@ -1,0 +1,25 @@
+wait 3400
+expect tour 1
+expect order 1
+expect playing 1
+expect dirty 0
+expect store_writes 0
+shuffle_check
+remember_piece
+tour_end
+wait 6500
+expect same_piece 0
+expect auto_turns 1
+expect dirty 0
+expect store_writes 0
+press SEL
+tap PLAY
+release SEL
+expect tour 0
+expect playing 1
+reboot
+wait 3400
+expect tour 1
+expect order 1
+expect playing 1
+expect dirty 0
