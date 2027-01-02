@@ -76,7 +76,7 @@ static void temple_release(void)
 }
 
 /* Single-word handoff. Even a repeat of the same string has its own edge. */
-volatile uint32_t en_attack;
+volatile uint32_t en_attack, en_key_notes;
 static void lcd_attack(unsigned scene, unsigned voice)
 {
     en_attack = ((en_attack + 65536u) & 0xffff0000u) | (voice << 8) | scene;
@@ -98,6 +98,7 @@ static void field_bridge(void)
 
 static void temple_reset(void)
 {
+    en_key_notes = 0;
     lcd_attack(SCENE_GAP, 0);
     temple_release();
     for (int i = 0; i < 3; i++)
@@ -998,6 +999,16 @@ static void render_temple(uint32_t n)
     temple.air_level = air;
     temple.air_quiet = quiet;
     en_pad_level = f->amp;
+    /* Atomic snapshot for the panel. Keep the wind gate and all three
+     * string attacks independent, including overlapping rolls. */
+    uint32_t notes = par[P_PAD] && f->gate ? (uint32_t)f->note : 0;
+    if (par[P_BELLS])
+        for (unsigned i = 0; i < 3; ++i) {
+            const silk_t *s = &temple.silk[i];
+            if (s->age < 4410u) /* 100 ms before the panel release */
+                notes |= (uint32_t)s->note << (8u * (i + 1u));
+        }
+    en_key_notes = notes;
     /* Only light the low part at an actual entrance or pitch/timbre
      * change. A simultaneous foreground attack takes priority. */
     uint32_t key = en_playing && !en_frozen && low_open() && par[P_BASS] && !bass.rest

@@ -1,0 +1,47 @@
+wait 3200
+expect lights 1
+expect panel_visible 1
+expect oct_leds 3
+tapkey 1
+expect pool 0x2A5
+expect dirty 0
+tap PLAY
+wait 400
+expect bright_keys 0
+expect soft_keys 0
+expect panel_visible 1
+tap GLO
+tap GLO
+tap GLO
+spin K4 1
+wait 200
+expect lights 2
+expect bright_keys 77941332
+expect soft_keys 0
+spin K4 1
+wait 200
+expect lights 3
+expect bright_keys 0
+expect soft_keys 77941332
+tap SAVE
+reboot
+wait 3200
+expect lights 3
+tap GLO
+tap GLO
+tap GLO
+spin K4 -3
+wait 250
+expect lights 0
+expect bright_keys 0
+expect soft_keys 0
+expect panel_visible 1
+tap HOME
+tap OCT+
+wait 400
+expect oct_leds 3
+expect panel_visible 1
+tap ENV
+wait 200
+expect oct_leds 0
+expect panel_visible 1

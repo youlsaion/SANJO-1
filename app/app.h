@@ -19,8 +19,8 @@ int app_sysex(const uint8_t *p, uint32_t n);
 #endif
 
 /* Dedicated SANJO project pair. Keep the platform panel calibration pair. */
-enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xD8000u, 0xDC000u}
+enum { OBJ_PROJ, OBJ_PANEL, OBJ_BLE, OBJ_NOBJ };
+#define APP_STORE_MAP {0xD8000u, 0xDC000u, 0xDE000u}
 #define PROJ_MAGIC 0x314A4E53u           /* "SNJ1" */
 #define PROJ_FORMAT 11u                  /* Six new scores before Bamboo and Seoul. */
 #define NPIECES EN_SLOT_COUNT  /* on-flash layout, including reserved slots 1..7 */
@@ -34,7 +34,7 @@ typedef struct {
     uint32_t magic, format;
     int16_t par[P_NPARAMS];              /* the piece playing, as it is now (amb.h P_*) */
     uint16_t pool;                       /* its scale, relative to the root (bit 0 = the root) */
-    uint8_t leds;                        /* lights: 0 off, 1 keys and the buttons' glow, 2 keys only */
+    uint8_t leds;                        /* lights: 0 Off, 1 Live, 2 Scale, 3 Both. Buttons always glow. */
     uint8_t piece;                       /* which piece */
     uint8_t order, dim; /* previously reserved, format 11 */
     slot_t slot[NPIECES];                /* every piece as it was left (Tune and MIDI out are global) */

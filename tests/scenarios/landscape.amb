@@ -64,7 +64,7 @@ tap HOME
 press SEL
 wait 1100
 shot shortcuts.png
-said SEL button. PLAY: TOUR 5-10 MIN. EDIT: NEW TAKE. K1 ORDER / K2 EVOLVE. K3 DIM / K4 SLEEP
+said SEL button. PLAY: TOUR 5-10 MIN. EDIT: NEW TAKE. K1 ORDER / K2 EVOLVE. K3 DIM / K4 SLEEP. KEY: EDIT SCALE
 release SEL
 expect view 0
 expect dirty 0
@@ -80,10 +80,18 @@ tap PLAY
 wait 1900
 shot stone.png
 tap HOME
+press SEL
 tapkey b3
+release SEL
+press SEL
 tapkey b4
+release SEL
+press SEL
 tapkey b1
+release SEL
+press SEL
 tapkey b2
+release SEL
 wait 1900
 shot custom.png
 tap FX

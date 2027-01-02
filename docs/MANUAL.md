@@ -1,5 +1,9 @@
 # SANJO-1 사용 안내 · Quick start and AMB-1 reference
 
+v1.0.5에서는 SEL을 누른 채 건반을 눌러 음계를 편집합니다. SETUP K4의 Live, Scale, Both, Off는 건반 조명만 바꾸며 비활성 버튼은 계속 은은하게 켜집니다. 아래 AMB-1 원문의 건반 조작과 조명 설정은 이전 방식입니다.
+
+**EN** · In v1.0.5 hold SEL and press a key to edit the scale. SETUP K4 selects Live, Scale, Both or Off for keys. Inactive buttons always glow. The AMB-1 reference below describes the older controls.
+
 v1.0.1은 [첫 연주부터 설치와 복구까지](GUIDE.md) 또는 [PDF 설명서](SANJO-1-1.0.1.pdf)를 먼저 읽으세요. 아래 시간표의 곡 순서와 악기 설명은 이전 녹음 기준입니다. 현재 해무의 기본 저음은 생황입니다.
 
 **EN** · Start with the v1.0.1 guide or PDF above. The timed listening table documents an earlier recording. Sea Mist now defaults to saenghwang.

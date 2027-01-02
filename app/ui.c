@@ -63,6 +63,7 @@ static struct {
     uint8_t view;
     uint8_t rings;
     uint32_t btn, keys, btn_used;
+    uint32_t oct_flash, oct_ms, tails, last_key[NKEYS];
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
     uint32_t down_t[NB];               /* when each button went down */
@@ -226,7 +227,7 @@ static void knob_range(int k, int *lo, int *hi)
         *hi = en_param_info(k)->hi;
     } else {
         *lo = 0;
-        *hi = k == K_LEDS ? 2 : k == K_CPU ? 100 : 0;
+        *hi = k == K_LEDS ? 3 : k == K_CPU ? 100 : 0;
     }
 }
 static const char *knob_name(int k)
@@ -240,8 +241,8 @@ static void knob_text(int k, char *b)
     int v = knob_get(k);
     if (k < P_NPARAMS) {
         en_param_text(k, v, b);
-    } else if (k == K_LEDS) {                    /* On: the keys, and the unlit buttons glow; Keys: no glow */
-        const char *n = v == 2 ? "Keys" : v ? "On" : "Off";
+    } else if (k == K_LEDS) {
+        const char *n = v == 3 ? "Both" : v == 2 ? "Scale" : v ? "Live" : "Off";
         while ((*b++ = *n++))
             ;
     } else if (k == K_CPU) {
@@ -374,6 +375,9 @@ static uint32_t performance_seed(void)
 
 static void step_piece(int direction, int automatic)
 {
+    ui.tails = 0;
+    ui.oct_flash = 1u << (direction > 0 ? B_OCTUP : B_OCTDN);
+    ui.oct_ms = plat_ms();
     if (automatic) ++diag_turns;
     if (!automatic) ui.visited = 0;
     ui.rings = 0;
@@ -534,6 +538,10 @@ static void screen_blit(uint32_t x, uint32_t y)
 }
 
 #include "title.h"
+#if FM1B_BT_AUDIO && !defined(PLAT_WEB)
+#define SANJO_SPEAKER 1
+#include "speaker.h"
+#endif
 
 static void input(void)
 {
@@ -543,6 +551,12 @@ static void input(void)
         title_skip();
     ch = btn ^ ui.btn;
     ui.btn = btn;
+#ifdef SANJO_SPEAKER
+    if (speaker_input(btn, ch, keys)) {
+        midi_in();
+        return;
+    }
+#endif
     for (i = 0; i < NB; i++) {
         uint32_t m = 1u << i;
         if (!(ch & m))
@@ -603,9 +617,13 @@ static void input(void)
     if ((btn & oct) == oct) ui.btn_used |= oct;
     ch = keys ^ ui.keys;
     ui.keys = keys;
-    for (i = 0; i < NKEYS; i++)
-        if ((ch & keys) >> i & 1u)
-            toggle_note((int)((5u + i) % 12u));  /* key 0 is F3 */
+    if (btn == (1u << B_SEL) && (ch & keys)) {
+        ui.btn_used |= btn;
+        ui.help = 0;
+        for (i = 0; i < NKEYS; i++)
+            if ((ch & keys) >> i & 1u)
+                toggle_note((int)((5u + i) % 12u));  /* key 0 is F3 */
+    }
     if (btn || keys || ch)
         ui.act_t = plat_ms();
     midi_in();
@@ -1116,7 +1134,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         L("PLAY: TOUR 5-10 MIN");
         L("EDIT: NEW TAKE");
         L("K1 ORDER / K2 EVOLVE");
-        L("K3 DIM / K4 SLEEP"); break;
+        L("K3 DIM / K4 SLEEP"); L("KEY: EDIT SCALE"); break;
     case B_HOME:
         if (temple_mode()) {
             L("SIGIMSAE / YEOBAEK"); L("JANGDAN / ULLIM"); L("+ SELECT: TEMPO");
@@ -1139,7 +1157,11 @@ static int help_lines(int b, const char *l[HELP_LINES])
         break;
     case B_SEQ: L(temple_mode() ? "JING / P.JONG / P.GYEONG" : "THE PULSE"); L(temple_mode() ? "LEVEL, MOTION, SWING, SHINE" : "LEVEL, HITS, SWING, HATS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("1X: AKDAE"); L("INSTRUMENTS"); L("2X: NATURE"); L("AMBIENT SOUNDS"); break;
+    case B_GLO: L("1X: AKDAE"); L("INSTRUMENTS"); L("2X: NATURE"); L("AMBIENT SOUNDS"); L("3X: SETUP / K4 LIGHTS");
+#ifdef SANJO_SPEAKER
+        L("PLAY: BT AUDIO");
+#endif
+        break;
     case B_EDIT: L(sanjo_mode() ? "NEXT PHRASE" : "NEXT CHORD"); L("ON THE NEXT BAR");
         if (temple_mode()) L("SEL+EDIT: NEW TAKE");
         break;
@@ -1435,22 +1457,63 @@ static void draw_knobs(void)
     screen_blit(0, KNB_Y);
 }
 
+/* F3..G5. Fold out-of-range notes by octaves, never light every octave. */
+static uint32_t melody_keys(uint32_t notes)
+{
+    uint32_t mask = 0;
+    while (notes) {
+        int n = notes & 255u;
+        notes >>= 8;
+        if (!n) continue;
+        while (n < 53) n += 12;
+        while (n > 79) n -= 12;
+        mask |= 1u << (n - 53);
+    }
+    return mask;
+}
+
 static void leds(void)
 {
-    uint32_t b = 0, k = 0, i, ap = pool_abs();
-    b |= 1u << VIEW_BTN[ui.view];
+    uint32_t now = plat_ms(), b = 1u << VIEW_BTN[ui.view];
+    const uint32_t oct = (1u << B_OCTDN) | (1u << B_OCTUP);
     if (ui.tour) b |= 1u << B_SEL;
-    if (en_playing)
-        b |= 1u << B_PLAY;
-    if (en_frozen)
-        b |= 1u << B_REC;
+    if (en_playing) b |= LED_PLAY_GREEN;
+    if (en_frozen) b |= 1u << B_REC;
     if (ui.dirty) b |= 1u << B_SAVE;
-    if (proj.leds)
-        for (i = 0; i < NKEYS; i++)
-            if (ap >> ((5u + i) % 12u) & 1u)
-                k |= 1u << i;
-    plat_glow(proj.leds == 1);
-    plat_leds(b, k);
+    if (ui.view == V_GARDEN && !ui.cover) b |= oct;
+    uint32_t elapsed = now - ui.oct_ms;
+    if (elapsed < 300u) {
+        if (elapsed < 140u) b ^= ui.oct_flash;
+        else b |= ui.oct_flash;
+    } else ui.oct_flash = 0;
+
+    uint32_t k = 0, mid = 0, dim = 0, ap = pool_abs();
+    if (proj.leds & 1u) {
+        if (en_playing && !en_frozen && temple_mode()) {
+            k = melody_keys(en_key_notes);
+            /* Top key marks a wind chime, independent of the scale. */
+            if (ui.chime_live && now - ui.chime_ms < 180u)
+                k |= 1u << (NKEYS - 1);
+        }
+        ui.tails |= k;
+    } else ui.tails = 0;
+    for (unsigned i = 0; i < NKEYS; ++i) {
+        uint32_t bit = 1u << i;
+        if ((proj.leds & 2u) && (ap >> ((5u + i) % 12u) & 1u)) {
+            if (proj.leds == 2) k |= bit;
+            else dim |= bit;
+        }
+        if (!(ui.tails & bit)) continue;
+        uint32_t age = now - ui.last_key[i];
+        if (k & bit) ui.last_key[i] = now;
+        else if (age < 100u) mid |= bit;
+        else if (age < 260u) dim |= bit;
+        else ui.tails &= ~bit;
+    }
+    /* The physical PLAY button has separate red and green LED lines. */
+    uint32_t panel = (((1u << NB) - 1u) & ~(1u << B_PLAY)) | LED_PLAY_GREEN;
+    plat_lights(b, k, panel & ~b, dim & ~(k | mid), 2);
+    plat_lights_mid(0, mid);
 }
 
 /* AUTOSAVE: a few seconds after a change, while resting and quiet, nothing touched (a flash erase
@@ -1723,6 +1786,10 @@ static void sp_snap(void)
     sp.chord = sp_chord_sig();
 }
 
+#ifdef SANJO_SPEAKER
+#include "speaker_screen.h"
+#endif
+
 static void speak(void)
 {
     uint32_t now = plat_ms(), c;
@@ -1939,6 +2006,9 @@ static void speak_dump(void)
 void ui_init(void)
 {
     memset(&ui, 0, sizeof ui);
+#ifdef SANJO_SPEAKER
+    memset(&speaker, 0, sizeof speaker);
+#endif
     ui.touched = -1;
     ui.chime_serial = en_chime_hit;
     ui.title_active = title_pending;
@@ -1976,6 +2046,10 @@ void ui_init(void)
 void ui_frame(void)
 {
     input();
+#ifdef SANJO_SPEAKER
+    if (plat_bta_lost() == PLAT_BTA_LOST_STREAMING && !speaker.open)
+        say("BT DISCONNECTED", "FM-1 OUTPUT");
+#endif
     if (en_asleep) {
         ui.sleep = ui.tour = ui.visited = 0;
         ui.tour_ms = 0;
@@ -2019,6 +2093,15 @@ void ui_frame(void)
     if (ui.transition && now-ui.transition_ms >= 1280) ui.transition = 0;
     if (en_playing && !en_frozen && !ui.dimmed) ui.motion_ms += now-ui.motion_tick;
     ui.motion_tick = now;
+#ifdef SANJO_SPEAKER
+    if (speaker.open) {
+        speaker_screen();
+        leds();
+        ann_tick(now);
+        ui.frame++;
+        return;
+    }
+#endif
     if (!title_draw()) {
         int full=full_art() && !ui.help;
         if (full!=ui.full) {

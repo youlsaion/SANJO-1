@@ -18,14 +18,14 @@ wait 300
 said Nature page: Punggyeong 70, Stream 70, Leaves 70, Baram 12
 tap GLO
 wait 300
-said Setup page: Root D, Tune 0, MIDI out On, Lights On
+said Setup page: Root D, Tune 0, MIDI out On, Lights Live
 # a knob: its name and value, once it settles
 spin K2 3
 wait 300
 said Tune +3
 spin K4 1
 wait 300
-said Lights Keys
+said Lights Scale
 spin K4 -1
 wait 300
 # SELECT turns the pages
@@ -48,15 +48,25 @@ release HOME
 wait 300
 said TEMPO 74
 # the keys: a note out of the scale and back in; the root stays
+press SEL
 tapkey w1
+release SEL
 said REMOVED G
+press SEL
 tapkey w1
+release SEL
 said ADDED G
+press SEL
 tapkey b3
+release SEL
 said ADDED C#
+press SEL
 tapkey b3
+release SEL
 said REMOVED C#
+press SEL
 tapkey w5
+release SEL
 said THE ROOT STAYS (SETUP)
 # the encoders: the mode, the piece (with its key and tempo)
 turn ALGO 1

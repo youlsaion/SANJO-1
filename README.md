@@ -8,6 +8,20 @@ SANJO-1은 M-VAVE FM-1에서 스스로 연주하는 국악 앰비언트 신디�
 
 **EN** · SANJO-1 is a generative Korean ambient synthesizer for the M-VAVE FM-1.
 
+## v1.0.5 · 블루투스 오디오 · Bluetooth Audio
+
+[![SANJO-1 v1.0.5 · 60초 소개 영상 · Watch on YouTube](docs/youtube-1.0.5.jpg)](https://www.youtube.com/watch?v=mxHV9OeHvPg)
+
+[60초 소개 영상](https://www.youtube.com/watch?v=mxHV9OeHvPg)에서 산문·죽림·월하의 연주와 소리에 따라 밝아지는 창호를 만나보세요.
+
+**EN** · [Watch the one-minute video](https://www.youtube.com/watch?v=mxHV9OeHvPg) to hear Mountain Temple, Bamboo Grove and Moonlight as the lattice windows light up with the music.
+
+GLO + PLAY로 블루투스 스피커를 연결하고 SETUP K4로 건반 조명을 선택하세요. 음계를 바꾸려면 SEL을 누른 채 건반을 누릅니다.
+
+**EN** · Open Bluetooth audio with GLO + PLAY and choose key lights with SETUP K4. Hold SEL and press a key to edit the scale.
+
+[펌웨어 · Firmware](https://github.com/youlsaion/SANJO-1/releases/download/v1.0.5/sanjo-1.0.5.fwsc) · [SHA-256](firmware/sanjo-1.0.5.fwsc.sha256) · [변경 사항 · Release notes](docs/RELEASE-1.0.5.md) · [안내서 · Guide](docs/GUIDE.md) · [PDF](docs/SANJO-1-1.0.5.pdf) · [웹 연주 · Play](https://youlsaion.github.io/SANJO-1/)
+
 ## [v1.0.4 · 창호와 자동 투어 · Lattice Windows and Shuffle Tour](https://github.com/youlsaion/SANJO-1/releases/tag/v1.0.4)
 
 전원을 켜면 아홉 풍경 중 한 곳에서 연주가 시작됩니다. 기본 SHUFFLE 투어는 각 작품을 한 번씩 들려준 뒤 순서를 다시 섞습니다. HOME의 창호 세 폭에는 악기 소리에 따라 불이 들어옵니다.

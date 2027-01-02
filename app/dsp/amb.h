@@ -103,7 +103,7 @@ extern volatile uint8_t en_playing, en_frozen, en_ext;
  * pitch, then strike age (tenths, capped), then actual instrument index. */
 enum { LOW_NEOUL, LOW_AJAENG, LOW_SAENG };
 enum { SCENE_GAP, SCENE_STRIKE, SCENE_WIND, SCENE_PLUCK, SCENE_LOW, SCENE_AIR, SCENE_CHIME };
-extern volatile uint32_t en_scene;
+extern volatile uint32_t en_scene, en_key_notes;
 extern volatile uint32_t en_chime_hit;
 extern volatile uint32_t en_attack; /* serial:16, voice:8, scene:8 */
 extern volatile uint8_t en_chord[EN_NPAD];     /* the chord's notes (MIDI), pad voices' targets */

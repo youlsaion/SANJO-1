@@ -12,7 +12,19 @@ static int remembered_piece;
 int app_expect(const char *what, int *got)
 {
     int g;
-    if (!strcmp(what, "title"))
+#ifdef SANJO_SPEAKER
+    if (!strcmp(what, "speaker")) g = speaker.open;
+    else if (!strcmp(what, "streaming")) g = plat_bta_streams();
+    else if (!strcmp(what, "saved_speakers")) g = speaker_saved();
+    else if (!strcmp(what, "speaker_off")) g = plat_bta_state() == PLAT_BTA_OFF;
+    else
+#endif
+    if (!strcmp(what, "panel_visible")) g = (lit_btn | dim_btn) == ((1u << NB) - 1u);
+    else if (!strcmp(what, "oct_leds")) g = ((lit_btn >> B_OCTDN) & 1u) | (((lit_btn >> B_OCTUP) & 1u) << 1);
+    else if (!strcmp(what, "lights")) g = proj.leds;
+    else if (!strcmp(what, "bright_keys")) g = lit_keys;
+    else if (!strcmp(what, "soft_keys")) g = dim_keys | mid_keys;
+    else if (!strcmp(what, "title"))
         g = ui.title_active;
     else if (!strcmp(what, "cover"))
         g = ui.cover;

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Assemble a static Pages tree from verified files, without an installer."""
 import argparse
+import json
 import re
 import shutil
 from pathlib import Path
@@ -61,7 +62,9 @@ def build(version, wasm, dest):
         (out / 'emu').mkdir()
         shutil.copyfile(wasm, out / 'emu/app.wasm')
         shutil.copyfile(ROOT / 'docs/img/sanjo-1.png', out / 'cover.png')
-        shutil.copyfile(ROOT / 'docs/youtube.jpg', out / 'youtube.jpg')
+        video = json.loads((ROOT / 'fmhub.json').read_text('utf8'))['video']
+        thumb = ROOT / 'docs/youtube-1.0.5.jpg'
+        shutil.copyfile(thumb if thumb.exists() else ROOT / 'docs/youtube.jpg', out / 'youtube.jpg')
         (out / 'mark.svg').write_text(logo(), encoding='utf8')
         buttons = []
         for name, scene in scenes(version):
@@ -71,6 +74,7 @@ def build(version, wasm, dest):
                         for field in FIELDS)
         page = out / 'index.html'
         html = page.read_text('utf8').replace('__VERSION__', version)
+        html = html.replace('__VIDEO__', video)
         html = html.replace('__FIRST__', scenes(version)[0][1])
         page.write_text(html.replace('__PIECES__', ''.join(buttons)).replace('__CONTROLS__', knobs),
                         encoding='utf8')

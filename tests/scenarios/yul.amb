@@ -20,7 +20,9 @@ shot setup.png
 tap HOME
 wait 1500
 shot menari.png
+press SEL
 tapkey 1
+release SEL
 wait 300
 shot edit.png
 tap SAVE

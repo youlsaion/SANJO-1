@@ -44,6 +44,6 @@ affiliated with, endorsed by or supported by any of them.
 
 ## 무선 기능 · Radio
 
-**한국어** · 원작 AMB-1은 기기의 Bluetooth 및 Wi-Fi 무선 기능을 활성화하지 않습니다.
+원작 AMB-1은 무선 기능을 사용하지 않습니다. SANJO-1 v1.0.5-dev는 사용자가 송신을 켜면 fm1-base의 Bluetooth Classic 스택과 SBC 인코더로 오디오를 보냅니다. Wi-Fi는 사용하지 않습니다. 구성 요소와 저작권 표기는 [fm1-base 기여자 목록](https://github.com/charlesvestal/fm1-base/blob/97bb325e54d1f5a2187228956a350a2416f1c9f7/CREDITS.md)을 참고하세요.
 
-AMB-1 never enables the Bluetooth / Wi-Fi radio of the hardware.
+**EN** · The original AMB-1 leaves the radio off. SANJO-1 v1.0.5-dev uses fm1-base’s Bluetooth Classic stack and SBC encoder when audio transmission is enabled. Wi-Fi remains disabled. See the linked fm1-base credits for component attribution.

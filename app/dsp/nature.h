@@ -42,8 +42,12 @@ static inline float field_rand(courtyard_t *a)
 static void eave_strike(courtyard_t *a, float force)
 {
     /* Separate serial so a simultaneous low note cannot erase the hit. */
-    if (par[P_EAVES] && par[P_BARAM] && en_playing && !en_frozen)
+    if (par[P_EAVES] && par[P_BARAM] && en_playing && !en_frozen) {
         ++en_chime_hit;
+        /* One bright strike cell even at low Baram. Only the display
+         * gets this accent. The remaining tail follows the audio peak. */
+        if (ink_peak[3] < .32f) ink_peak[3] = .32f;
+    }
     static const float hz[] = { 1046, 1048.3f, 2574, 3911, 5843 };
     static const float weight[] = { 0.88f, 0.62f, 0.65f, 0.52f, 0.31f };
     static const float loss[] = { 0.999974f, 0.999967f, 0.999952f, 0.99991f, 0.99968f };

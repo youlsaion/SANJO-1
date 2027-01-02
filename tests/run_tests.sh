@@ -41,6 +41,11 @@ if [ -f "$PKG" ]; then
         $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $PKG"
     if [ -f "$OUT/old.fwsc" ]; then
         run loader-retry "$PY" tests/loader_retry.py "$OUT/old.fwsc" "$PKG"
+        # The original loader fixture only compares through 0x93000.
+        # Exercise the complete expanded slot and preserve all data above it.
+        END=$(awk '/^app_end = / {print $3}' app/fm1.toml)
+        run slot-up sh -c "$CC -w -DFL_APP_END=${END}u -DLDR_SLOT_SWITCH=1 -o $OUT/up base/tests/ldr_slot_test.c && $OUT/up $OUT/old.fwsc $PKG 0x93000"
+        run slot-down sh -c "$CC -w -DLDR_SLOT_SWITCH=1 -o $OUT/down base/tests/ldr_slot_test.c && $OUT/down $PKG $OUT/old.fwsc $END"
     fi
 else
     echo "  skip update path (no $PKG: ./build.sh)"

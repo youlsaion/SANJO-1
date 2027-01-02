@@ -500,8 +500,11 @@ static void check_weather_bridge(void)
     courtyard_t *a = &temple.yard;
     for (int i=0;i<3;++i) {
         unsigned before=en_chime_hit;
+        ink_clear();
         eave_strike(a,.3f);
         assert(en_chime_hit==before+(i==0));
+        ink_advance(2205);
+        assert((en_ink[0] >> 24) == (i == 0 ? 16u : 0u));
         par[P_EAVES] = i ? 65 : 0;
         if (i) par[P_BARAM]=0;
     }

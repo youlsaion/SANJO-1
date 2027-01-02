@@ -23,12 +23,18 @@ expect par20 11
 turn ALGO 2
 expect par20 9
 # D Gyemyeon. F#3 is key 1: add F# (relative 4)
+press SEL
 tapkey 1
+release SEL
 expect pool 0x4B9
+press SEL
 tapkey 1
+release SEL
 expect pool 0x4A9
 # key 9 is D4: the root stays
+press SEL
 tapkey 9
+release SEL
 expect pool 0x4A9
 # Menari and Gyemyeon share pitch classes but differ in phrasing.
 turn ALGO 1
@@ -54,11 +60,17 @@ turn ALGO -24
 expect par20 9
 expect pool 0x4A9
 # E Gyemyeon: E G A B D. Remove G (key 2 = G3) and A (key 4 = A3)
+press SEL
 tapkey 2
+release SEL
+press SEL
 tapkey 4
+release SEL
 expect pool 0x481
 # B (key 6): would leave two
+press SEL
 tapkey 6
+release SEL
 expect pool 0x481
 wait 300
 shot three.png

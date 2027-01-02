@@ -1,4 +1,4 @@
-# SANJO-1 · v1.0.4
+# SANJO-1 · v1.0.5
 
 ## 첫 연주 · First performance
 
@@ -95,9 +95,34 @@ HOME에서 GLO 또는 LFO를 두 번 누릅니다. K1 풍경, K2 계곡물, K3 �
 **EN** · Turn clockwise through Pyeongjo, Gyemyeon, Menari and Yukjabaegi, then back to Pyeongjo. Turn left to reverse. Hold HOME for the four names in English.
 
 ### 사용자 / 저장한 음계 · Custom scales
-건반으로 음 구성을 바꾸면 ‘사용자’로 표시됩니다. ALGORITHM을 돌리면 선택한 선법의 기본 음계로 바뀝니다. 이전 서양 선법은 불러올 때 작품의 기본 선법으로 돌아갑니다. 직접 편집해 기존 선법과 달라진 음 구성은 유지합니다. 변경을 기록하려면 SAVE를 누르세요.
+SEL을 누른 채 건반으로 음 구성을 바꾸면 ‘사용자’로 표시됩니다. ALGORITHM을 돌리면 선택한 선법의 기본 음계로 바뀝니다. 이전 서양 선법은 불러올 때 작품의 기본 선법으로 돌아갑니다. 직접 편집해 기존 선법과 달라진 음 구성은 유지합니다. 변경을 기록하려면 SAVE를 누르세요.
 
-**EN** · Edited scales show 사용자 (Custom). Turning ALGORITHM loads the selected mode’s scale. Legacy Western modes reopen in the piece’s default mode, retaining note sets that differ from the old preset. Press SAVE to store changes.
+**EN** · Hold SEL and press a key to edit the scale. Edited scales show 사용자 (Custom). Turning ALGORITHM loads the selected mode’s scale. Legacy Western modes reopen in the piece’s default mode, retaining note sets that differ from the old preset. Press SAVE to store changes.
+
+## 건반과 버튼 조명 · Key and button lights
+
+### SETUP K4 · Lights
+GLO를 세 번 눌러 SETUP으로 이동하고 K4로 건반 조명을 고릅니다. 모든 작품에 공통으로 적용됩니다. SAVE로 저장하세요.
+
+**EN** · Press GLO three times to open SETUP. Choose Lights with K4 and press SAVE. This setting applies to all pieces.
+
+Live · 기본값입니다. 대금·피리는 음을 내는 동안, 가야금·거문고는 줄을 뜯는 순간 켜졌다가 두 단계로 흐려집니다. 건반 범위를 벗어난 음은 옥타브를 옮겨 표시합니다. Live와 Both에서는 풍경이 울리면 맨 오른쪽 건반이 잠시 켜집니다. 풍경 표시에는 음높이와 관계없이 같은 건반을 씁니다.
+
+**EN** · Live follows held wind notes and individual plucks with a two-step fade. Notes outside F3–G5 shift by octaves. In Live and Both, the rightmost key flashes for each wind chime strike regardless of pitch.
+
+Scale · 선법 구성음을 모든 옥타브에 표시합니다. Both · 구성음 위에 연주음을 더 밝게 표시합니다. Off · 건반 조명만 끕니다.
+
+**EN** · Scale lights all octaves of the scale. Both highlights live notes over a dim scale. Off disables key lighting only.
+
+### 방향과 상태 · Navigation and status
+HOME에서는 OCT−와 OCT+가 밝게 켜지고 곡이 바뀔 때 이동 방향이 깜빡입니다. 비활성 버튼도 글자가 보이도록 약하게 켜집니다.
+
+**EN** · On HOME both OCT buttons light up. A blink shows the direction of a piece change. Inactive buttons retain a soft backlight.
+
+### 음계 보호 · Scale protection
+내장 건반만 눌러서는 음계가 바뀌지 않습니다. SEL을 누른 채 건반을 눌러 음을 추가하거나 뺍니다. 중심음과 최소 세 음은 유지됩니다. 외부 MIDI 입력은 기존 방식으로 작동합니다.
+
+**EN** · Panel keys alone leave the scale intact. Hold SEL and press a key to add or remove a note. The root and at least three notes remain. External MIDI input is unchanged.
 
 ## 이어 듣기 · Variations and tours
 
@@ -125,6 +150,28 @@ K2로 변주량을 조절합니다. 0보다 높인 뒤 SEL + EDIT로 새 연주�
 SEL을 누르고 K4로 15·30·60·90·120분 또는 OFF를 고릅니다. 정지·고정 중에도 시간이 흐릅니다. 마지막 30초 동안 소리가 줄고 연주와 순회가 멈추며 화면이 어두워집니다. PLAY로 다시 시작합니다. 타이머는 저장되지 않습니다.
 
 **EN** · Hold SEL and turn K4 for 15, 30, 60, 90 or 120 minutes, or OFF. The timer runs through pause and freeze, fades the final 30 seconds, stops playback and TOUR, and dims the screen. Press PLAY to resume. The timer is not saved.
+
+## 블루투스 스피커 · Bluetooth audio
+
+### GLO + PLAY / 송신 · Audio out
+FM-1과 스피커의 음량을 낮추고 스피커를 페어링 모드로 둡니다. GLO를 누른 채 PLAY를 짧게 눌러 BT AUDIO를 엽니다. 전원을 켤 때마다 송신은 꺼져 있습니다. 웹 데모에는 이 메뉴가 없습니다.
+
+**EN** · Lower both volumes and put the speaker in pairing mode. Hold GLO and tap PLAY to open BT AUDIO. Transmission starts off on each boot. This menu is only on the instrument.
+
+### K1–K3 / 연결 · Connect
+K1을 오른쪽으로 한 칸 돌립니다. 저장된 기기가 없으면 바로 검색하고, 있으면 먼저 목록을 보여 줍니다. 새 기기를 검색하려면 오른쪽으로 한 번 더 돌립니다. K2로 기기를 고르고 K3를 오른쪽으로 돌립니다. STREAMING이 뜨면 음량을 천천히 올리세요. HOME으로 닫아도 송신과 투어는 이어집니다.
+
+**EN** · Turn K1 right once to enable audio. With no saved device it scans immediately. Otherwise turn right again to scan. Choose with K2 and turn K3 right to connect. Raise the volume gradually once STREAMING appears. HOME closes the panel without interrupting playback.
+
+### 해제와 삭제 · Disconnect and forget
+연결이 끊기면 본체 출력이 돌아오므로 MASTER를 먼저 낮추세요. K3를 왼쪽으로 돌리면 검색이나 연결을 중단합니다. K1 왼쪽은 송신을 끕니다. 최대 네 대까지 기억합니다. 연결을 끊고 SAVED 기기를 고른 뒤 K4를 오른쪽으로 돌리고 5초 안에 EDIT를 눌러 삭제합니다. K4 왼쪽은 취소입니다.
+
+**EN** · Lower MASTER before disconnecting. Local output resumes on link loss. Turn K3 left to stop scanning or disconnect, K1 left to disable transmission. Up to four devices are remembered. Disconnect, select a SAVED device, turn K4 right and tap EDIT within five seconds to forget it. Turn K4 left to cancel.
+
+### 출력 · Routing
+Bluetooth Classic A2DP(SBC)로 한 대에 송신합니다. 송신 중에는 본체 출력이 꺼지고 USB 녹음 경로는 유지됩니다. 스피커에 따라 지연이 있어 박자에 맞춘 연주에는 유선 출력을 권합니다.
+
+**EN** · A2DP (SBC) sends to one speaker. Streaming mutes local output and leaves the USB recording path in place. Use wired output for time-sensitive playing because speakers add latency.
 
 ## 연결과 보관 · Connections and storage
 
@@ -159,11 +206,11 @@ PLAY 상태와 MASTER, 음량을 확인하세요. 긴 쉼은 HOME K2를 낮춰 �
     python base/tools/fm1_install.py --info
 
 ### 02 / 쓰기 · Install
-대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.4을 확인합니다. 개발판과 USB ID가 같습니다.
+대상 한 대만 연결하고 아래 명령을 실행합니다. 재시작까지 전원과 USB를 유지합니다. 설치 후 SETUP에서 1.0.5를 확인합니다.
 
-**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.4. The development build shares this USB ID.
+**EN** · Connect only the intended FM-1. Run the command and keep power and USB connected through restart. Check SETUP for 1.0.5.
 
-    python base/tools/fm1_install.py firmware/sanjo-1.0.4.fwsc
+    python base/tools/fm1_install.py firmware/sanjo-1.0.5.fwsc
 
 ### 03 / 복구 · Recovery
 USB LOST가 뜨면 전원을 유지하고 USB를 다시 연결합니다. 전송이 실패하면 업데이트 대기 상태를 확인하고 같은 파일로 다시 시도합니다. 정상 실행 중에는 양쪽 OCT를 5초간 눌러 대기 상태로 들어갑니다.

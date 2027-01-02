@@ -1,0 +1,70 @@
+wait 3200
+expect speaker_off 1
+press GLO
+tap PLAY
+release GLO
+expect speaker 1
+expect playing 1
+expect tour 1
+expect view 0
+shot off.png
+bta add Pine
+bta add Valley
+spin K1 1
+wait 1200
+spin K2 1
+wait 100
+shot nearby.png
+spin K3 1
+wait 500
+expect streaming 1
+expect saved_speakers 1
+shot linked.png
+usb_rec speaker.wav
+wait 1500
+usb_recstop
+expect streaming 1
+tap HOME
+expect speaker 0
+expect streaming 1
+expect dirty 0
+bta drop Valley
+wait 100
+expect streaming 0
+press GLO
+tap PLAY
+release GLO
+spin K3 1
+wait 1300
+expect streaming 0
+bta add Valley
+spin K3 1
+wait 500
+expect streaming 1
+spin K3 -1
+expect streaming 0
+reboot
+wait 3200
+expect speaker_off 1
+press GLO
+tap PLAY
+release GLO
+spin K1 1
+expect saved_speakers 1
+spin K3 1
+wait 500
+expect streaming 1
+spin K3 -1
+spin K4 1
+wait 5300
+tap EDIT
+expect saved_speakers 1
+spin K4 1
+tap EDIT
+expect saved_speakers 0
+spin K1 -1
+expect speaker_off 1
+tap HOME
+expect playing 1
+expect tour 1
+expect dirty 0
